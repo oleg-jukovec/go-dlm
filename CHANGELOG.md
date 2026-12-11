@@ -9,9 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Go module `github.com/oleg-jukovec/go-dlm` (`go 1.26`, no
-  third-party dependencies).
-- `dlm.Foo() string` — a placeholder call proving the module builds
-  and imports; it goes away with the first real API.
+- Go module `github.com/oleg-jukovec/go-dlm` (`go 1.26`).
+- The request API: `Acquire` and `Release` — the dlm role's
+  `dlm.acquire` and `dlm.release` calls as go-tarantool v3 request
+  values with chainable setters, client-side validation and a
+  zero-allocation encode — and `AcquireResult`, the typed decode of
+  the acquire answer.
+- Direct dependencies: `github.com/tarantool/go-tarantool/v3`
+  v3.0.2, `github.com/tarantool/go-option` v1.1.0,
+  `github.com/tarantool/go-iproto` v1.1.0,
+  `github.com/vmihailenco/msgpack/v5` v5.4.1.
 - Public documentation: README.md (usage), CONTRIBUTING.md
   (development), CHANGELOG.md (release history, this file).
+
+### Removed
+
+- `dlm.Foo() string` — the placeholder call proving the module
+  builds and imports; the request API replaces it.

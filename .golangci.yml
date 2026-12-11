@@ -25,6 +25,7 @@ linters:
     - recvcheck
     - revive
     - thelper
+    - testpackage
     - tparallel
     - unconvert
     - unparam

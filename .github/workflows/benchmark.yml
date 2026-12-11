@@ -1,0 +1,62 @@
+name: benchmark
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    # A push to a same-repository branch and the pull request that branch
+    # carries are the same commit: only the push runs.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      # The newest stable minor, the same reason as the lint and
+      # coverage gates: one figure read off one run, not a matrix to
+      # compare.
+      matrix:
+        tarantool: ['3.9']
+
+    container:
+      image: tarantool/tarantool:${{ matrix.tarantool }}
+
+    steps:
+      # The image carries neither git, make, a C toolchain nor Node 24:
+      # the make gates, the race build and the pinned actions need them.
+      # Keep the Node tarball tag on the `using:` runtime the actions
+      # declare.
+      - name: Install the toolchain
+        run: |
+          apt-get update && apt-get install -y git make xz-utils gcc
+          curl -fsSL https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz \
+            | tar -xJ -C /usr/local --strip-components=1
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Download the modules
+        run: make deps
+
+      # The suite the other gates already runs is skipped here with
+      # -run '^$': the job exists to keep the benchmark file healthy
+      # and to print the allocation profile the unit tests pin.
+      - name: Benchmarks
+        run: unset TT_APP_NAME TT_INSTANCE_NAME && make bench

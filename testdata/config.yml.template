@@ -1,0 +1,28 @@
+# The instance config template: the server README's single-node shape,
+# one elected instance running the dlm role, the MVCC engine behind
+# the lock decisions, and an application user granted execute on the
+# two stored procedures and nothing else.
+credentials:
+  users:
+    {{.User}}:
+      password: {{.Password}}
+      privileges:
+        - permissions: [execute]
+          functions: [dlm.acquire, dlm.release]
+
+replication:
+  failover: election
+
+database:
+  use_mvcc_engine: true
+
+groups:
+  storage:
+    replicasets:
+      replicaset-001:
+        instances:
+          {{.Instance}}:
+            roles: [roles.dlm]
+            iproto:
+              listen:
+                - uri: '{{.Listen}}'

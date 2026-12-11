@@ -6,25 +6,28 @@
   and no toolchain is pinned (`go.mod` carries no `toolchain` line).
 - golangci-lint 2.x for the lint checks (verified against 2.15.0);
   it is a developer tool, not a module dependency.
+- `tarantool` and `tt` on PATH to run the integration suite and the
+  `deps` rock install; every other target runs without them.
 
 ## Make
 
-The root `Makefile` has five independent targets — no target chains
+The root `Makefile` has seven independent targets — no target chains
 another, so each runs on its own:
 
 | Target | Runs |
 | ------ | ---- |
 | `tests` | `go test ./...` |
 | `race` | `go test -race ./...` |
-| `lint` | the two-command lint check from the Lint section |
-| `coverage` | the tests with `-covermode=atomic`, writing `coverage.out` and printing the per-function table |
-| `deps` | `go mod download` |
+| `lint` | the two-command lint check from the Lint section, with the `integration` build tag on the run |
+| `coverage` | the tests with `-covermode=atomic` and the `integration` build tag, writing `coverage.out` and printing the per-function table |
+| `deps` | `go mod download`, then installs the dlm rock the integration suite runs against (`tt rocks install dlm 0.1.0 --server=https://oleg-jukovec.github.io/dlm/`) |
+| `test-integration` | the integration suite: `go test -tags=integration -count=1 ./...` |
+| `bench` | the benchmarks: `go test -run='^$' -bench=. -benchmem ./...` |
 
 Bare `make` runs the tests. `coverage` leaves the profile on disk
-for `go tool cover -html=coverage.out`; the file is not gitignored
-yet. There is no `go mod tidy` target on purpose: tidy rewrites
-tracked files, and a dependency change belongs to the pull request
-that deliberately makes it.
+for `go tool cover -html=coverage.out`. There is no `go mod tidy`
+target on purpose: tidy rewrites tracked files, and a dependency
+change belongs to the pull request that deliberately makes it.
 
 ## Build and test
 
@@ -35,15 +38,28 @@ go test ./...
 ```
 
 Unit tests live next to the code they test (`foo.go` ->
-`foo_test.go`); `gofmt`-clean sources are expected (`gofmt -l .`
-prints nothing).
+`foo_test.go`) and run cluster-free; `gofmt`-clean sources are
+expected (`gofmt -l .` prints nothing).
+
+The integration suite (`integration_test.go`, behind the
+`integration` build tag) runs the same calls against a real Tarantool
+3.3.1+ instance running the dlm rock: `make deps` installs the rock,
+`make test-integration` boots the suite's own single-instance
+cluster, exercises the wire verdicts and tears the instance down.
+Without `tarantool` on PATH the suite skips with a message; a present
+but broken environment (no rock tree, an instance that dies at boot)
+fails loudly.
 
 ## Lint
 
 ```
-golangci-lint run
-golangci-lint fmt --diff
+golangci-lint run --build-tags=integration ./...
+golangci-lint fmt --diff ./...
 ```
+
+The run carries the `integration` build tag: build tags only add
+files, so one tagged run covers the whole module including the
+integration suite's file.
 
 `.golangci.yml` pins a strict rule set: the upstream `standard`
 defaults plus linters that guard the library contract — the error
@@ -65,13 +81,18 @@ hide anything).
 GitHub Actions run the same checks on every branch push and pull
 request: `.github/workflows/` holds one workflow per gate —
 `unit.yml` (the tests), `race.yml` (the tests under the race
-detector), `lint.yml` (the lint check) and `coverage.yml` (the
-coverage report). Every job runs inside a `tarantool/tarantool`
-container picked by a Tarantool version matrix — the suite gates
-cover the contract floor `3.3.1` and the newest stable minor `3.9`,
-the single-verdict lint and coverage jobs run the newest cell only.
-The jobs call the make targets (`make deps`, then the gate), so CI
-runs exactly what a developer runs. Go comes from `go.mod` via
+detector), `lint.yml` (the lint check), `coverage.yml` (the coverage
+report), `integration.yml` (the integration suite) and
+`benchmark.yml` (the benchmarks). Every job runs inside a
+`tarantool/tarantool` container picked by a Tarantool version matrix
+— `unit`, `race` and `integration` cover the contract floor `3.3.1`
+and the newest stable minor `3.9`; the single-verdict `lint`,
+`coverage` and `benchmark` jobs run the newest cell only. The
+integration gate is the only one that exercises the wire behavior on
+the version floor: its suite boots its own single-instance dlm
+cluster inside the container and tears it down after. The jobs call
+the make targets (`make deps`, then the gate), so CI runs exactly
+what a developer runs. Go comes from `go.mod` via
 `actions/setup-go`; golangci-lint is pinned to the version the
 Requirements section verifies. The coverage job uploads the
 `coverage.out` profile as a run artifact unless the repository
@@ -83,9 +104,14 @@ step is unconditional.
 
 ## Dependencies
 
-The module is dependency-free: `go.sum` is committed empty and
-`go mod tidy` on it changes nothing. Keep it that way unless a
-change deliberately adds a dependency.
+The module depends on four direct requirements, pinned by `go.mod`:
+`github.com/tarantool/go-tarantool/v3` (the IPROTO connector the
+request values are sent with), `github.com/tarantool/go-option` (the
+optional-field types behind the request setters),
+`github.com/tarantool/go-iproto` (the wire constants) and
+`github.com/vmihailenco/msgpack/v5` (the codec of the request bodies
+and the typed decode). Keep the set minimal unless a change
+deliberately adds a dependency.
 
 ## Commit messages
 
