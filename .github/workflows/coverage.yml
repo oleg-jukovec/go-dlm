@@ -60,7 +60,12 @@ jobs:
       - name: Coverage report
         run: unset TT_APP_NAME TT_INSTANCE_NAME && make coverage
 
+      # The artifact backend is per-instance: GitHub serves it, a
+      # self-hosted runner may not. The upload is a convenience, not a
+      # gate: the repo Actions variable COVERAGE_UPLOAD_PROFILE set to
+      # `off` skips it, any other value (or no variable) keeps it on.
       - name: Upload the profile
+        if: vars.COVERAGE_UPLOAD_PROFILE != 'off'
         uses: actions/upload-artifact@v7
         with:
           name: coverage

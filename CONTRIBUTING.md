@@ -74,7 +74,12 @@ The jobs call the make targets (`make deps`, then the gate), so CI
 runs exactly what a developer runs. Go comes from `go.mod` via
 `actions/setup-go`; golangci-lint is pinned to the version the
 Requirements section verifies. The coverage job uploads the
-`coverage.out` profile as a run artifact.
+`coverage.out` profile as a run artifact unless the repository
+Actions variable `COVERAGE_UPLOAD_PROFILE` is set to `off` — an
+instance whose artifact backend rejects uploads opts out this way,
+while any other value or no variable (GitHub included) keeps the
+upload. The variable never affects the verdict: the coverage report
+step is unconditional.
 
 ## Dependencies
 
