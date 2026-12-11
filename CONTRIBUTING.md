@@ -43,3 +43,19 @@ change deliberately adds a dependency.
 
 - Issues, commits and pull requests in English.
 - Reference the issue the change addresses (`Part of #N`).
+
+## Changelog
+
+CHANGELOG.md follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+- A change that module users observe — the public API, the error
+  surface, the supported Go version, dependencies, the docs — gets
+  one bullet under `[Unreleased]` in the pull request that documents
+  it. Internal or commit-level noise gets no entry.
+- Group entries under `###` headers from the fixed set: Added,
+  Changed, Deprecated, Removed, Fixed, Security. Never leave a
+  header without entries.
+- Release sections (`## [<version>] - <YYYY-MM-DD>`) appear only when
+  a release is cut. Cutting releases is the maintainer's step:
+  renaming `[Unreleased]` into a version and its date never happens
+  in a regular pull request.
