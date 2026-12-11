@@ -4,6 +4,8 @@
 
 - Go 1.26 or newer: any newer toolchain builds the module unchanged,
   and no toolchain is pinned (`go.mod` carries no `toolchain` line).
+- golangci-lint 2.x for the lint checks (verified against 2.15.0);
+  it is a developer tool, not a module dependency.
 
 ## Build and test
 
@@ -21,10 +23,23 @@ prints nothing).
 
 ```
 golangci-lint run
+golangci-lint fmt --diff
 ```
 
-The lint runs with the default configuration; there is no
-`.golangci.yml` yet.
+`.golangci.yml` pins a strict rule set: the upstream `standard`
+defaults plus linters that guard the library contract — the error
+surface (`errorlint`, `errname`, `nilerr`, `nilnesserr`,
+`wrapcheck`), checked type assertions on decoded wire values
+(`forcetypeassert`), godoc-form comments (`revive`, `godot`) — and
+the `gofmt`/`goimports` formatters with the module import group.
+Tests lint like code; there are no exclusion presets or per-path
+skips.
+
+`run` does not report formatter diffs in golangci-lint 2.x, hence
+the second command. The only accepted suppression is an inline
+`//nolint` directive naming its linter and carrying an explanation
+(`nolintlint` enforces both and reports directives that no longer
+hide anything).
 
 ## Dependencies
 
