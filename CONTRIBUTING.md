@@ -7,6 +7,24 @@
 - golangci-lint 2.x for the lint checks (verified against 2.15.0);
   it is a developer tool, not a module dependency.
 
+## Make
+
+The root `Makefile` has four independent targets — no target chains
+another, so each runs on its own:
+
+| Target | Runs |
+| ------ | ---- |
+| `tests` | `go test ./...` |
+| `lint` | the two-command lint check from the Lint section |
+| `coverage` | the tests with `-covermode=atomic`, writing `coverage.out` and printing the per-function table |
+| `deps` | `go mod download` |
+
+Bare `make` runs the tests. `coverage` leaves the profile on disk
+for `go tool cover -html=coverage.out`; the file is not gitignored
+yet. There is no `go mod tidy` target on purpose: tidy rewrites
+tracked files, and a dependency change belongs to the pull request
+that deliberately makes it.
+
 ## Build and test
 
 ```
