@@ -494,3 +494,109 @@ func TestResponseError(t *testing.T) {
 		t.Fatalf("Response error = %v, want a broken-body error", err)
 	}
 }
+
+func TestResponseMirrorsKind(t *testing.T) {
+	t.Parallel()
+
+	msg := "the server's reason"
+	cases := []struct {
+		name  string
+		req   tarantool.Request
+		stack *tarantool.BoxError
+		kind  *dlm.Error
+	}{
+		{
+			name:  "acquire, direct shape",
+			req:   dlm.NewAcquire("report-builder", 60),
+			stack: &tarantool.BoxError{Type: "DLM_IN_USE", Code: 4475983, Msg: msg},
+			kind:  dlm.ErrInUse,
+		},
+		{
+			name:  "acquire, wrapped shape",
+			req:   dlm.NewAcquire("report-builder", 60),
+			stack: &tarantool.BoxError{Type: "CustomError", Code: 4475985, Msg: msg, Fields: map[string]any{"custom_type": "DLM_STALE_TOKEN"}},
+			kind:  dlm.ErrStaleToken,
+		},
+		{
+			name:  "release, direct shape",
+			req:   dlm.NewRelease("report-builder"),
+			stack: &tarantool.BoxError{Type: "DLM_NOT_FOUND", Code: 4475984, Msg: msg},
+			kind:  dlm.ErrNotFound,
+		},
+		{
+			name:  "release, wrapped shape",
+			req:   dlm.NewRelease("report-builder"),
+			stack: &tarantool.BoxError{Type: "CustomError", Code: 4475987, Msg: msg, Fields: map[string]any{"custom_type": "DLM_READ_ONLY"}},
+			kind:  dlm.ErrReadOnly,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			body := errorBody(t, msg, tc.stack)
+			resp, err := tc.req.Response(tarantool.Header{Error: headerErrCode}, bytes.NewReader(body))
+			if err != nil {
+				t.Fatalf("Response failed: %v", err)
+			}
+			var res dlm.AcquireResult
+			if err := resp.DecodeTyped(&res); !errors.Is(err, tc.kind) {
+				t.Fatalf("DecodeTyped error = %v, want the mirrored %v", err, tc.kind)
+			}
+			if _, err := resp.Decode(); !errors.Is(err, tc.kind) {
+				t.Fatalf("Decode error = %v, want the mirrored %v", err, tc.kind)
+			}
+		})
+	}
+}
+
+func TestResponseSuccessThroughHook(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name    string
+		answer  string
+		want    string
+		wantErr bool
+	}{
+		{
+			name:   "reference acquire answer",
+			answer: "81309181a5746f6b656ea26d65",
+			want:   "me",
+		},
+		{
+			name:    "malformed acquire answer",
+			answer:  "81309181a575736572a26d65",
+			wantErr: true,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			body := hexBody(t, tc.answer)
+			plain, err := tarantool.DecodeBaseResponse(tarantool.Header{}, bytes.NewReader(body))
+			if err != nil {
+				t.Fatalf("DecodeBaseResponse failed: %v", err)
+			}
+			var wantRes dlm.AcquireResult
+			wantErr := plain.DecodeTyped(&wantRes)
+			resp, err := dlm.NewAcquire("report-builder", 60).Response(tarantool.Header{}, bytes.NewReader(body))
+			if err != nil {
+				t.Fatalf("Response failed: %v", err)
+			}
+			var res dlm.AcquireResult
+			gotErr := resp.DecodeTyped(&res)
+			if tc.wantErr {
+				if gotErr == nil || gotErr.Error() != wantErr.Error() {
+					t.Fatalf("DecodeTyped error = %v, want the plain %v", gotErr, wantErr)
+				}
+				return
+			}
+			if gotErr != nil {
+				t.Fatalf("DecodeTyped failed: %v", gotErr)
+			}
+			if res.Token != wantRes.Token || res.Token != tc.want {
+				t.Fatalf("Token = %q, want %q", res.Token, tc.want)
+			}
+		})
+	}
+}

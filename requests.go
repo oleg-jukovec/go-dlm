@@ -95,13 +95,34 @@ func (req Acquire) Async() bool {
 	return false
 }
 
+// mirroredResponse wraps the connector's response so both decode
+// paths run the kind conversion on the error they return; the
+// Response factory installs the wrapper before any verdict is known,
+// the error is only visible at decode time.
+type mirroredResponse struct {
+	tarantool.Response
+}
+
+// Decode decodes the response, mirroring a server answer of a
+// published dlm kind into its Go error value.
+func (resp *mirroredResponse) Decode() ([]any, error) {
+	vals, err := resp.Response.Decode()
+	return vals, mirrorError(err)
+}
+
+// DecodeTyped decodes the response into res, mirroring a server
+// answer of a published dlm kind into its Go error value.
+func (resp *mirroredResponse) DecodeTyped(res any) error {
+	return mirrorError(resp.Response.DecodeTyped(res))
+}
+
 // Response creates a response for the request.
 func (req Acquire) Response(header tarantool.Header, body io.Reader) (tarantool.Response, error) {
 	resp, err := tarantool.DecodeBaseResponse(header, body)
 	if err != nil {
 		return nil, fmt.Errorf("create acquire response: %w", err)
 	}
-	return resp, nil
+	return &mirroredResponse{Response: resp}, nil
 }
 
 // Body fills an msgpack.Encoder with a request body.
@@ -235,7 +256,7 @@ func (req Release) Response(header tarantool.Header, body io.Reader) (tarantool.
 	if err != nil {
 		return nil, fmt.Errorf("create release response: %w", err)
 	}
-	return resp, nil
+	return &mirroredResponse{Response: resp}, nil
 }
 
 // Body fills an msgpack.Encoder with a request body.

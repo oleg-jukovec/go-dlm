@@ -316,6 +316,26 @@ func dlmKind(t *testing.T, err error) string {
 	return ""
 }
 
+// assertMirrored checks the mirrored answer's shape: a *dlm.Error
+// instance with the kind's pair and a non-empty server message,
+// keeping the connector's server error in the chain.
+func assertMirrored(t *testing.T, err error, kind *dlm.Error) {
+	t.Helper()
+	var mirrored *dlm.Error
+	if !errors.As(err, &mirrored) {
+		t.Fatalf("error %v carries no mirrored dlm.Error", err)
+	}
+	if mirrored.Type != kind.Type || mirrored.Code != kind.Code {
+		t.Fatalf("mirrored error = %v, want the %s pair", mirrored, kind.Type)
+	}
+	if mirrored.Msg == "" {
+		t.Fatalf("mirrored error = %v, want a non-empty server message", mirrored)
+	}
+	if _, ok := errors.AsType[tarantool.ServerError](err); !ok {
+		t.Fatalf("error %v does not keep the connector's server error in the chain", err)
+	}
+}
+
 // acquire runs a tokenless acquire and answers the granted token.
 func acquire(t *testing.T, c *tarantool.Connection, name string) string {
 	t.Helper()
@@ -383,6 +403,10 @@ func TestAcquireConflictImmediate(t *testing.T) {
 	if kind := dlmKind(t, err); kind != "DLM_IN_USE" {
 		t.Fatalf("conflicting acquire answered %q, want DLM_IN_USE", kind)
 	}
+	if !errors.Is(err, dlm.ErrInUse) {
+		t.Fatalf("conflicting acquire error = %v, want errors.Is(err, dlm.ErrInUse)", err)
+	}
+	assertMirrored(t, err, dlm.ErrInUse)
 	if elapsed > immediateMax {
 		t.Fatalf("conflicting acquire took %v, want at most %v", elapsed, immediateMax)
 	}
@@ -437,11 +461,17 @@ func TestReleaseForeignToken(t *testing.T) {
 	acquire(t, c, name)
 
 	req := dlm.NewRelease(name).Token("intruder").Context(doCtx(t))
-	if _, err := c.Do(req).Get(); err == nil {
+	_, err := c.Do(req).Get()
+	if err == nil {
 		t.Fatal("foreign-token release succeeded, want DLM_STALE_TOKEN")
-	} else if kind := dlmKind(t, err); kind != "DLM_STALE_TOKEN" {
+	}
+	if kind := dlmKind(t, err); kind != "DLM_STALE_TOKEN" {
 		t.Fatalf("foreign-token release answered %q, want DLM_STALE_TOKEN", kind)
 	}
+	if !errors.Is(err, dlm.ErrStaleToken) {
+		t.Fatalf("foreign-token release error = %v, want errors.Is(err, dlm.ErrStaleToken)", err)
+	}
+	assertMirrored(t, err, dlm.ErrStaleToken)
 }
 
 func TestReleaseNotFound(t *testing.T) {
@@ -449,11 +479,17 @@ func TestReleaseNotFound(t *testing.T) {
 	name := lockName(t)
 
 	req := dlm.NewRelease(name).Token("intruder").Context(doCtx(t))
-	if _, err := c.Do(req).Get(); err == nil {
+	_, err := c.Do(req).Get()
+	if err == nil {
 		t.Fatal("release of an absent lock succeeded, want DLM_NOT_FOUND")
-	} else if kind := dlmKind(t, err); kind != "DLM_NOT_FOUND" {
+	}
+	if kind := dlmKind(t, err); kind != "DLM_NOT_FOUND" {
 		t.Fatalf("release of an absent lock answered %q, want DLM_NOT_FOUND", kind)
 	}
+	if !errors.Is(err, dlm.ErrNotFound) {
+		t.Fatalf("release of an absent lock error = %v, want errors.Is(err, dlm.ErrNotFound)", err)
+	}
+	assertMirrored(t, err, dlm.ErrNotFound)
 }
 
 func TestReleaseNullToken(t *testing.T) {

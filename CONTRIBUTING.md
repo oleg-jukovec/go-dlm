@@ -45,7 +45,9 @@ The integration suite (`integration_test.go`, behind the
 `integration` build tag) runs the same calls against a real Tarantool
 3.3.1+ instance running the dlm rock: `make deps` installs the rock,
 `make test-integration` boots the suite's own single-instance
-cluster, exercises the wire verdicts and tears the instance down.
+cluster, exercises the wire verdicts and asserts the mirrored error
+kinds on the real answers (`errors.Is(err, dlm.ErrInUse)` and
+friends), and tears the instance down.
 Without `tarantool` on PATH the suite skips with a message; a present
 but broken environment (no rock tree, an instance that dies at boot)
 fails loudly.

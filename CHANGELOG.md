@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   values with chainable setters, client-side validation and a
   zero-allocation encode — and `AcquireResult`, the typed decode of
   the acquire answer.
+- The error API: the six error kinds of the dlm server mirrored as
+  Go error values — the `Error` type carrying the kind's name, wire
+  code and the server's message, and the `ErrIllegalParams`,
+  `ErrInUse`, `ErrNotFound`, `ErrStaleToken`, `ErrNotInitialized`,
+  `ErrReadOnly` sentinels — matched with `errors.Is`. A server
+  answer of a published kind surfaces from a `Future` as
+  `*dlm.Error` wrapping the connector's `ServerError`.
 - Direct dependencies: `github.com/tarantool/go-tarantool/v3`
   v3.0.2, `github.com/tarantool/go-option` v1.1.0,
   `github.com/tarantool/go-iproto` v1.1.0,
