@@ -1,0 +1,68 @@
+name: coverage
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    # A push to a same-repository branch and the pull request that branch
+    # carries are the same commit: only the push runs.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      # The newest stable minor, the same reason as the lint gate: the
+      # number is one figure read off one run, not a matrix to compare.
+      matrix:
+        tarantool: ['3.9']
+
+    container:
+      image: tarantool/tarantool:${{ matrix.tarantool }}
+
+    steps:
+      # The image carries neither git, make, a C toolchain nor Node 24:
+      # the make gates, the race build and the pinned actions need them.
+      # Keep the Node tarball tag on the `using:` runtime the actions
+      # declare.
+      - name: Install the toolchain
+        run: |
+          apt-get update && apt-get install -y git make xz-utils gcc
+          curl -fsSL https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz \
+            | tar -xJ -C /usr/local --strip-components=1
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Download the modules
+        run: make deps
+
+      # Under the TT_APP_NAME and TT_INSTANCE_NAME baked into the image
+      # tarantool boots its sys_env instance and a suite booting its own
+      # instances dies in its log init.
+      - name: Coverage report
+        run: unset TT_APP_NAME TT_INSTANCE_NAME && make coverage
+
+      - name: Upload the profile
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage.out
+          retention-days: 7

@@ -9,12 +9,13 @@
 
 ## Make
 
-The root `Makefile` has four independent targets — no target chains
+The root `Makefile` has five independent targets — no target chains
 another, so each runs on its own:
 
 | Target | Runs |
 | ------ | ---- |
 | `tests` | `go test ./...` |
+| `race` | `go test -race ./...` |
 | `lint` | the two-command lint check from the Lint section |
 | `coverage` | the tests with `-covermode=atomic`, writing `coverage.out` and printing the per-function table |
 | `deps` | `go mod download` |
@@ -58,6 +59,22 @@ the second command. The only accepted suppression is an inline
 `//nolint` directive naming its linter and carrying an explanation
 (`nolintlint` enforces both and reports directives that no longer
 hide anything).
+
+## CI
+
+GitHub Actions run the same checks on every branch push and pull
+request: `.github/workflows/` holds one workflow per gate —
+`unit.yml` (the tests), `race.yml` (the tests under the race
+detector), `lint.yml` (the lint check) and `coverage.yml` (the
+coverage report). Every job runs inside a `tarantool/tarantool`
+container picked by a Tarantool version matrix — the suite gates
+cover the contract floor `3.3.1` and the newest stable minor `3.9`,
+the single-verdict lint and coverage jobs run the newest cell only.
+The jobs call the make targets (`make deps`, then the gate), so CI
+runs exactly what a developer runs. Go comes from `go.mod` via
+`actions/setup-go`; golangci-lint is pinned to the version the
+Requirements section verifies. The coverage job uploads the
+`coverage.out` profile as a run artifact.
 
 ## Dependencies
 

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := tests
-.PHONY: deps lint coverage tests
+.PHONY: deps lint coverage tests race
 
 deps:
 	go mod download
@@ -14,3 +14,6 @@ coverage:
 
 tests:
 	go test ./...
+
+race:
+	go test -race ./...
