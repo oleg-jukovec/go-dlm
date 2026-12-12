@@ -22,8 +22,8 @@ import (
 // wire; the classification never reads it.
 const headerErrCode = iproto.Error(19535)
 
-// allKinds lists the six published kinds for the no-other-kind
-// checks.
+// allKinds lists the classified values — the six published kinds and
+// the transaction conflict — for the no-other-kind checks.
 var allKinds = []*dlm.Error{
 	dlm.ErrIllegalParams,
 	dlm.ErrInUse,
@@ -31,6 +31,7 @@ var allKinds = []*dlm.Error{
 	dlm.ErrStaleToken,
 	dlm.ErrNotInitialized,
 	dlm.ErrReadOnly,
+	dlm.ErrTransactionConflict,
 }
 
 // errorBody renders an IPROTO response body: the legacy error string
@@ -160,6 +161,7 @@ func TestKindsTable(t *testing.T) {
 		{dlm.ErrStaleToken, "DLM_STALE_TOKEN", 4475985},
 		{dlm.ErrNotInitialized, "DLM_NOT_INITIALIZED", 4475986},
 		{dlm.ErrReadOnly, "DLM_READ_ONLY", 4475987},
+		{dlm.ErrTransactionConflict, "ClientError", 97},
 	}
 	for _, tc := range cases {
 		t.Run(tc.typ, func(t *testing.T) {
@@ -195,6 +197,8 @@ func TestMirrorKindPairs(t *testing.T) {
 		{"wrapped not initialized", msg, &tarantool.BoxError{Type: "CustomError", Code: 4475986, Msg: msg, Fields: map[string]any{"custom_type": "DLM_NOT_INITIALIZED"}}, dlm.ErrNotInitialized},
 		{"direct read only", msg, &tarantool.BoxError{Type: "DLM_READ_ONLY", Code: 4475987, Msg: msg}, dlm.ErrReadOnly},
 		{"wrapped read only", msg, &tarantool.BoxError{Type: "CustomError", Code: 4475987, Msg: msg, Fields: map[string]any{"custom_type": "DLM_READ_ONLY"}}, dlm.ErrReadOnly},
+		{"direct transaction conflict", msg, &tarantool.BoxError{Type: "ClientError", Code: 97, Msg: msg}, dlm.ErrTransactionConflict},
+		{"wrapped transaction conflict", msg, &tarantool.BoxError{Type: "CustomError", Code: 97, Msg: msg, Fields: map[string]any{"custom_type": "ClientError"}}, dlm.ErrTransactionConflict},
 		{"wrapped with extra fields", msg, &tarantool.BoxError{Type: "CustomError", Code: 4475985, Msg: msg, Fields: map[string]any{"custom_type": "DLM_STALE_TOKEN", "extra": "field"}}, dlm.ErrStaleToken},
 		{"message comes from the stack", "legacy text", &tarantool.BoxError{Type: "DLM_IN_USE", Code: 4475983, Msg: msg}, dlm.ErrInUse},
 		{"empty message", msg, &tarantool.BoxError{Type: "DLM_IN_USE", Code: 4475983}, dlm.ErrInUse},
@@ -207,6 +211,36 @@ func TestMirrorKindPairs(t *testing.T) {
 	}
 }
 
+func TestTransactionConflictClassification(t *testing.T) {
+	t.Parallel()
+
+	msg := "Transaction has been aborted by conflict"
+	resp := hookResponse(t, dlm.NewAcquire("report-builder", 60),
+		errorBody(t, msg, &tarantool.BoxError{Type: "ClientError", Code: 97, Msg: msg}))
+	var unused dlm.AcquireResult
+	err := resp.DecodeTyped(&unused)
+	require.Error(t, err, "DecodeTyped succeeded on an error answer, want the mirrored conflict")
+
+	var mirrored *dlm.Error
+	require.ErrorAs(t, err, &mirrored, "want a mirrored dlm.Error")
+	require.Equal(t, "ClientError", mirrored.Type, "want the core's class name")
+	require.Equal(t, dlm.ErrTransactionConflict.Code, mirrored.Code, "want ER_TRANSACTION_CONFLICT")
+	require.Equal(t, msg, mirrored.Msg, "want the server's message")
+
+	require.ErrorIs(t, err, dlm.ErrTransactionConflict, "want the conflict classification")
+	require.ErrorIs(t, dlm.ErrTransactionConflict, err, "want the symmetric match")
+	for _, other := range allKinds {
+		if other == dlm.ErrTransactionConflict {
+			continue
+		}
+		require.NotErrorIs(t, err, other, "want no dlm kind")
+	}
+	require.ErrorIs(t, fmt.Errorf("acquire failed: %w", err), dlm.ErrTransactionConflict, "the conflict survives a wrap")
+
+	var serr tarantool.ServerError
+	require.ErrorAs(t, err, &serr, "want the connector's server error in the chain")
+}
+
 func TestMirrorPassThrough(t *testing.T) {
 	t.Parallel()
 
@@ -216,6 +250,10 @@ func TestMirrorPassThrough(t *testing.T) {
 		body []byte
 	}{
 		{"core error", errorBody(t, msg, &tarantool.BoxError{Type: "ClientError", Code: 7, Msg: msg})},
+		{"core access denied", errorBody(t, msg, &tarantool.BoxError{Type: "AccessDeniedError", Code: 42, Msg: msg})},
+		{"sync quorum timeout", errorBody(t, msg, &tarantool.BoxError{Type: "ClientError", Code: 216, Msg: msg})},
+		{"conflict neighbor code", errorBody(t, msg, &tarantool.BoxError{Type: "ClientError", Code: 98, Msg: msg})},
+		{"foreign name over the conflict code", errorBody(t, msg, &tarantool.BoxError{Type: "AccessDeniedError", Code: 97, Msg: msg})},
 		{"dlm name over a foreign code", errorBody(t, msg, &tarantool.BoxError{Type: "DLM_IN_USE", Code: 999999, Msg: msg})},
 		{"unknown dlm kind", errorBody(t, msg, &tarantool.BoxError{Type: "DLM_NEW_KIND", Code: 4475988, Msg: msg})},
 		{"no extended stack", errorBody(t, msg, nil)},

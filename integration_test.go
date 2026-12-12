@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"text/template"
 	"time"
@@ -481,4 +482,50 @@ func TestUntypedAnswers(t *testing.T) {
 		require.Len(t, releaseVals, 1, "want one answer value")
 		require.Nil(t, releaseVals[0], "want a nil answer")
 	})
+}
+
+func TestConcurrentAcquireOutcomes(t *testing.T) {
+	c := suiteConn(t)
+	name := lockName(t)
+
+	const (
+		workers = 4
+		rounds  = 25
+		// The churn must finish well inside the bound: a deadline
+		// outcome is a foreign error like any other.
+		bound = 15 * time.Second
+	)
+	ctx, cancel := context.WithTimeout(context.Background(), bound)
+	defer cancel()
+
+	outcomes := make(chan error, workers*rounds)
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Go(func() {
+			for range rounds {
+				var res dlm.AcquireResult
+				err := c.Do(dlm.NewAcquire(name, 60).Context(ctx)).GetTyped(&res)
+				if err == nil {
+					_, err = c.Do(dlm.NewRelease(name).Token(res.Token).Context(ctx)).Get()
+				}
+				outcomes <- err
+			}
+		})
+	}
+	wg.Wait()
+	close(outcomes)
+
+	granted := 0
+	for err := range outcomes {
+		switch {
+		case err == nil:
+			granted++
+		case errors.Is(err, dlm.ErrInUse),
+			errors.Is(err, dlm.ErrNotFound),
+			errors.Is(err, dlm.ErrTransactionConflict):
+		default:
+			require.FailNow(t, "an outcome outside the allowed set", "%v", err)
+		}
+	}
+	require.Positive(t, granted, "want the churn to grant the lock at least once")
 }

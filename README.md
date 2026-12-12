@@ -5,7 +5,8 @@ cluster-wide lock manager for Tarantool 3, a distributed lock manager
 packaged as an application role. The module provides the request
 layer: the acquire and release calls of the role's public box.func
 API as plain go-tarantool v3 request values, and mirrors the role's
-error kinds as Go error values.
+error kinds and the core transaction-conflict error as Go error
+values.
 
 ## Requirements
 
@@ -91,8 +92,9 @@ The client wraps the server's semantics, it does not add its own:
 - An acquire answer reads through `GetTyped(&dlm.AcquireResult{})`;
   a release answers no payload — the outcome is the `Future`'s
   error. A verdict of one of the published kinds (`DLM_IN_USE`,
-  `DLM_STALE_TOKEN`, ...) surfaces as a `*dlm.Error`; everything
-  else passes through as the connector's or the client's own error.
+  `DLM_STALE_TOKEN`, ...) — or the core transaction conflict —
+  surfaces as a `*dlm.Error`; everything else passes through as the
+  connector's or the client's own error.
 
 Match the mirrored verdicts with `errors.Is` against the `Err*`
 values — the whole type-and-code pair decides, never the message —
@@ -109,6 +111,21 @@ case errors.Is(err, dlm.ErrStaleToken):
 }
 ```
 
+One core error needs handling too. The dlm role decides every lock
+operation in one MVCC transaction, and the core aborts such a
+transaction when it races a concurrent write to the same row. The
+server re-runs a conflict-aborted attempt once — a waiting acquire
+spends its patience instead, so only an acquire without `Timeout` and
+a release can surface the abort — and re-raises it when the re-run
+loses identically. That answer is the core's own error, type
+`ClientError` code 97 (`ER_TRANSACTION_CONFLICT`), mirrored as
+`ErrTransactionConflict` beside the published kinds. It is a lost
+attempt, not a lock verdict — the aborted transaction granted or
+deleted nothing — so re-sending the request is safe. The client never
+retries on its own: classify with `errors.Is` and re-send a bounded
+number of times, carrying the token you hold so a re-send converges
+on the refresh path. `ExampleErrTransactionConflict` shows the loop.
+
 ## API
 
 | Call | Description |
@@ -122,9 +139,9 @@ case errors.Is(err, dlm.ErrStaleToken):
 | `Release.Context(ctx context.Context) Release` | Binds the request lifetime to the context. |
 | `AcquireResult{Token string}` | The acquire answer: the token that now holds the lock. |
 | `(*AcquireResult).DecodeMsgpack(*msgpack.Decoder) error` | Reads the CALL answer: an array of one map whose token entry carries the holding token. |
-| `Error{Type string, Code uint64, Msg string}` | One error kind of the dlm server, mirrored from a server answer: the kind's name and wire code, plus the server's message. |
-| `ErrIllegalParams`, `ErrInUse`, `ErrNotFound`, `ErrStaleToken`, `ErrNotInitialized`, `ErrReadOnly` | The six error kinds the dlm server publishes; match server answers with `errors.Is` against them. |
-| `(*Error).Error() string` | Formats the kind's name and, when the answer carries it, the server's message. |
+| `Error{Type string, Code uint64, Msg string}` | One classified answer of the dlm server, mirrored from a server answer: a kind's name and wire code — or the core transaction conflict's — plus the server's message. |
+| `ErrIllegalParams`, `ErrInUse`, `ErrNotFound`, `ErrStaleToken`, `ErrNotInitialized`, `ErrReadOnly`, `ErrTransactionConflict` | The six error kinds the dlm server publishes plus the core transaction conflict (`ClientError`, code 97); match server answers with `errors.Is` against them. |
+| `(*Error).Error() string` | Formats the answer's name and, when the answer carries it, the server's message. |
 | `(*Error).Unwrap() error` | Exposes the `tarantool.ServerError` the answer arrived in. |
 | `(*Error).Is(target error) bool` | Whole-pair match — type name and code, never the message — in either direction. |
 

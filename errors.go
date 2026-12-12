@@ -7,18 +7,22 @@ import (
 	"github.com/tarantool/go-tarantool/v3"
 )
 
-// Error mirrors one error kind of the dlm server: the kind's name
-// under the DLM_ prefix and its wire code, the pair dlm/errors.lua
-// publishes. A server answer of a published kind surfaces from a
-// Future as an Error carrying that kind and the server's message;
-// match answers with errors.Is against the Err* values below. The
-// pair identifies the kind; the message is for humans and is never
-// matched.
+// Error mirrors one classified answer of the dlm server: a kind of
+// the role's public API — the kind's name under the DLM_ prefix and
+// its wire code, the pair dlm/errors.lua publishes — or the one core
+// error the client classifies, the transaction conflict under the
+// core's own name and code. A server answer of a classified pair
+// surfaces from a Future as an Error carrying that pair and the
+// server's message; match answers with errors.Is against the Err*
+// values below. The pair identifies the answer; the message is for
+// humans and is never matched.
 type Error struct {
-	// Type is the kind's name: "DLM_IN_USE", "DLM_STALE_TOKEN", ...
+	// Type is the answer's name: a dlm kind's name like "DLM_IN_USE",
+	// or the core's "ClientError" on a transaction conflict.
 	Type string
-	// Code is the kind's wire code: 0x444C4D — 'DLM' in ASCII — plus
-	// the kind's ordinal.
+	// Code is the wire code: 0x444C4D — 'DLM' in ASCII — plus the
+	// kind's ordinal for a dlm kind, or the core's own error-code
+	// number for the transaction conflict.
 	Code uint64
 	// Msg is the server's human-readable reason, empty on the kind
 	// values themselves.
@@ -28,12 +32,13 @@ type Error struct {
 	wrapped error
 }
 
-// The six kinds the dlm server raises, one to one with
-// dlm/errors.lua: the DLM_-prefixed name and the code 0x444C4D plus
-// the kind's ordinal, the pair the server publishes and never
-// renumbers. A kind added on the server is a spec update here; until
-// then a newer server's kinds pass through as the connector's own
-// error.
+// The classified pairs: the six kinds the dlm server raises, one to
+// one with dlm/errors.lua, plus the transaction conflict the core
+// raises by design. Both halves stay put — the name and the code the
+// sender published, never renumbered. A kind added on the server is a
+// spec update here; until then a newer server's kinds pass through as
+// the connector's own error, as does every core error outside the
+// conflict pair.
 var (
 	// ErrIllegalParams mirrors DLM_ILLEGAL_PARAMS: an argument breaks
 	// the server's parameter constraints.
@@ -52,8 +57,22 @@ var (
 	ErrNotInitialized = &Error{Type: "DLM_NOT_INITIALIZED", Code: 4475986}
 	// ErrReadOnly mirrors DLM_READ_ONLY: a write on a follower.
 	ErrReadOnly = &Error{Type: "DLM_READ_ONLY", Code: 4475987}
+
+	// ErrTransactionConflict mirrors the Tarantool core error a dlm
+	// transaction can answer by design: the MVCC engine aborts a lock
+	// decision that raced a concurrent write to the same row, and the
+	// server re-raises the abort when the attempt and its one internal
+	// re-run both lose. The pair is the core's own — type
+	// "ClientError", code 97, ER_TRANSACTION_CONFLICT — not a dlm
+	// kind. Match answers with errors.Is and re-send the request
+	// yourself: the client never retries on its own, and a re-send is
+	// safe, an aborted transaction having granted or deleted nothing.
+	ErrTransactionConflict = &Error{Type: "ClientError", Code: 97}
 )
 
+// kinds lists the classified pairs the mirror hook turns into their
+// Go error values: the six published kinds and the core's
+// transaction conflict.
 var kinds = []*Error{
 	ErrIllegalParams,
 	ErrInUse,
@@ -61,6 +80,7 @@ var kinds = []*Error{
 	ErrStaleToken,
 	ErrNotInitialized,
 	ErrReadOnly,
+	ErrTransactionConflict,
 }
 
 // Error formats the kind's name and, when the error carries the
@@ -89,11 +109,12 @@ func (e *Error) Is(target error) bool {
 	return ok && e.Type == t.Type && e.Code == t.Code
 }
 
-// mirrorError turns a server answer of a published kind into the
-// kind's Go error value, wrapping the connector's server error; the
-// whole pair — the type name and the code — decides, the message
-// never does. Everything that is not a published kind passes through
-// unchanged: the client never mints a kind of its own.
+// mirrorError turns a server answer of a classified pair — a kind of
+// dlm/errors.lua or the core's transaction conflict — into its Go
+// error value, wrapping the connector's server error; the whole pair
+// — the type name and the code — decides, the message never does.
+// Everything that is not a classified pair passes through unchanged:
+// the client never mints an error of its own.
 func mirrorError(err error) error {
 	serr, ok := errors.AsType[tarantool.ServerError](err)
 	if !ok || serr.ExtendedInfo == nil {

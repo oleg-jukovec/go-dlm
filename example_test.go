@@ -158,3 +158,56 @@ func ExampleNewRelease() {
 	// Output:
 	// stale token: true
 }
+
+// A transaction conflict answer is a lost attempt, not a lock
+// verdict: the aborted transaction granted nothing. The caller
+// classifies it with errors.Is and re-sends the request a bounded
+// number of times, carrying the token it holds so a re-send
+// converges on the refresh path; the client itself never retries.
+func ExampleErrTransactionConflict() {
+	client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
+		Address:  instanceAddr,
+		User:     userName,
+		Password: userPassword,
+	}, tarantool.Opts{})
+	if err != nil {
+		log.Printf("connect to the dlm instance: %v", err)
+		return
+	}
+	defer func() { _ = client.Close() }()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	var held dlm.AcquireResult
+	if err := client.Do(dlm.NewAcquire("example-conflict", 60).Context(ctx)).GetTyped(&held); err != nil {
+		log.Printf("acquire the lock: %v", err)
+		return
+	}
+
+	const attempts = 3
+	var renewed dlm.AcquireResult
+	for range attempts {
+		err = client.Do(dlm.NewAcquire("example-conflict", 60).Token(held.Token).Context(ctx)).GetTyped(&renewed)
+		if !errors.Is(err, dlm.ErrTransactionConflict) {
+			break
+		}
+	}
+	switch {
+	case err == nil:
+		fmt.Println("lease renewed:", renewed.Token == held.Token)
+	case errors.Is(err, dlm.ErrTransactionConflict):
+		fmt.Println("the lock decision kept losing the race")
+	default:
+		log.Printf("refresh the lease: %v", err)
+		return
+	}
+
+	if _, err := client.Do(dlm.NewRelease("example-conflict").Token(held.Token).Context(ctx)).Get(); err != nil {
+		log.Printf("release the lock: %v", err)
+		return
+	}
+
+	// Output:
+	// lease renewed: true
+}

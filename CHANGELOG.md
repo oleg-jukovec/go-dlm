@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ErrReadOnly` sentinels — matched with `errors.Is`. A server
   answer of a published kind surfaces from a `Future` as
   `*dlm.Error` wrapping the connector's `ServerError`.
+- The transaction conflict error: the Tarantool core error a dlm
+  transaction can answer by design (type `ClientError`, code 97,
+  `ER_TRANSACTION_CONFLICT`) mirrored as `ErrTransactionConflict`
+  beside the six published kinds and classified by `errors.Is`; the
+  client never retries on its own — re-send the request, fenced with
+  a held token.
 - Direct dependencies: `github.com/tarantool/go-tarantool/v3`
   v3.0.2, `github.com/tarantool/go-option` v1.1.0,
   `github.com/tarantool/go-iproto` v1.1.0,

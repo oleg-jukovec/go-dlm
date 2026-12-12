@@ -78,16 +78,20 @@ The integration suite (`integration_test.go`, behind the
 `make test-integration` boots the suite's own single-instance
 cluster, exercises the wire verdicts and asserts the mirrored error
 kinds on the real answers (`errors.Is(err, dlm.ErrInUse)` and
-friends), and tears the instance down. The bootstrap also waits out a
+friends), and tears the instance down. A concurrent-acquire case
+churns one lock from several goroutines under a context deadline and
+asserts every outcome is success, `DLM_IN_USE`, `DLM_NOT_FOUND` or
+the mirrored transaction conflict — no other error ever surfaces. The bootstrap also waits out a
 boot race of the version floor: an instance may serve an authenticated
 connection before the config's execute grants are in effect, so it
 probes a real acquire and release first and retries only the server's
 access-denied answer — any other failure ends the suite at once with
 its cause. It also runs the package's
 executable godoc examples (`example_test.go`, same tag): a full round
-trip, a token refresh, a waiting conflict and a stale-token release,
-each opening its own connection to the booted instance and passing
-only when the captured stdout matches its `// Output:` block exactly.
+trip, a token refresh, a waiting conflict, a stale-token release and
+a bounded transaction-conflict re-send, each opening its own
+connection to the booted instance and passing only when the captured
+stdout matches its `// Output:` block exactly.
 The examples print only what the client decides — booleans,
 `errors.Is`/`errors.As` results, the kind's `Type` name — never a
 token or a server message: both vary between runs and between the

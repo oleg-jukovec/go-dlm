@@ -485,6 +485,18 @@ func TestResponseMirrorsKind(t *testing.T) {
 			kind:  dlm.ErrStaleToken,
 		},
 		{
+			name:  "acquire, conflict, direct shape",
+			req:   dlm.NewAcquire("report-builder", 60),
+			stack: &tarantool.BoxError{Type: "ClientError", Code: 97, Msg: msg},
+			kind:  dlm.ErrTransactionConflict,
+		},
+		{
+			name:  "acquire, conflict, wrapped shape",
+			req:   dlm.NewAcquire("report-builder", 60),
+			stack: &tarantool.BoxError{Type: "CustomError", Code: 97, Msg: msg, Fields: map[string]any{"custom_type": "ClientError"}},
+			kind:  dlm.ErrTransactionConflict,
+		},
+		{
 			name:  "release, direct shape",
 			req:   dlm.NewRelease("report-builder"),
 			stack: &tarantool.BoxError{Type: "DLM_NOT_FOUND", Code: 4475984, Msg: msg},
@@ -495,6 +507,12 @@ func TestResponseMirrorsKind(t *testing.T) {
 			req:   dlm.NewRelease("report-builder"),
 			stack: &tarantool.BoxError{Type: "CustomError", Code: 4475987, Msg: msg, Fields: map[string]any{"custom_type": "DLM_READ_ONLY"}},
 			kind:  dlm.ErrReadOnly,
+		},
+		{
+			name:  "release, conflict, direct shape",
+			req:   dlm.NewRelease("report-builder"),
+			stack: &tarantool.BoxError{Type: "ClientError", Code: 97, Msg: msg},
+			kind:  dlm.ErrTransactionConflict,
 		},
 	}
 	for _, tc := range cases {
