@@ -10,7 +10,6 @@ release history is in [CHANGELOG.md](CHANGELOG.md).
 - [Build and test](#build-and-test)
 - [Lint](#lint)
 - [CI](#ci)
-- [Dependencies](#dependencies)
 - [Commit messages](#commit-messages)
 - [Pull requests](#pull-requests)
 - [Changelog](#changelog)
@@ -89,18 +88,6 @@ target with the tt instance environment (`TT_APP_NAME`,
 `TT_INSTANCE_NAME`) unset. The suite workflows gate through
 `ci-gate`; lint keeps a plain `make lint`. A new gate reuses the
 actions instead of copying their steps.
-
-## Dependencies
-
-The module pins five direct requirements in `go.mod`:
-`github.com/tarantool/go-tarantool/v3` (the IPROTO connector the
-requests are sent with), `github.com/tarantool/go-option` (the
-optional-field types behind the request setters),
-`github.com/tarantool/go-iproto` (the wire constants),
-`github.com/vmihailenco/msgpack/v5` (the msgpack codec of the request
-bodies) and `github.com/stretchr/testify` (the assertion library of
-the test suite). Keep the set minimal unless a change deliberately
-adds a dependency.
 
 ## Commit messages
 
