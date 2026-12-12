@@ -49,7 +49,7 @@ var (
 	instance      *test_helpers.TarantoolInstance
 	instanceReady bool
 	provisionDir  string
-	skipReason    string
+	instanceAddr  string
 )
 
 func TestMain(m *testing.M) {
@@ -62,8 +62,8 @@ func TestMain(m *testing.M) {
 	case err == nil:
 		code = m.Run()
 	case errors.Is(err, errSkipSuite):
-		skipReason = err.Error()
-		code = m.Run()
+		fmt.Println(err)
+		os.Exit(0)
 	default:
 		fmt.Printf("integration suite bootstrap failed: %v\n", err)
 	}
@@ -93,6 +93,7 @@ func bootstrap() error {
 	if err != nil {
 		return fmt.Errorf("pick a free address: %w", err)
 	}
+	instanceAddr = addr
 	configPath, err := writeConfig(addr)
 	if err != nil {
 		return err
@@ -256,13 +257,8 @@ func freeAddress() (string, error) {
 	return listener.Addr().String(), nil
 }
 
-// suiteConn returns the shared connection or skips the test when the
-// environment cannot host the suite.
 func suiteConn(t *testing.T) *tarantool.Connection {
 	t.Helper()
-	if skipReason != "" {
-		t.Skip(skipReason)
-	}
 	return conn
 }
 

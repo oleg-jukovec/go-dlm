@@ -47,10 +47,19 @@ The integration suite (`integration_test.go`, behind the
 `make test-integration` boots the suite's own single-instance
 cluster, exercises the wire verdicts and asserts the mirrored error
 kinds on the real answers (`errors.Is(err, dlm.ErrInUse)` and
-friends), and tears the instance down.
-Without `tarantool` on PATH the suite skips with a message; a present
-but broken environment (no rock tree, an instance that dies at boot)
-fails loudly.
+friends), and tears the instance down. It also runs the package's
+executable godoc examples (`example_test.go`, same tag): a full round
+trip, a token refresh, a waiting conflict and a stale-token release,
+each opening its own connection to the booted instance and passing
+only when the captured stdout matches its `// Output:` block exactly.
+The examples print only what the client decides — booleans,
+`errors.Is`/`errors.As` results, the kind's `Type` name — never a
+token or a server message: both vary between runs and between the
+Tarantool minors CI covers, and the output comparison is exact.
+Without `tarantool` on PATH the suite skips with a message: the
+bootstrap prints the reason and exits 0 before anything runs, since a
+registered example cannot skip; a present but broken environment (no
+rock tree, an instance that dies at boot) fails loudly.
 
 ## Lint
 
