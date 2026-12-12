@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   beside the six published kinds and classified by `errors.Is`; the
   client never retries on its own — re-send the request, fenced with
   a held token.
+- The `(*Error).IsRepeatable` predicate: reports whether re-sending
+  the same request, unchanged, can end differently than the answer
+  did — true only for the transaction conflict, a lost attempt; the
+  six kinds are verdicts or refusals the same request re-answers
+  identically, and an unclassified pair is not repeatable. Caller
+  guidance only: the client still never retries on its own.
 - The `cmd/go-dlm` example utility: a nested-module CLI that reads a
   Tarantool 3 cluster config file, pools the replicasets running the
   dlm role and takes lock names to the one the routing rule picks

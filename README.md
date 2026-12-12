@@ -120,17 +120,22 @@ whatever pair it carries, through `fmt.Errorf` wraps like
 One core error needs handling too. The dlm role decides every lock
 operation in one MVCC transaction, and the core aborts such a
 transaction when it races a concurrent write to the same row. The
-server re-runs a conflict-aborted attempt once — a waiting acquire
-spends its patience instead, so only an acquire without `Timeout` and
-a release can surface the abort — and re-raises it when the re-run
-loses identically. That answer is the core's own error, type
-`ClientError` code 97 (`ER_TRANSACTION_CONFLICT`), mirrored as
-`ErrTransactionConflict` beside the published kinds. It is a lost
-attempt, not a lock verdict — the aborted transaction granted or
-deleted nothing — so re-sending the request is safe. The client never
-retries on its own: classify with `errors.Is` and re-send a bounded
-number of times, carrying the token you hold so a re-send converges
-on the refresh path. `ExampleErrTransactionConflict` shows the loop.
+server re-runs a conflict-aborted attempt once — a waiting
+acquire spends its patience instead, so only an acquire without
+`Timeout` and a release can surface the abort — and re-raises it
+when the re-run loses identically. That answer is the core's own
+error, type `ClientError` code 97 (`ER_TRANSACTION_CONFLICT`),
+mirrored as `ErrTransactionConflict` beside the published kinds. It
+is a lost attempt, not a lock verdict — the aborted transaction
+granted or deleted nothing — so re-sending the request is safe.
+`(*Error).IsRepeatable` puts the question in the API: of the
+classified answers, only the transaction conflict is repeatable —
+every published kind is a verdict or a refusal the same request
+re-answers identically, asking for a remedy other than the same
+request again. The client never retries on its own: classify with
+`errors.Is` and re-send a bounded number of times, carrying the
+token you hold so a re-send converges on the refresh path.
+`ExampleErrTransactionConflict` shows the loop.
 
 ## Command-line example
 
@@ -208,6 +213,7 @@ token); 2 — usage, environment or transport failure.
 | `(*Error).Error() string` | Formats the answer's name and, when the answer carries it, the server's message. |
 | `(*Error).Unwrap() error` | Exposes the `tarantool.ServerError` the answer arrived in. |
 | `(*Error).Is(target error) bool` | Whole-pair match — type name and code, never the message — in either direction. |
+| `(*Error).IsRepeatable() bool` | Reports whether re-sending the same request, unchanged, can end differently than the answer did — true only for the transaction conflict; the kinds are verdicts or refusals, unclassified pairs are not repeatable. |
 
 Both `Acquire` and `Release` implement the `tarantool.Request`
 interface of go-tarantool v3.

@@ -327,6 +327,16 @@ func assertMirrored(t *testing.T, err error, kind *dlm.Error) {
 	require.True(t, ok, "the error keeps the connector's server error in the chain")
 }
 
+// assertNotRepeatable reaches the mirrored answer with errors.As and
+// checks the answer is not repeatable: the verdicts under test ask
+// for a remedy, not a re-send.
+func assertNotRepeatable(t *testing.T, err error) {
+	t.Helper()
+	var mirrored *dlm.Error
+	require.ErrorAs(t, err, &mirrored, "want a mirrored dlm.Error")
+	require.False(t, mirrored.IsRepeatable(), "want a verdict, not a repeatable lost attempt")
+}
+
 // acquire runs a tokenless acquire and answers the granted token.
 func acquire(t *testing.T, c *tarantool.Connection, name string) string {
 	t.Helper()
@@ -385,6 +395,7 @@ func TestAcquireConflictImmediate(t *testing.T) {
 	require.Equal(t, "DLM_IN_USE", dlmKind(t, err), "want the in-use kind")
 	require.ErrorIs(t, err, dlm.ErrInUse, "want the mirrored kind")
 	assertMirrored(t, err, dlm.ErrInUse)
+	assertNotRepeatable(t, err)
 	require.LessOrEqual(t, elapsed, immediateMax, "want an immediate answer")
 }
 
@@ -434,6 +445,7 @@ func TestReleaseForeignToken(t *testing.T) {
 	require.Equal(t, "DLM_STALE_TOKEN", dlmKind(t, err), "want the stale-token kind")
 	require.ErrorIs(t, err, dlm.ErrStaleToken, "want the mirrored kind")
 	assertMirrored(t, err, dlm.ErrStaleToken)
+	assertNotRepeatable(t, err)
 }
 
 func TestReleaseNotFound(t *testing.T) {
@@ -446,6 +458,7 @@ func TestReleaseNotFound(t *testing.T) {
 	require.Equal(t, "DLM_NOT_FOUND", dlmKind(t, err), "want the not-found kind")
 	require.ErrorIs(t, err, dlm.ErrNotFound, "want the mirrored kind")
 	assertMirrored(t, err, dlm.ErrNotFound)
+	assertNotRepeatable(t, err)
 }
 
 func TestReleaseNullToken(t *testing.T) {

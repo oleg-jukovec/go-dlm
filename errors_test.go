@@ -357,3 +357,89 @@ func TestErrorIsPairRule(t *testing.T) {
 		require.NotErrorIs(t, dlm.ErrInUse, other, "the pair comparison is not symmetric")
 	})
 }
+
+// mirroredAnswer drives a synthetic server answer of the kind's pair
+// through the acquire hook and returns the mirrored instance.
+func mirroredAnswer(t *testing.T, kind *dlm.Error, msg string) *dlm.Error {
+	t.Helper()
+	resp := hookResponse(t, dlm.NewAcquire("report-builder", 60),
+		errorBody(t, msg, &tarantool.BoxError{Type: kind.Type, Code: kind.Code, Msg: msg}))
+	var unused dlm.AcquireResult
+	err := resp.DecodeTyped(&unused)
+	require.Error(t, err, "DecodeTyped succeeded on an error answer, want the mirrored kind")
+	var mirrored *dlm.Error
+	require.ErrorAs(t, err, &mirrored, "want a mirrored dlm.Error")
+	return mirrored
+}
+
+func TestErrorIsRepeatableClassification(t *testing.T) {
+	t.Parallel()
+
+	msg := "the server's reason"
+	cases := []struct {
+		kind *dlm.Error
+		want bool
+	}{
+		{dlm.ErrIllegalParams, false},
+		{dlm.ErrInUse, false},
+		{dlm.ErrNotFound, false},
+		{dlm.ErrStaleToken, false},
+		{dlm.ErrNotInitialized, false},
+		{dlm.ErrReadOnly, false},
+		{dlm.ErrTransactionConflict, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.kind.Type, func(t *testing.T) {
+			t.Parallel()
+			require.Equal(t, tc.want, tc.kind.IsRepeatable(), "want the sentinel's verdict")
+			mirrored := mirroredAnswer(t, tc.kind, msg)
+			require.Equal(t, tc.want, mirrored.IsRepeatable(),
+				"want the mirrored answer to agree with its sentinel")
+		})
+	}
+}
+
+func TestErrorIsRepeatableMessageBlind(t *testing.T) {
+	t.Parallel()
+
+	one := mirroredAnswer(t, dlm.ErrTransactionConflict, "Transaction has been aborted by conflict")
+	two := mirroredAnswer(t, dlm.ErrTransactionConflict, "another abort, another reason")
+	require.True(t, one.IsRepeatable(), "want the conflict repeatable")
+	require.True(t, two.IsRepeatable(), "want the conflict repeatable whatever message it carries")
+
+	inUse := mirroredAnswer(t, dlm.ErrInUse, `lock "report-builder" is held`)
+	require.False(t, inUse.IsRepeatable(), "want the verdict not repeatable whatever message it carries")
+}
+
+func TestErrorIsRepeatableUnknownPairs(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name string
+		err  *dlm.Error
+	}{
+		{"unknown dlm kind", &dlm.Error{Type: "DLM_NEW_KIND", Code: 4475999}},
+		{"foreign name over the conflict code", &dlm.Error{Type: "AccessDeniedError", Code: 97}},
+		{"empty pair", &dlm.Error{}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			require.False(t, tc.err.IsRepeatable(), "an unclassified pair is not repeatable")
+		})
+	}
+}
+
+func TestErrorIsRepeatableUsage(t *testing.T) {
+	t.Parallel()
+
+	conflict := mirroredAnswer(t, dlm.ErrTransactionConflict, "Transaction has been aborted by conflict")
+	var mirrored *dlm.Error
+	require.ErrorAs(t, fmt.Errorf("acquire failed: %w", conflict), &mirrored,
+		"want the mirrored conflict through the wrap")
+	require.True(t, mirrored.IsRepeatable(), "want the conflict repeatable")
+
+	transport := fmt.Errorf("acquire failed: %w", tarantool.ErrConnectionClosed)
+	_, ok := errors.AsType[*dlm.Error](transport)
+	require.False(t, ok, "want no dlm.Error for a transport failure")
+}
