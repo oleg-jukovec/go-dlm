@@ -1,7 +1,7 @@
 // Command go-dlm demonstrates the dlm library against a real
 // cluster: it reads a Tarantool 3 cluster config file, discovers the
 // dlm replicasets it declares and takes lock names to the replicaset
-// the routing rule picks — the names sorted ascending, the fnv1a-32
+// the routing rule picks - the names sorted ascending, the fnv1a-32
 // of the name modulo their count.
 package main
 

@@ -1,6 +1,6 @@
 // Package lockflow drives the lock subcommand's flows: one bounded
 // acquire attempt, the hold loop refreshing the lease, and the
-// releases — the signal path of lock and the one-shot release
+// releases - the signal path of lock and the one-shot release
 // subcommand. The flows write the outcome lines to stdout and
 // everything else to stderr, and answer with the process exit code.
 package lockflow

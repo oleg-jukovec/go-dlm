@@ -144,7 +144,7 @@ func shutdown() {
 // waitGrants holds the bootstrap open until the config's grants are in
 // effect: the helper's readiness is a successful authenticated connect
 // and proves nothing about the privilege section, which on the version
-// floor can lag it — app_user authenticates while execute on the dlm
+// floor can lag it - app_user authenticates while execute on the dlm
 // functions is still denied. The probe takes and releases one lock,
 // retrying the boot race within the helper's retry budget; any other
 // probe failure fails loudly at once.
@@ -173,10 +173,10 @@ func waitGrants() error {
 }
 
 // grantsPending reports whether a failed probe is the boot race
-// worth waiting out — the server answering access denied while the
+// worth waiting out - the server answering access denied while the
 // config's privilege section is not in effect yet. Any other
-// failure — another server error, a transport drop, an expired or
-// cancelled context, a decode failure — is a broken environment the
+// failure - another server error, a transport drop, an expired or
+// cancelled context, a decode failure - is a broken environment the
 // probe cannot fix by waiting, and is not pending.
 func grantsPending(err error) bool {
 	if serr, ok := errors.AsType[tarantool.ServerError](err); ok {

@@ -22,8 +22,8 @@ import (
 // wire; the classification never reads it.
 const headerErrCode = iproto.Error(19535)
 
-// allKinds lists the classified values — the six published kinds and
-// the transaction conflict — for the no-other-kind checks.
+// allKinds lists the classified values - the six published kinds and
+// the transaction conflict - for the no-other-kind checks.
 var allKinds = []*dlm.Error{
 	dlm.ErrIllegalParams,
 	dlm.ErrInUse,
@@ -92,7 +92,7 @@ func hexBody(t *testing.T, data string) []byte {
 }
 
 // hookResponse drives an answer body through the request's Response
-// factory — the hook that mirrors server kinds at decode time.
+// factory - the hook that mirrors server kinds at decode time.
 func hookResponse(t *testing.T, req tarantool.Request, body []byte) tarantool.Response {
 	t.Helper()
 	resp, err := req.Response(tarantool.Header{Error: headerErrCode}, bytes.NewReader(body))

@@ -8,8 +8,8 @@ import (
 )
 
 // Error mirrors one classified answer of the dlm server: a kind of
-// the role's public API — the kind's name under the DLM_ prefix and
-// its wire code, the pair dlm/errors.lua publishes — or the one core
+// the role's public API - the kind's name under the DLM_ prefix and
+// its wire code, the pair dlm/errors.lua publishes - or the one core
 // error the client classifies, the transaction conflict under the
 // core's own name and code. A server answer of a classified pair
 // surfaces from a Future as an Error carrying that pair and the
@@ -23,13 +23,13 @@ import (
 // does; Unwrap keeps the connector's ServerError reachable the same
 // way. The type defines no As hook: assignability already matches
 // everything an *Error is, and the one finer rule the package
-// defines — the whole-pair match — lives in Is for errors.Is; a hook
+// defines - the whole-pair match - lives in Is for errors.Is; a hook
 // would put one decision on two idioms.
 type Error struct {
 	// Type is the answer's name: a dlm kind's name like "DLM_IN_USE",
 	// or the core's "ClientError" on a transaction conflict.
 	Type string
-	// Code is the wire code: 0x444C4D — 'DLM' in ASCII — plus the
+	// Code is the wire code: 0x444C4D - 'DLM' in ASCII - plus the
 	// kind's ordinal for a dlm kind, or the core's own error-code
 	// number for the transaction conflict.
 	Code uint64
@@ -43,7 +43,7 @@ type Error struct {
 
 // The classified pairs: the six kinds the dlm server raises, one to
 // one with dlm/errors.lua, plus the transaction conflict the core
-// raises by design. Both halves stay put — the name and the code the
+// raises by design. Both halves stay put - the name and the code the
 // sender published, never renumbered. A kind added on the server joins this list before the client classifies it; until then its answers pass through as the connector's own error, as does every core error outside the conflict pair.
 var (
 	// ErrIllegalParams mirrors DLM_ILLEGAL_PARAMS: an argument breaks
@@ -68,8 +68,8 @@ var (
 	// transaction can answer by design: the MVCC engine aborts a lock
 	// decision that raced a concurrent write to the same row, and the
 	// server re-raises the abort when the attempt and its one internal
-	// re-run both lose. The pair is the core's own — type
-	// "ClientError", code 97, ER_TRANSACTION_CONFLICT — not a dlm
+	// re-run both lose. The pair is the core's own - type
+	// "ClientError", code 97, ER_TRANSACTION_CONFLICT - not a dlm
 	// kind. Match answers with errors.Is and re-send the request
 	// yourself: the client never retries on its own, and a re-send is
 	// safe, an aborted transaction having granted or deleted nothing.
@@ -108,15 +108,15 @@ func (e *Error) Unwrap() error {
 // Is reports whether target is an Error with the same type and code
 // pair, in either direction: errors.Is(serverAnswer, dlm.ErrInUse)
 // and errors.Is(dlm.ErrInUse, samePair) both match. The message
-// never takes part, and an error wearing only one half of a pair — a
-// foreign name or a foreign code — does not match.
+// never takes part, and an error wearing only one half of a pair - a
+// foreign name or a foreign code - does not match.
 func (e *Error) Is(target error) bool {
 	t, ok := target.(*Error)
 	return ok && e.Type == t.Type && e.Code == t.Code
 }
 
 // IsRepeatable reports whether re-sending the same request,
-// unchanged, can end differently — the answer is a lost attempt that
+// unchanged, can end differently - the answer is a lost attempt that
 // granted, refreshed or deleted nothing, not a verdict or a refusal.
 // Only the transaction conflict qualifies: every kind asks for a
 // remedy other than the same request again. The property rides the
@@ -127,10 +127,10 @@ func (e *Error) IsRepeatable() bool {
 	return e.Is(ErrTransactionConflict)
 }
 
-// mirrorError turns a server answer of a classified pair — a kind of
-// dlm/errors.lua or the core's transaction conflict — into its Go
+// mirrorError turns a server answer of a classified pair - a kind of
+// dlm/errors.lua or the core's transaction conflict - into its Go
 // error value, wrapping the connector's server error; the whole pair
-// — the type name and the code — decides, the message never does.
+// - the type name and the code - decides, the message never does.
 // Everything that is not a classified pair passes through unchanged:
 // the client never mints an error of its own.
 func mirrorError(err error) error {
