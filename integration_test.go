@@ -18,6 +18,8 @@ import (
 	"text/template"
 	"time"
 
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/tarantool/go-iproto"
 	"github.com/tarantool/go-tarantool/v3"
 	"github.com/tarantool/go-tarantool/v3/test_helpers"
@@ -298,19 +300,15 @@ func doCtx(t *testing.T) context.Context {
 func dlmKind(t *testing.T, err error) string {
 	t.Helper()
 	var serr tarantool.ServerError
-	if !errors.As(err, &serr) {
-		t.Fatalf("error %v is not a server error", err)
-	}
-	if serr.ExtendedInfo == nil {
-		t.Fatalf("error %v carries no extended info", err)
-	}
+	require.ErrorAs(t, err, &serr, "want a server error")
+	require.NotNil(t, serr.ExtendedInfo, "want the extended info")
 	if kind := serr.ExtendedInfo.Type; strings.HasPrefix(kind, "DLM_") {
 		return kind
 	}
 	if kind, ok := serr.ExtendedInfo.Fields["custom_type"].(string); ok {
 		return kind
 	}
-	t.Fatalf("error %v carries no DLM kind", err)
+	require.FailNow(t, "the error carries no DLM kind")
 	return ""
 }
 
@@ -320,27 +318,20 @@ func dlmKind(t *testing.T, err error) string {
 func assertMirrored(t *testing.T, err error, kind *dlm.Error) {
 	t.Helper()
 	var mirrored *dlm.Error
-	if !errors.As(err, &mirrored) {
-		t.Fatalf("error %v carries no mirrored dlm.Error", err)
-	}
-	if mirrored.Type != kind.Type || mirrored.Code != kind.Code {
-		t.Fatalf("mirrored error = %v, want the %s pair", mirrored, kind.Type)
-	}
-	if mirrored.Msg == "" {
-		t.Fatalf("mirrored error = %v, want a non-empty server message", mirrored)
-	}
-	if _, ok := errors.AsType[tarantool.ServerError](err); !ok {
-		t.Fatalf("error %v does not keep the connector's server error in the chain", err)
-	}
+	require.ErrorAs(t, err, &mirrored, "want a mirrored dlm.Error")
+	require.Equal(t, kind.Type, mirrored.Type, "want the kind's type")
+	require.Equal(t, kind.Code, mirrored.Code, "want the kind's code")
+	require.NotEmpty(t, mirrored.Msg, "want a non-empty server message")
+	_, ok := errors.AsType[tarantool.ServerError](err)
+	require.True(t, ok, "the error keeps the connector's server error in the chain")
 }
 
 // acquire runs a tokenless acquire and answers the granted token.
 func acquire(t *testing.T, c *tarantool.Connection, name string) string {
 	t.Helper()
 	var res dlm.AcquireResult
-	if err := c.Do(dlm.NewAcquire(name, 60).Context(doCtx(t))).GetTyped(&res); err != nil {
-		t.Fatalf("acquire %q failed: %v", name, err)
-	}
+	err := c.Do(dlm.NewAcquire(name, 60).Context(doCtx(t))).GetTyped(&res)
+	require.NoError(t, err, "acquire %q failed", name)
 	return res.Token
 }
 
@@ -356,9 +347,7 @@ func TestGrantsPending(t *testing.T) {
 		{"context deadline exceeded", context.DeadlineExceeded, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := grantsPending(tc.err); got != tc.want {
-				t.Fatalf("grantsPending(%v) = %v, want %v", tc.err, got, tc.want)
-			}
+			require.Equal(t, tc.want, grantsPending(tc.err), "want the grantsPending verdict")
 		})
 	}
 }
@@ -366,9 +355,7 @@ func TestGrantsPending(t *testing.T) {
 func TestAcquireGrant(t *testing.T) {
 	c := suiteConn(t)
 	token := acquire(t, c, lockName(t))
-	if token == "" {
-		t.Fatal("acquire answered an empty token")
-	}
+	require.NotEmpty(t, token, "want a granted token")
 }
 
 func TestAcquireRefresh(t *testing.T) {
@@ -378,12 +365,9 @@ func TestAcquireRefresh(t *testing.T) {
 
 	var refreshed dlm.AcquireResult
 	req := dlm.NewAcquire(name, 60).Token(held).Context(doCtx(t))
-	if err := c.Do(req).GetTyped(&refreshed); err != nil {
-		t.Fatalf("refresh failed: %v", err)
-	}
-	if refreshed.Token != held {
-		t.Fatalf("refresh answered token %q, want the held %q", refreshed.Token, held)
-	}
+	err := c.Do(req).GetTyped(&refreshed)
+	require.NoError(t, err, "refresh the lease")
+	require.Equal(t, held, refreshed.Token, "want the held token back")
 }
 
 func TestAcquireConflictImmediate(t *testing.T) {
@@ -396,19 +380,11 @@ func TestAcquireConflictImmediate(t *testing.T) {
 	start := time.Now()
 	err := c.Do(req).GetTyped(&unused)
 	elapsed := time.Since(start)
-	if err == nil {
-		t.Fatal("conflicting acquire succeeded, want DLM_IN_USE")
-	}
-	if kind := dlmKind(t, err); kind != "DLM_IN_USE" {
-		t.Fatalf("conflicting acquire answered %q, want DLM_IN_USE", kind)
-	}
-	if !errors.Is(err, dlm.ErrInUse) {
-		t.Fatalf("conflicting acquire error = %v, want errors.Is(err, dlm.ErrInUse)", err)
-	}
+	require.Error(t, err, "conflicting acquire succeeded, want DLM_IN_USE")
+	require.Equal(t, "DLM_IN_USE", dlmKind(t, err), "want the in-use kind")
+	require.ErrorIs(t, err, dlm.ErrInUse, "want the mirrored kind")
 	assertMirrored(t, err, dlm.ErrInUse)
-	if elapsed > immediateMax {
-		t.Fatalf("conflicting acquire took %v, want at most %v", elapsed, immediateMax)
-	}
+	require.LessOrEqual(t, elapsed, immediateMax, "want an immediate answer")
 }
 
 func TestAcquireWaitWins(t *testing.T) {
@@ -421,21 +397,16 @@ func TestAcquireWaitWins(t *testing.T) {
 		defer close(released)
 		time.Sleep(releaseDelay)
 		req := dlm.NewRelease(name).Token(held).Context(doCtx(t))
-		if _, err := c.Do(req).Get(); err != nil {
-			t.Errorf("release failed: %v", err)
-		}
+		_, err := c.Do(req).Get()
+		assert.NoError(t, err, "release failed")
 	}()
 
 	var waited dlm.AcquireResult
 	req := dlm.NewAcquire(name, 60).Token("waiter").Timeout(conflictWait).Context(doCtx(t))
 	err := c.Do(req).GetTyped(&waited)
 	<-released
-	if err != nil {
-		t.Fatalf("waiting acquire failed: %v", err)
-	}
-	if waited.Token != "waiter" {
-		t.Fatalf("waiting acquire answered token %q, want the carried %q", waited.Token, "waiter")
-	}
+	require.NoError(t, err, "the waiting acquire failed")
+	require.Equal(t, "waiter", waited.Token, "want the carried token")
 }
 
 func TestReleaseThenFreshAcquire(t *testing.T) {
@@ -444,14 +415,11 @@ func TestReleaseThenFreshAcquire(t *testing.T) {
 	held := acquire(t, c, name)
 
 	req := dlm.NewRelease(name).Token(held).Context(doCtx(t))
-	if _, err := c.Do(req).Get(); err != nil {
-		t.Fatalf("release failed: %v", err)
-	}
+	_, err := c.Do(req).Get()
+	require.NoError(t, err, "release failed")
 
 	fresh := acquire(t, c, name)
-	if fresh == held {
-		t.Fatalf("fresh acquire answered the stale token %q", held)
-	}
+	require.NotEqual(t, held, fresh, "want a fresh token")
 }
 
 func TestReleaseForeignToken(t *testing.T) {
@@ -461,15 +429,9 @@ func TestReleaseForeignToken(t *testing.T) {
 
 	req := dlm.NewRelease(name).Token("intruder").Context(doCtx(t))
 	_, err := c.Do(req).Get()
-	if err == nil {
-		t.Fatal("foreign-token release succeeded, want DLM_STALE_TOKEN")
-	}
-	if kind := dlmKind(t, err); kind != "DLM_STALE_TOKEN" {
-		t.Fatalf("foreign-token release answered %q, want DLM_STALE_TOKEN", kind)
-	}
-	if !errors.Is(err, dlm.ErrStaleToken) {
-		t.Fatalf("foreign-token release error = %v, want errors.Is(err, dlm.ErrStaleToken)", err)
-	}
+	require.Error(t, err, "foreign-token release succeeded, want DLM_STALE_TOKEN")
+	require.Equal(t, "DLM_STALE_TOKEN", dlmKind(t, err), "want the stale-token kind")
+	require.ErrorIs(t, err, dlm.ErrStaleToken, "want the mirrored kind")
 	assertMirrored(t, err, dlm.ErrStaleToken)
 }
 
@@ -479,15 +441,9 @@ func TestReleaseNotFound(t *testing.T) {
 
 	req := dlm.NewRelease(name).Token("intruder").Context(doCtx(t))
 	_, err := c.Do(req).Get()
-	if err == nil {
-		t.Fatal("release of an absent lock succeeded, want DLM_NOT_FOUND")
-	}
-	if kind := dlmKind(t, err); kind != "DLM_NOT_FOUND" {
-		t.Fatalf("release of an absent lock answered %q, want DLM_NOT_FOUND", kind)
-	}
-	if !errors.Is(err, dlm.ErrNotFound) {
-		t.Fatalf("release of an absent lock error = %v, want errors.Is(err, dlm.ErrNotFound)", err)
-	}
+	require.Error(t, err, "release of an absent lock succeeded, want DLM_NOT_FOUND")
+	require.Equal(t, "DLM_NOT_FOUND", dlmKind(t, err), "want the not-found kind")
+	require.ErrorIs(t, err, dlm.ErrNotFound, "want the mirrored kind")
 	assertMirrored(t, err, dlm.ErrNotFound)
 }
 
@@ -497,11 +453,9 @@ func TestReleaseNullToken(t *testing.T) {
 	acquire(t, c, name)
 
 	req := dlm.NewRelease(name).Context(doCtx(t))
-	if _, err := c.Do(req).Get(); err == nil {
-		t.Fatal("tokenless release succeeded, want DLM_STALE_TOKEN")
-	} else if kind := dlmKind(t, err); kind != "DLM_STALE_TOKEN" {
-		t.Fatalf("tokenless release answered %q, want DLM_STALE_TOKEN", kind)
-	}
+	_, err := c.Do(req).Get()
+	require.Error(t, err, "tokenless release succeeded, want DLM_STALE_TOKEN")
+	require.Equal(t, "DLM_STALE_TOKEN", dlmKind(t, err), "want the stale-token kind")
 }
 
 func TestUntypedAnswers(t *testing.T) {
@@ -509,29 +463,16 @@ func TestUntypedAnswers(t *testing.T) {
 	name := lockName(t)
 
 	acquireVals, err := c.Do(dlm.NewAcquire(name, 60).Context(doCtx(t))).Get()
-	if err != nil {
-		t.Fatalf("acquire failed: %v", err)
-	}
-	if len(acquireVals) != 1 {
-		t.Fatalf("acquire answered %d values, want one", len(acquireVals))
-	}
+	require.NoError(t, err, "acquire failed")
+	require.Len(t, acquireVals, 1, "want one answer value")
 	answer, ok := acquireVals[0].(map[any]any)
-	if !ok {
-		t.Fatalf("acquire answered %T, want map[any]any", acquireVals[0])
-	}
+	require.True(t, ok, "want a map[any]any answer")
 	token, ok := answer["token"].(string)
-	if !ok || token == "" {
-		t.Fatalf("acquire answer %v carries no token", answer)
-	}
+	require.True(t, ok, "want a string token entry")
+	require.NotEmpty(t, token, "want a non-empty token")
 
 	releaseVals, err := c.Do(dlm.NewRelease(name).Token(token).Context(doCtx(t))).Get()
-	if err != nil {
-		t.Fatalf("release failed: %v", err)
-	}
-	if len(releaseVals) != 1 {
-		t.Fatalf("release answered %d values, want one", len(releaseVals))
-	}
-	if releaseVals[0] != nil {
-		t.Fatalf("release answered %v, want nil", releaseVals[0])
-	}
+	require.NoError(t, err, "release failed")
+	require.Len(t, releaseVals, 1, "want one answer value")
+	require.Nil(t, releaseVals[0], "want a nil answer")
 }

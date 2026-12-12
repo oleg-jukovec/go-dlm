@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   v3.0.2, `github.com/tarantool/go-option` v1.1.0,
   `github.com/tarantool/go-iproto` v1.1.0,
   `github.com/vmihailenco/msgpack/v5` v5.4.1.
+- Direct dependency `github.com/stretchr/testify` v1.11.1 — the
+  assertion library of the test suite (`require`/`assert`); it was
+  already in the module graph as an indirect require.
 - Public documentation: README.md (usage), CONTRIBUTING.md
   (development), CHANGELOG.md (release history, this file).
 

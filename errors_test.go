@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/require"
 	"github.com/tarantool/go-iproto"
 	"github.com/tarantool/go-tarantool/v3"
 	"github.com/vmihailenco/msgpack/v5"
@@ -41,9 +42,7 @@ func errorBody(t *testing.T, legacy string, stack *tarantool.BoxError) []byte {
 	enc := msgpack.NewEncoder(&buf)
 	encode := func(err error) {
 		t.Helper()
-		if err != nil {
-			t.Fatalf("encode the error body: %v", err)
-		}
+		require.NoError(t, err, "encode the error body")
 	}
 	bodyLen := 1
 	if stack != nil {
@@ -88,9 +87,7 @@ func errorBody(t *testing.T, legacy string, stack *tarantool.BoxError) []byte {
 func hexBody(t *testing.T, data string) []byte {
 	t.Helper()
 	body, err := hex.DecodeString(data)
-	if err != nil {
-		t.Fatalf("bad fixture hex: %v", err)
-	}
+	require.NoError(t, err, "bad fixture hex")
 	return body
 }
 
@@ -99,9 +96,7 @@ func hexBody(t *testing.T, data string) []byte {
 func hookResponse(t *testing.T, req tarantool.Request, body []byte) tarantool.Response {
 	t.Helper()
 	resp, err := req.Response(tarantool.Header{Error: headerErrCode}, bytes.NewReader(body))
-	if err != nil {
-		t.Fatalf("Response failed: %v", err)
-	}
+	require.NoError(t, err, "Response failed")
 	return resp
 }
 
@@ -114,44 +109,30 @@ func assertMirroredAnswer(t *testing.T, legacy string, stack *tarantool.BoxError
 	resp := hookResponse(t, dlm.NewAcquire("report-builder", 60), errorBody(t, legacy, stack))
 	var res dlm.AcquireResult
 	got := resp.DecodeTyped(&res)
-	if got == nil {
-		t.Fatal("DecodeTyped succeeded on an error answer, want the mirrored kind")
-	}
-	if !errors.Is(got, kind) {
-		t.Fatalf("errors.Is(%v, %v) = false, want true", got, kind)
-	}
+	require.Error(t, got, "DecodeTyped succeeded on an error answer, want the mirrored kind")
+	require.ErrorIs(t, got, kind, "want the mirrored kind")
 	for _, other := range allKinds {
-		if other != kind && errors.Is(got, other) {
-			t.Fatalf("errors.Is(%v, %v) = true, want false", got, other)
+		if other == kind {
+			continue
 		}
+		require.NotErrorIs(t, got, other, "want no other kind")
 	}
 	var mirrored *dlm.Error
-	if !errors.As(got, &mirrored) {
-		t.Fatalf("error %v carries no mirrored dlm.Error", got)
-	}
-	if mirrored.Type != kind.Type || mirrored.Code != kind.Code {
-		t.Fatalf("mirrored error = %v, want the %s pair", mirrored, kind.Type)
-	}
-	if mirrored.Msg != stack.Msg {
-		t.Fatalf("mirrored message = %q, want the stack message %q", mirrored.Msg, stack.Msg)
-	}
+	require.ErrorAs(t, got, &mirrored, "want a mirrored dlm.Error")
+	require.Equal(t, kind.Type, mirrored.Type, "want the kind's type")
+	require.Equal(t, kind.Code, mirrored.Code, "want the kind's code")
+	require.Equal(t, stack.Msg, mirrored.Msg, "want the stack message")
 	want := kind.Type
 	if stack.Msg != "" {
 		want += ": " + stack.Msg
 	}
-	if text := mirrored.Error(); text != want {
-		t.Fatalf("Error() = %q, want %q", text, want)
-	}
+	require.Equal(t, want, mirrored.Error(), "want the kind's Error() text")
 	var unwrapped tarantool.ServerError
-	if !errors.As(mirrored.Unwrap(), &unwrapped) {
-		t.Fatalf("Unwrap() = %v, want the connector's server error", mirrored.Unwrap())
-	}
-	if unwrapped.ExtendedInfo == nil || unwrapped.ExtendedInfo.Type != stack.Type {
-		t.Fatalf("unwrapped extended info = %+v, want the %s stack", unwrapped.ExtendedInfo, stack.Type)
-	}
-	if _, ok := errors.AsType[tarantool.ServerError](got); !ok {
-		t.Fatalf("error %v does not keep the connector's server error in the chain", got)
-	}
+	require.ErrorAs(t, mirrored.Unwrap(), &unwrapped, "want the connector's server error")
+	require.NotNil(t, unwrapped.ExtendedInfo, "want the extended info")
+	require.Equal(t, stack.Type, unwrapped.ExtendedInfo.Type, "want the stack's type")
+	_, ok := errors.AsType[tarantool.ServerError](got)
+	require.True(t, ok, "the error keeps the connector's server error in the chain")
 }
 
 // assertNoKind checks that an error classifies as no dlm kind: the
@@ -159,13 +140,10 @@ func assertMirroredAnswer(t *testing.T, legacy string, stack *tarantool.BoxError
 func assertNoKind(t *testing.T, err error) {
 	t.Helper()
 	for _, kind := range allKinds {
-		if errors.Is(err, kind) {
-			t.Fatalf("errors.Is(%v, %v) = true, want false", err, kind)
-		}
+		require.NotErrorIs(t, err, kind, "want no dlm kind")
 	}
-	if _, ok := errors.AsType[*dlm.Error](err); ok {
-		t.Fatal("the error carries a mirrored dlm.Error, want none")
-	}
+	_, ok := errors.AsType[*dlm.Error](err)
+	require.False(t, ok, "the error carries a mirrored dlm.Error, want none")
 }
 
 func TestKindsTable(t *testing.T) {
@@ -186,18 +164,11 @@ func TestKindsTable(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.typ, func(t *testing.T) {
 			t.Parallel()
-			if tc.kind.Type != tc.typ || tc.kind.Code != tc.code {
-				t.Fatalf("kind = %s/%d, want %s/%d", tc.kind.Type, tc.kind.Code, tc.typ, tc.code)
-			}
-			if tc.kind.Msg != "" {
-				t.Fatalf("kind carries a message %q, want none", tc.kind.Msg)
-			}
-			if tc.kind.Unwrap() != nil {
-				t.Fatal("kind wraps an error, want none")
-			}
-			if got := tc.kind.Error(); got != tc.typ {
-				t.Fatalf("Error() = %q, want the bare name %q", got, tc.typ)
-			}
+			require.Equal(t, tc.typ, tc.kind.Type, "want the kind's type")
+			require.Equal(t, tc.code, tc.kind.Code, "want the kind's code")
+			require.Empty(t, tc.kind.Msg, "want no kind message")
+			require.NoError(t, tc.kind.Unwrap(), "want no wrapped error")
+			require.Equal(t, tc.typ, tc.kind.Error(), "want the bare name")
 		})
 	}
 }
@@ -255,17 +226,11 @@ func TestMirrorPassThrough(t *testing.T) {
 			t.Parallel()
 			var res dlm.AcquireResult
 			gotErr := hookResponse(t, dlm.NewAcquire("report-builder", 60), tc.body).DecodeTyped(&res)
-			if gotErr == nil {
-				t.Fatal("DecodeTyped succeeded, want the pass-through error")
-			}
+			require.Error(t, gotErr, "DecodeTyped succeeded, want the pass-through error")
 			plain, err := tarantool.DecodeBaseResponse(tarantool.Header{Error: headerErrCode}, bytes.NewReader(tc.body))
-			if err != nil {
-				t.Fatalf("DecodeBaseResponse failed: %v", err)
-			}
+			require.NoError(t, err, "DecodeBaseResponse failed")
 			wantErr := plain.DecodeTyped(&dlm.AcquireResult{})
-			if gotErr.Error() != wantErr.Error() {
-				t.Fatalf("hooked error = %v, want the plain %v", gotErr, wantErr)
-			}
+			require.EqualError(t, gotErr, wantErr.Error(), "want the plain error")
 			assertNoKind(t, gotErr)
 		})
 	}
@@ -273,12 +238,9 @@ func TestMirrorPassThrough(t *testing.T) {
 		t.Parallel()
 		body := hexBody(t, "81309181a5746f6b656ea26d65")
 		var res dlm.AcquireResult
-		if err := hookResponse(t, dlm.NewAcquire("report-builder", 60), body).DecodeTyped(&res); err != nil {
-			t.Fatalf("DecodeTyped failed: %v", err)
-		}
-		if res.Token != "me" {
-			t.Fatalf("Token = %q, want %q", res.Token, "me")
-		}
+		err := hookResponse(t, dlm.NewAcquire("report-builder", 60), body).DecodeTyped(&res)
+		require.NoError(t, err, "DecodeTyped failed")
+		require.Equal(t, "me", res.Token, "want the granted token")
 	})
 }
 
@@ -300,9 +262,7 @@ func TestMirrorNeverMintsKinds(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			if tc.err == nil {
-				t.Fatal("got no error, want a client-side failure")
-			}
+			require.Error(t, tc.err, "got no error, want a client-side failure")
 			assertNoKind(t, tc.err)
 		})
 	}
@@ -316,45 +276,23 @@ func TestErrorIsPairRule(t *testing.T) {
 		errorBody(t, held, &tarantool.BoxError{Type: "DLM_IN_USE", Code: 4475983, Msg: held}))
 	var unused dlm.AcquireResult
 	mirrored := inUse.DecodeTyped(&unused)
-	if mirrored == nil {
-		t.Fatal("DecodeTyped succeeded on an error answer, want the mirrored kind")
-	}
+	require.Error(t, mirrored, "DecodeTyped succeeded on an error answer, want the mirrored kind")
 	absent := hookResponse(t, dlm.NewAcquire("report-builder", 60),
 		errorBody(t, "no such lock", &tarantool.BoxError{Type: "DLM_NOT_FOUND", Code: 4475984, Msg: "no such lock"}))
 	other := absent.DecodeTyped(&unused)
-	if other == nil {
-		t.Fatal("DecodeTyped succeeded on an error answer, want the mirrored kind")
-	}
+	require.Error(t, other, "DecodeTyped succeeded on an error answer, want the mirrored kind")
 
-	if !errors.Is(mirrored, dlm.ErrInUse) {
-		t.Fatalf("errors.Is(%v, dlm.ErrInUse) = false, want true", mirrored)
-	}
-	if !errors.Is(dlm.ErrInUse, mirrored) { //nolint:staticcheck // SA1032: the kind in the error position is the point of the symmetry check.
-		t.Fatal("the pair comparison is not symmetric")
-	}
-	if errors.Is(other, dlm.ErrInUse) || errors.Is(dlm.ErrInUse, other) { //nolint:staticcheck // SA1032: the kind in the error position is the point of the symmetry check.
-		t.Fatalf("errors.Is matched a foreign pair: %v", other)
-	}
-	if !errors.Is(fmt.Errorf("acquire failed: %w", mirrored), dlm.ErrInUse) {
-		t.Fatal("errors.Is lost the kind through a wrap")
-	}
-	if errors.Is(mirrored, &dlm.Error{Type: "DLM_IN_USE", Code: 999999}) {
-		t.Fatal("a foreign code matched")
-	}
-	if errors.Is(mirrored, &dlm.Error{Type: "DLM_OTHER", Code: 4475983}) {
-		t.Fatal("a foreign name matched")
-	}
-	if !errors.Is(mirrored, &dlm.Error{Type: "DLM_IN_USE", Code: 4475983, Msg: "another message"}) {
-		t.Fatal("the message took part in the match")
-	}
-	if errors.Is(mirrored, errors.New("another error")) || errors.Is(mirrored, nil) {
-		t.Fatal("matched a non-kind target")
-	}
+	require.ErrorIs(t, mirrored, dlm.ErrInUse, "want the mirrored kind")
+	require.ErrorIs(t, dlm.ErrInUse, mirrored, "the pair comparison is not symmetric")
+	require.NotErrorIs(t, other, dlm.ErrInUse, "want no foreign pair match")
+	require.NotErrorIs(t, dlm.ErrInUse, other, "the pair comparison is not symmetric")
+	require.ErrorIs(t, fmt.Errorf("acquire failed: %w", mirrored), dlm.ErrInUse, "the kind survives a wrap")
+	require.NotErrorIs(t, mirrored, &dlm.Error{Type: "DLM_IN_USE", Code: 999999}, "a foreign code must not match")
+	require.NotErrorIs(t, mirrored, &dlm.Error{Type: "DLM_OTHER", Code: 4475983}, "a foreign name must not match")
+	require.ErrorIs(t, mirrored, &dlm.Error{Type: "DLM_IN_USE", Code: 4475983, Msg: "another message"}, "the message must not take part in the match")
+	require.NotErrorIs(t, mirrored, errors.New("another error"), "a non-kind target must not match")
+	require.Error(t, mirrored, "the mirrored kind is not nil")
 	kind := &dlm.Error{Type: "DLM_IN_USE", Code: 4475983, Msg: "another message"}
-	if !errors.Is(dlm.ErrInUse, kind) { //nolint:staticcheck // SA1032: the kind in the error position is the point of the symmetry check.
-		t.Fatal("kind values stopped matching the same pair")
-	}
-	if errors.Is(dlm.ErrInUse, dlm.ErrNotFound) {
-		t.Fatal("kinds of different pairs matched")
-	}
+	require.ErrorIs(t, dlm.ErrInUse, kind, "kind values keep matching the same pair")
+	require.NotErrorIs(t, dlm.ErrInUse, dlm.ErrNotFound, "kinds of different pairs must not match")
 }

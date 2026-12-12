@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/require"
 	"github.com/tarantool/go-iproto"
 	"github.com/tarantool/go-tarantool/v3"
 	"github.com/vmihailenco/msgpack/v5"
@@ -24,9 +25,8 @@ func encodeRequest(t *testing.T, req tarantool.Request) []byte {
 	var buf bytes.Buffer
 	buf.Grow(1024)
 	enc := msgpack.NewEncoder(&buf)
-	if err := req.Body(nil, enc); err != nil {
-		t.Fatalf("Body failed: %v", err)
-	}
+	err := req.Body(nil, enc)
+	require.NoError(t, err, "Body failed")
 	return buf.Bytes()
 }
 
@@ -119,9 +119,9 @@ func TestBodyGolden(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			got := encodeRequest(t, tc.req)
-			if want, err := hex.DecodeString(tc.want); err != nil || !bytes.Equal(got, want) {
-				t.Fatalf("Body encoding = %x, want %s", got, tc.want)
-			}
+			want, err := hex.DecodeString(tc.want)
+			require.NoError(t, err, "bad fixture hex")
+			require.Equal(t, want, got, "want the golden encoding")
 		})
 	}
 }
@@ -152,9 +152,8 @@ func TestBodyValidation(t *testing.T) {
 			var buf bytes.Buffer
 			enc := msgpack.NewEncoder(&buf)
 			err := tc.req.Body(nil, enc)
-			if err == nil || err.Error() != tc.wantErr {
-				t.Fatalf("Body error = %v, want %q", err, tc.wantErr)
-			}
+			require.Error(t, err, "want a validation error")
+			require.EqualError(t, err, tc.wantErr, "want the validation message")
 		})
 	}
 }
@@ -176,14 +175,10 @@ func TestBodyEncodeErrors(t *testing.T) {
 			for fails := 1; ; fails++ {
 				err := tc.req.Body(nil, msgpack.NewEncoder(&brokenWriter{limit: fails}))
 				if err == nil {
-					if fails == 1 {
-						t.Fatal("Body succeeded on a failing writer")
-					}
+					require.NotEqual(t, 1, fails, "Body succeeded on a failing writer")
 					return
 				}
-				if !errors.Is(err, errBrokenWriter) {
-					t.Fatalf("Body error on write %d = %v, want a broken-writer error", fails, err)
-				}
+				require.ErrorIs(t, err, errBrokenWriter, "want a broken-writer error")
 			}
 		})
 	}
@@ -264,24 +259,16 @@ func TestAcquireResultDecodeMsgpack(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			data, err := hex.DecodeString(tc.data)
-			if err != nil {
-				t.Fatalf("bad fixture hex: %v", err)
-			}
+			require.NoError(t, err, "bad fixture hex")
 			dec := msgpack.NewDecoder(bytes.NewReader(data))
 			var res dlm.AcquireResult
 			err = res.DecodeMsgpack(dec)
 			if tc.wantErr {
-				if err == nil {
-					t.Fatalf("DecodeMsgpack succeeded with token %q, want an error", res.Token)
-				}
+				require.Error(t, err, "DecodeMsgpack succeeded, want an error")
 				return
 			}
-			if err != nil {
-				t.Fatalf("DecodeMsgpack failed: %v", err)
-			}
-			if res.Token != tc.want {
-				t.Fatalf("Token = %q, want %q", res.Token, tc.want)
-			}
+			require.NoError(t, err, "DecodeMsgpack failed")
+			require.Equal(t, tc.want, res.Token, "want the decoded token")
 		})
 	}
 }
@@ -310,27 +297,17 @@ func TestAcquireResultDecodeTyped(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			body, err := hex.DecodeString(tc.answer)
-			if err != nil {
-				t.Fatalf("bad fixture hex: %v", err)
-			}
+			require.NoError(t, err, "bad fixture hex")
 			resp, err := tarantool.DecodeBaseResponse(tarantool.Header{}, bytes.NewReader(body))
-			if err != nil {
-				t.Fatalf("DecodeBaseResponse failed: %v", err)
-			}
+			require.NoError(t, err, "DecodeBaseResponse failed")
 			var res dlm.AcquireResult
 			err = resp.DecodeTyped(&res)
 			if tc.wantErr {
-				if err == nil {
-					t.Fatalf("DecodeTyped succeeded with token %q, want an error", res.Token)
-				}
+				require.Error(t, err, "DecodeTyped succeeded, want an error")
 				return
 			}
-			if err != nil {
-				t.Fatalf("DecodeTyped failed: %v", err)
-			}
-			if res.Token != tc.want {
-				t.Fatalf("Token = %q, want %q", res.Token, tc.want)
-			}
+			require.NoError(t, err, "DecodeTyped failed")
+			require.Equal(t, tc.want, res.Token, "want the decoded token")
 		})
 	}
 }
@@ -360,12 +337,8 @@ func TestBodyAllocs(t *testing.T) {
 				buf.Reset()
 				bodyErr = tc.req.Body(nil, enc)
 			})
-			if bodyErr != nil {
-				t.Fatalf("Body failed: %v", bodyErr)
-			}
-			if allocs != 0 {
-				t.Fatalf("Body allocated %v times, want 0", allocs)
-			}
+			require.NoError(t, bodyErr, "Body failed")
+			require.Zero(t, allocs, "want zero allocations")
 		})
 	}
 }
@@ -373,33 +346,23 @@ func TestBodyAllocs(t *testing.T) {
 func TestAcquireResultDecodeTypedAllocs(t *testing.T) {
 	// AllocsPerRun pins GOMAXPROCS, so the test stays sequential.
 	body, err := hex.DecodeString("81309181a5746f6b656ea26d65")
-	if err != nil {
-		t.Fatalf("bad fixture hex: %v", err)
-	}
+	require.NoError(t, err, "bad fixture hex")
 	resp, err := tarantool.DecodeBaseResponse(tarantool.Header{}, bytes.NewReader(body))
-	if err != nil {
-		t.Fatalf("DecodeBaseResponse failed: %v", err)
-	}
+	require.NoError(t, err, "DecodeBaseResponse failed")
 	var decodeErr error
 	allocs := testing.AllocsPerRun(100, func() {
 		var res dlm.AcquireResult
 		decodeErr = resp.DecodeTyped(&res)
 	})
-	if decodeErr != nil {
-		t.Fatalf("DecodeTyped failed: %v", decodeErr)
-	}
-	if allocs > 3 {
-		t.Fatalf("DecodeTyped allocated %v times, want at most 3", allocs)
-	}
+	require.NoError(t, decodeErr, "DecodeTyped failed")
+	require.LessOrEqual(t, allocs, 3.0, "want at most 3 allocations")
 }
 
 func TestRequestContract(t *testing.T) {
 	t.Parallel()
 
 	answer, err := hex.DecodeString("81309181a5746f6b656ea26d65")
-	if err != nil {
-		t.Fatalf("bad fixture hex: %v", err)
-	}
+	require.NoError(t, err, "bad fixture hex")
 	cases := []struct {
 		name string
 		req  tarantool.Request
@@ -416,26 +379,15 @@ func TestRequestContract(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			if got := tc.req.Type(); got != iproto.IPROTO_CALL {
-				t.Fatalf("Type() = %v, want IPROTO_CALL", got)
-			}
-			if tc.req.Async() {
-				t.Fatal("Async() = true, want false")
-			}
-			if tc.req.Ctx() != nil {
-				t.Fatal("Ctx() is not nil before Context is set")
-			}
+			require.Equal(t, iproto.IPROTO_CALL, tc.req.Type(), "want IPROTO_CALL")
+			require.False(t, tc.req.Async(), "want Async() false")
+			require.Nil(t, tc.req.Ctx(), "want a nil Ctx() before Context is set")
 			resp, err := tc.req.Response(tarantool.Header{}, bytes.NewReader(answer))
-			if err != nil {
-				t.Fatalf("Response failed: %v", err)
-			}
+			require.NoError(t, err, "Response failed")
 			var res dlm.AcquireResult
-			if err := resp.DecodeTyped(&res); err != nil {
-				t.Fatalf("DecodeTyped failed: %v", err)
-			}
-			if res.Token != "me" {
-				t.Fatalf("Token = %q, want %q", res.Token, "me")
-			}
+			err = resp.DecodeTyped(&res)
+			require.NoError(t, err, "DecodeTyped failed")
+			require.Equal(t, "me", res.Token, "want the granted token")
 		})
 	}
 }
@@ -445,13 +397,9 @@ func TestRequestContext(t *testing.T) {
 
 	ctx := t.Context()
 	acquire := dlm.NewAcquire("report-builder", 60).Context(ctx)
-	if acquire.Ctx() != ctx {
-		t.Fatal("acquire lost the context")
-	}
+	require.Same(t, ctx, acquire.Ctx(), "want the context kept")
 	release := dlm.NewRelease("report-builder").Context(ctx)
-	if release.Ctx() != ctx {
-		t.Fatal("release lost the context")
-	}
+	require.Same(t, ctx, release.Ctx(), "want the context kept")
 }
 
 var errBrokenBody = errors.New("broken body")
@@ -487,12 +435,10 @@ func (errReader) Read([]byte) (int, error) {
 func TestResponseError(t *testing.T) {
 	t.Parallel()
 
-	if _, err := dlm.NewAcquire("report-builder", 60).Response(tarantool.Header{}, errReader{}); !errors.Is(err, errBrokenBody) {
-		t.Fatalf("Response error = %v, want a broken-body error", err)
-	}
-	if _, err := dlm.NewRelease("report-builder").Response(tarantool.Header{}, errReader{}); !errors.Is(err, errBrokenBody) {
-		t.Fatalf("Response error = %v, want a broken-body error", err)
-	}
+	_, err := dlm.NewAcquire("report-builder", 60).Response(tarantool.Header{}, errReader{})
+	require.ErrorIs(t, err, errBrokenBody, "want a broken-body error")
+	_, err = dlm.NewRelease("report-builder").Response(tarantool.Header{}, errReader{})
+	require.ErrorIs(t, err, errBrokenBody, "want a broken-body error")
 }
 
 func TestResponseMirrorsKind(t *testing.T) {
@@ -535,16 +481,12 @@ func TestResponseMirrorsKind(t *testing.T) {
 			t.Parallel()
 			body := errorBody(t, msg, tc.stack)
 			resp, err := tc.req.Response(tarantool.Header{Error: headerErrCode}, bytes.NewReader(body))
-			if err != nil {
-				t.Fatalf("Response failed: %v", err)
-			}
+			require.NoError(t, err, "Response failed")
 			var res dlm.AcquireResult
-			if err := resp.DecodeTyped(&res); !errors.Is(err, tc.kind) {
-				t.Fatalf("DecodeTyped error = %v, want the mirrored %v", err, tc.kind)
-			}
-			if _, err := resp.Decode(); !errors.Is(err, tc.kind) {
-				t.Fatalf("Decode error = %v, want the mirrored %v", err, tc.kind)
-			}
+			err = resp.DecodeTyped(&res)
+			require.ErrorIs(t, err, tc.kind, "want the mirrored kind")
+			_, err = resp.Decode()
+			require.ErrorIs(t, err, tc.kind, "want the mirrored kind")
 		})
 	}
 }
@@ -574,29 +516,21 @@ func TestResponseSuccessThroughHook(t *testing.T) {
 			t.Parallel()
 			body := hexBody(t, tc.answer)
 			plain, err := tarantool.DecodeBaseResponse(tarantool.Header{}, bytes.NewReader(body))
-			if err != nil {
-				t.Fatalf("DecodeBaseResponse failed: %v", err)
-			}
+			require.NoError(t, err, "DecodeBaseResponse failed")
 			var wantRes dlm.AcquireResult
 			wantErr := plain.DecodeTyped(&wantRes)
 			resp, err := dlm.NewAcquire("report-builder", 60).Response(tarantool.Header{}, bytes.NewReader(body))
-			if err != nil {
-				t.Fatalf("Response failed: %v", err)
-			}
+			require.NoError(t, err, "Response failed")
 			var res dlm.AcquireResult
 			gotErr := resp.DecodeTyped(&res)
 			if tc.wantErr {
-				if gotErr == nil || gotErr.Error() != wantErr.Error() {
-					t.Fatalf("DecodeTyped error = %v, want the plain %v", gotErr, wantErr)
-				}
+				require.Error(t, gotErr, "DecodeTyped succeeded, want the plain error")
+				require.EqualError(t, gotErr, wantErr.Error(), "want the plain error")
 				return
 			}
-			if gotErr != nil {
-				t.Fatalf("DecodeTyped failed: %v", gotErr)
-			}
-			if res.Token != wantRes.Token || res.Token != tc.want {
-				t.Fatalf("Token = %q, want %q", res.Token, tc.want)
-			}
+			require.NoError(t, gotErr, "DecodeTyped failed")
+			require.Equal(t, wantRes.Token, res.Token, "want the plain answer's token")
+			require.Equal(t, tc.want, res.Token, "want the fixture token")
 		})
 	}
 }

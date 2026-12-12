@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/require"
 	"github.com/tarantool/go-tarantool/v3"
 	"github.com/vmihailenco/msgpack/v5"
 
@@ -20,9 +21,8 @@ func BenchmarkAcquireBody(b *testing.B) {
 	enc := msgpack.NewEncoder(&buf)
 	for b.Loop() {
 		buf.Reset()
-		if err := req.Body(nil, enc); err != nil {
-			b.Fatal(err)
-		}
+		err := req.Body(nil, enc)
+		require.NoError(b, err)
 	}
 }
 
@@ -34,26 +34,20 @@ func BenchmarkReleaseBody(b *testing.B) {
 	enc := msgpack.NewEncoder(&buf)
 	for b.Loop() {
 		buf.Reset()
-		if err := req.Body(nil, enc); err != nil {
-			b.Fatal(err)
-		}
+		err := req.Body(nil, enc)
+		require.NoError(b, err)
 	}
 }
 
 func BenchmarkAcquireResultDecodeTyped(b *testing.B) {
 	b.ReportAllocs()
 	body, err := hex.DecodeString("81309181a5746f6b656ea26d65")
-	if err != nil {
-		b.Fatalf("bad fixture hex: %v", err)
-	}
+	require.NoError(b, err, "bad fixture hex")
 	resp, err := tarantool.DecodeBaseResponse(tarantool.Header{}, bytes.NewReader(body))
-	if err != nil {
-		b.Fatalf("DecodeBaseResponse failed: %v", err)
-	}
+	require.NoError(b, err, "DecodeBaseResponse failed")
 	for b.Loop() {
 		var res dlm.AcquireResult
-		if err := resp.DecodeTyped(&res); err != nil {
-			b.Fatal(err)
-		}
+		err := resp.DecodeTyped(&res)
+		require.NoError(b, err)
 	}
 }

@@ -41,6 +41,17 @@ Unit tests live next to the code they test (`foo.go` ->
 `foo_test.go`) and run cluster-free; `gofmt`-clean sources are
 expected (`gofmt -l .` prints nothing).
 
+Assertions go through testify (`github.com/stretchr/testify`):
+`require` is the default — a failed check ends the test at once, as
+the hand-rolled `t.Fatal`/`t.Errorf` paths it replaced did — and
+`assert` appears only off the test goroutine, where `FailNow` is
+undefined behavior (the releaser goroutine of `TestAcquireWaitWins`
+is the one such site today). Comparisons pass the expected value
+first and let testify print the got/want diff; the trailing message
+carries the intent only. No wrapper helpers sit over testify: the
+calls are direct, so readers recognize the library and the linter
+sees it.
+
 The integration suite (`integration_test.go`, behind the
 `integration` build tag) runs the same calls against a real Tarantool
 3.3.1+ instance running the dlm rock: `make deps` installs the rock,
@@ -81,10 +92,13 @@ integration suite's file.
 defaults plus linters that guard the library contract — the error
 surface (`errorlint`, `errname`, `nilerr`, `nilnesserr`,
 `wrapcheck`), checked type assertions on decoded wire values
-(`forcetypeassert`), godoc-form comments (`revive`, `godot`) — and
-the `gofmt`/`goimports` formatters with the module import group.
-Tests lint like code; there are no exclusion presets or per-path
-skips.
+(`forcetypeassert`), godoc-form comments (`revive`, `godot`), and
+the test suite's testify idioms (`testifylint`: `require` over
+hand-rolled failure paths, `assert` off the test goroutine,
+expected value first, `ErrorIs`/`ErrorAs` over raw
+`errors.Is`/`errors.As`) — and the `gofmt`/`goimports` formatters
+with the module import group. Tests lint like code; there are no
+exclusion presets or per-path skips.
 
 `run` does not report formatter diffs in golangci-lint 2.x, hence
 the second command. The only accepted suppression is an inline
@@ -124,14 +138,15 @@ step is unconditional.
 
 ## Dependencies
 
-The module depends on four direct requirements, pinned by `go.mod`:
+The module depends on five direct requirements, pinned by `go.mod`:
 `github.com/tarantool/go-tarantool/v3` (the IPROTO connector the
 request values are sent with), `github.com/tarantool/go-option` (the
 optional-field types behind the request setters),
-`github.com/tarantool/go-iproto` (the wire constants) and
+`github.com/tarantool/go-iproto` (the wire constants),
 `github.com/vmihailenco/msgpack/v5` (the codec of the request bodies
-and the typed decode). Keep the set minimal unless a change
-deliberately adds a dependency.
+and the typed decode) and `github.com/stretchr/testify` (the
+assertion library of the test suite). Keep the set minimal unless a
+change deliberately adds a dependency.
 
 ## Commit messages
 
