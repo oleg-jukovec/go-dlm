@@ -82,6 +82,14 @@ inside a `tarantool/tarantool` container picked by a Tarantool
 version matrix whose floor is 3.3.1. The jobs call the make targets,
 so CI runs exactly what a developer runs.
 
+The setup and gate steps every workflow repeats live in two local
+composite actions under `.github/actions/`: `ci-prepare` sets up Go
+from `go.mod` and downloads the modules; `ci-gate` runs a make
+target with the tt instance environment (`TT_APP_NAME`,
+`TT_INSTANCE_NAME`) unset. The suite workflows gate through
+`ci-gate`; lint keeps a plain `make lint`. A new gate reuses the
+actions instead of copying their steps.
+
 ## Dependencies
 
 The module pins five direct requirements in `go.mod`:

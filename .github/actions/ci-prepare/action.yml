@@ -1,0 +1,14 @@
+name: 'ci-prepare'
+description: >-
+  Sets up Go from go.mod and downloads the modules. Keeps the tt
+  environment as the image bakes it: tt rocks install depends on it.
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+
+    - name: Download the modules
+      run: make deps
+      shell: bash

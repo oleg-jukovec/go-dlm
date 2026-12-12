@@ -47,17 +47,12 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
+      - uses: ./.github/actions/ci-prepare
 
       # The lint gate needs the binary the Makefile calls; CONTRIBUTING
       # pins the verified version.
       - name: Install golangci-lint
         run: curl -sSfL --retry 5 --retry-all-errors --retry-delay 2 https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b /usr/local/bin v2.15.0
-
-      - name: Download the modules
-        run: make deps
 
       - name: Lint
         run: make lint

@@ -48,15 +48,9 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
+      - uses: ./.github/actions/ci-prepare
 
-      - name: Download the modules
-        run: make deps
-
-      # Under the TT_APP_NAME and TT_INSTANCE_NAME baked into the image
-      # tarantool boots its sys_env instance and a suite booting its own
-      # instances dies in its log init.
       - name: Race suite
-        run: unset TT_APP_NAME TT_INSTANCE_NAME && make race
+        uses: ./.github/actions/ci-gate
+        with:
+          target: race

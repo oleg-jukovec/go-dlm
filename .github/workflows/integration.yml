@@ -47,12 +47,7 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-
-      - name: Download the modules
-        run: make deps
+      - uses: ./.github/actions/ci-prepare
 
       # The suite skips on a machine without the cluster prerequisites,
       # and a gate that silently skips proves nothing: fail first if
@@ -60,8 +55,7 @@ jobs:
       - name: Check the cluster prerequisites
         run: command -v tarantool && command -v tt
 
-      # Under the TT_APP_NAME and TT_INSTANCE_NAME baked into the image
-      # tarantool boots its sys_env instance and a suite booting its own
-      # instances dies in its log init.
       - name: Integration suite
-        run: unset TT_APP_NAME TT_INSTANCE_NAME && make test-integration
+        uses: ./.github/actions/ci-gate
+        with:
+          target: test-integration

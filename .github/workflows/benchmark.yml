@@ -48,15 +48,12 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-
-      - name: Download the modules
-        run: make deps
+      - uses: ./.github/actions/ci-prepare
 
       # The suite the other gates already runs is skipped here with
       # -run '^$': the job exists to keep the benchmark file healthy
       # and to print the allocation profile the unit tests pin.
       - name: Benchmarks
-        run: unset TT_APP_NAME TT_INSTANCE_NAME && make bench
+        uses: ./.github/actions/ci-gate
+        with:
+          target: bench

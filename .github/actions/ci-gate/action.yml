@@ -1,0 +1,15 @@
+name: 'ci-gate'
+description: >-
+  Runs a make gate with the tt instance environment unset.
+inputs:
+  target:
+    description: 'The make target to run.'
+    required: true
+runs:
+  using: 'composite'
+  steps:
+    # Under the TT_APP_NAME and TT_INSTANCE_NAME baked into the image
+    # tarantool boots its sys_env instance and a suite booting its own
+    # instances dies in its log init.
+    - run: unset TT_APP_NAME TT_INSTANCE_NAME && make ${{ inputs.target }}
+      shell: bash
