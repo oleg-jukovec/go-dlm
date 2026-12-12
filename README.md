@@ -137,64 +137,6 @@ request again. The client never retries on its own: classify with
 token you hold so a re-send converges on the refresh path.
 `ExampleErrTransactionConflict` shows the loop.
 
-## Command-line example
-
-The [`cmd/go-dlm`](cmd/go-dlm) directory holds a runnable example: a
-small CLI demonstrating the library against a real multi-replicaset
-cluster. It lives in a nested Go module on purpose - `go get` of the
-library pulls none of the example's discovery and config
-dependencies into your graph.
-
-The utility reads a Tarantool 3 cluster config file and keeps one
-connection pool per replicaset running the dlm role (`roles.dlm`);
-every request goes out with `ModeRW` and lands on the live elected
-master, whatever the static config says about leadership. Each dlm
-replicaset is an independent lock domain, and the routing rule binds
-a lock name to one of them: the names sorted ascending, the
-fnv1a-32 of the name modulo their count. The same name maps to the
-same domain for acquire and release alike - a token is only valid
-in the domain that minted it.
-
-`cmd/go-dlm/config.yaml` is the demo cluster the example runs
-against: two dlm replicasets of three instances each with the dlm
-deployment requirements in place. Starting that cluster is a manual
-step with tt - the [dlm
-repository](https://github.com/oleg-jukovec/dlm) carries the role's
-deployment requirements. With the cluster up:
-
-```
-cd cmd/go-dlm
-go build -o go-dlm .
-./go-dlm --config config.yaml lock "foo"
-./go-dlm --config config.yaml --token <token> release "foo"
-```
-
-`lock` is an immediate acquire - the library's `Timeout` wait is not
-exposed - followed by a hold loop refreshing the lease at a third of
-`--ttl` (never below a second) with the held token; SIGINT/SIGTERM
-release it on the way out. A transaction conflict re-sends the
-request up to three sends per attempt - the bounded re-send the
-library prescribes; a conflict that survives them is an environment
-failure, and inside the hold loop the tick simply waits for the next
-one. Flags: `--config` (required), `--user` and `--password`
-(default the demo config's `app_user`/`secret`), `--token` (on
-`lock`, resume a lock the token already holds; on `release`,
-required), `--ttl` (lease seconds for `lock`, default 60).
-
-stdout carries exactly the outcome lines, one per event; progress
-and errors go to stderr:
-
-| stdout line | When |
-| ----------- | ---- |
-| `locked <name> token=<token> replicaset=<replicaset>` | the acquire won; the hold loop starts |
-| `in use` | another holder has the lock |
-| `lost <name>` | the lease died, another token holds the lock |
-| `released` | the release succeeded - the `release` subcommand, or the signal path of `lock` |
-
-Exit codes: 0 - the asked-for outcome happened; 1 - the server
-answered that it did not (`in use`, `lost`, a release with a foreign
-token); 2 - usage, environment or transport failure.
-
 ## API
 
 | Call | Description |
