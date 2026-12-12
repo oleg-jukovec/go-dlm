@@ -287,7 +287,6 @@ func lockName(t *testing.T) string {
 	return fmt.Sprintf("go-dlm-%s-%d", sanitize.Replace(t.Name()), lockSeq)
 }
 
-// doCtx bounds one request's lifetime.
 func doCtx(t *testing.T) context.Context {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), opDeadline)

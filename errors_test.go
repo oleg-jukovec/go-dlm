@@ -84,7 +84,6 @@ func errorBody(t *testing.T, legacy string, stack *tarantool.BoxError) []byte {
 	return buf.Bytes()
 }
 
-// hexBody decodes a hex fixture of a response body.
 func hexBody(t *testing.T, data string) []byte {
 	t.Helper()
 	body, err := hex.DecodeString(data)

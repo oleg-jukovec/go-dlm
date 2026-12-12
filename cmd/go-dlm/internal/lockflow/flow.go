@@ -214,7 +214,6 @@ func failedCode(err error) int {
 	return 2
 }
 
-// report prints a failure to stderr.
 func report(w io.Writer, err error) {
 	_, _ = fmt.Fprintf(w, "go-dlm: %v\n", err)
 }

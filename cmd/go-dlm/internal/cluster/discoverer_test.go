@@ -13,7 +13,6 @@ import (
 	"github.com/oleg-jukovec/go-dlm/cmd/go-dlm/internal/cluster"
 )
 
-// fixture returns the path of a testdata file.
 func fixture(name string) string {
 	return "testdata/" + name
 }

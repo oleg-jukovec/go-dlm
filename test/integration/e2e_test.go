@@ -139,7 +139,6 @@ func (h *hold) locked(t *testing.T) (token, replicaset string) {
 	return strings.TrimPrefix(tokenField, "token="), replicasetField
 }
 
-// line waits for the next stdout line.
 func (h *hold) line(t *testing.T) string {
 	t.Helper()
 	select {
@@ -168,13 +167,11 @@ func (h *hold) stop(t *testing.T) int {
 	return h.cmd.ProcessState.ExitCode()
 }
 
-// sig sends a signal without waiting for the exit.
 func (h *hold) sig(t *testing.T, s os.Signal) {
 	t.Helper()
 	require.NoError(t, h.cmd.Process.Signal(s), "signal the holder")
 }
 
-// wait reaps the holder and returns the exit code.
 func (h *hold) wait(t *testing.T) int {
 	t.Helper()
 	select {
@@ -185,7 +182,6 @@ func (h *hold) wait(t *testing.T) int {
 	return h.cmd.ProcessState.ExitCode()
 }
 
-// T1: the locked line names the replicaset the routing formula picks.
 func TestRoutingPicksTheFormulaReplicaset(t *testing.T) {
 	name := lockName(t)
 	want := route(name)
@@ -197,7 +193,6 @@ func TestRoutingPicksTheFormulaReplicaset(t *testing.T) {
 	require.Contains(t, h.drained, "released", "want the released line")
 }
 
-// T2: a conflicting lock of the held name is refused at once.
 func TestExclusivity(t *testing.T) {
 	name := lockName(t)
 
@@ -211,8 +206,6 @@ func TestExclusivity(t *testing.T) {
 	require.Equal(t, 0, h.stop(t))
 }
 
-// T3: a name the formula maps to the other replicaset locks and
-// releases while the first hold is alive.
 func TestDomainsAreIndependent(t *testing.T) {
 	heldName := lockName(t)
 	otherName := ""
@@ -248,9 +241,6 @@ func TestDomainsAreIndependent(t *testing.T) {
 	require.Contains(t, held.drained, "released")
 }
 
-// T4: the hold outlives its original lease past two refresh ticks,
-// the concurrent probes keep seeing the lock in use, and the release
-// frees the name at once.
 func TestRefreshHoldsPastTheLease(t *testing.T) {
 	name := lockName(t)
 
@@ -280,7 +270,7 @@ func TestRefreshHoldsPastTheLease(t *testing.T) {
 	require.Equal(t, 0, again.stop(t), "want the name to lock again at once")
 }
 
-// T5: a killed holder leaves the lock taken; the holder's token
+// A killed holder leaves the lock taken; the holder's token
 // releases it, a foreign token does not.
 func TestReleaseWithToken(t *testing.T) {
 	name := lockName(t)
@@ -302,8 +292,6 @@ func TestReleaseWithToken(t *testing.T) {
 	require.NotEmpty(t, foreign.stderr, "want the refusal on stderr")
 }
 
-// T6: a config without the dlm role is a usage error naming the
-// config.
 func TestNoDLMConfig(t *testing.T) {
 	run := runCLI(t, "--config", nodlmPath, "lock", "foo")
 	require.Equal(t, 2, run.code, "want the environment exit code")

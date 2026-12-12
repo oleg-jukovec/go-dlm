@@ -124,7 +124,6 @@ func (f *fakeSender) Do(req tarantool.Request) tarantool.Future {
 	return tarantool.NewFutureWithErr(req, errors.New("unexpected send"))
 }
 
-// recorded snapshots the sends so far.
 func (f *fakeSender) recorded() []send {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -207,7 +206,6 @@ func (h *harness) input(name string) lockflow.Input {
 	}
 }
 
-// waitSend waits for the next recorded send.
 func (h *harness) waitSend(t *testing.T) send {
 	t.Helper()
 	select {

@@ -19,7 +19,6 @@ import (
 var _ tarantool.Request = dlm.Acquire{}
 var _ tarantool.Request = dlm.Release{}
 
-// encodeRequest renders the full Body encoding of a request.
 func encodeRequest(t *testing.T, req tarantool.Request) []byte {
 	t.Helper()
 	var buf bytes.Buffer

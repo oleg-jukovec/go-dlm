@@ -44,10 +44,7 @@ type Error struct {
 // The classified pairs: the six kinds the dlm server raises, one to
 // one with dlm/errors.lua, plus the transaction conflict the core
 // raises by design. Both halves stay put — the name and the code the
-// sender published, never renumbered. A kind added on the server is a
-// spec update here; until then a newer server's kinds pass through as
-// the connector's own error, as does every core error outside the
-// conflict pair.
+// sender published, never renumbered. A kind added on the server joins this list before the client classifies it; until then its answers pass through as the connector's own error, as does every core error outside the conflict pair.
 var (
 	// ErrIllegalParams mirrors DLM_ILLEGAL_PARAMS: an argument breaks
 	// the server's parameter constraints.
@@ -119,21 +116,13 @@ func (e *Error) Is(target error) bool {
 }
 
 // IsRepeatable reports whether re-sending the same request,
-// unchanged, can end differently than this answer did: the answer is
-// a lost attempt — an aborted transaction that granted, refreshed or
-// deleted nothing — rather than a verdict about the lock or a refusal
-// the same request re-answers identically. Only the transaction
-// conflict qualifies: every kind asks for a remedy other than the
-// same request again — a Timeout for DLM_IN_USE, a re-acquire for
-// DLM_STALE_TOKEN, a fixed argument for DLM_ILLEGAL_PARAMS, the RW
-// instance for DLM_READ_ONLY, an initialized service for
-// DLM_NOT_INITIALIZED — and DLM_NOT_FOUND says the release already
-// stands. The property rides the type-and-code pair, message-blind
-// like Is, the same on the Err* values and on a mirrored answer; a
-// pair the package does not classify is not repeatable. Reach it
-// with errors.As; an answer outside the classified pairs — a
-// transport, context or unclassified core error — is no Error and
-// never repeatable.
+// unchanged, can end differently — the answer is a lost attempt that
+// granted, refreshed or deleted nothing, not a verdict or a refusal.
+// Only the transaction conflict qualifies: every kind asks for a
+// remedy other than the same request again. The property rides the
+// type-and-code pair, message-blind like Is, on the Err* values and
+// on mirrored answers alike; an unclassified pair is not repeatable.
+// Reach it with errors.As.
 func (e *Error) IsRepeatable() bool {
 	return e.Is(ErrTransactionConflict)
 }
