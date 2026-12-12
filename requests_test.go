@@ -377,11 +377,14 @@ func TestRequestContract(t *testing.T) {
 		},
 	}
 	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
+		t.Run(tc.name+" wire shape", func(t *testing.T) {
 			t.Parallel()
 			require.Equal(t, iproto.IPROTO_CALL, tc.req.Type(), "want IPROTO_CALL")
 			require.False(t, tc.req.Async(), "want Async() false")
 			require.Nil(t, tc.req.Ctx(), "want a nil Ctx() before Context is set")
+		})
+		t.Run(tc.name+" round trip", func(t *testing.T) {
+			t.Parallel()
 			resp, err := tc.req.Response(tarantool.Header{}, bytes.NewReader(answer))
 			require.NoError(t, err, "Response failed")
 			var res dlm.AcquireResult
@@ -395,11 +398,19 @@ func TestRequestContract(t *testing.T) {
 func TestRequestContext(t *testing.T) {
 	t.Parallel()
 
-	ctx := t.Context()
-	acquire := dlm.NewAcquire("report-builder", 60).Context(ctx)
-	require.Same(t, ctx, acquire.Ctx(), "want the context kept")
-	release := dlm.NewRelease("report-builder").Context(ctx)
-	require.Same(t, ctx, release.Ctx(), "want the context kept")
+	t.Run("acquire keeps the context", func(t *testing.T) {
+		t.Parallel()
+		ctx := t.Context()
+		acquire := dlm.NewAcquire("report-builder", 60).Context(ctx)
+		require.Same(t, ctx, acquire.Ctx(), "want the context kept")
+	})
+
+	t.Run("release keeps the context", func(t *testing.T) {
+		t.Parallel()
+		ctx := t.Context()
+		release := dlm.NewRelease("report-builder").Context(ctx)
+		require.Same(t, ctx, release.Ctx(), "want the context kept")
+	})
 }
 
 var errBrokenBody = errors.New("broken body")
@@ -435,10 +446,20 @@ func (errReader) Read([]byte) (int, error) {
 func TestResponseError(t *testing.T) {
 	t.Parallel()
 
-	_, err := dlm.NewAcquire("report-builder", 60).Response(tarantool.Header{}, errReader{})
-	require.ErrorIs(t, err, errBrokenBody, "want a broken-body error")
-	_, err = dlm.NewRelease("report-builder").Response(tarantool.Header{}, errReader{})
-	require.ErrorIs(t, err, errBrokenBody, "want a broken-body error")
+	cases := []struct {
+		name string
+		req  tarantool.Request
+	}{
+		{"acquire", dlm.NewAcquire("report-builder", 60)},
+		{"release", dlm.NewRelease("report-builder")},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			_, err := tc.req.Response(tarantool.Header{}, errReader{})
+			require.ErrorIs(t, err, errBrokenBody, "want a broken-body error")
+		})
+	}
 }
 
 func TestResponseMirrorsKind(t *testing.T) {

@@ -460,19 +460,25 @@ func TestReleaseNullToken(t *testing.T) {
 
 func TestUntypedAnswers(t *testing.T) {
 	c := suiteConn(t)
-	name := lockName(t)
 
-	acquireVals, err := c.Do(dlm.NewAcquire(name, 60).Context(doCtx(t))).Get()
-	require.NoError(t, err, "acquire failed")
-	require.Len(t, acquireVals, 1, "want one answer value")
-	answer, ok := acquireVals[0].(map[any]any)
-	require.True(t, ok, "want a map[any]any answer")
-	token, ok := answer["token"].(string)
-	require.True(t, ok, "want a string token entry")
-	require.NotEmpty(t, token, "want a non-empty token")
+	t.Run("acquire answer", func(t *testing.T) {
+		name := lockName(t)
+		acquireVals, err := c.Do(dlm.NewAcquire(name, 60).Context(doCtx(t))).Get()
+		require.NoError(t, err, "acquire failed")
+		require.Len(t, acquireVals, 1, "want one answer value")
+		answer, ok := acquireVals[0].(map[any]any)
+		require.True(t, ok, "want a map[any]any answer")
+		token, ok := answer["token"].(string)
+		require.True(t, ok, "want a string token entry")
+		require.NotEmpty(t, token, "want a non-empty token")
+	})
 
-	releaseVals, err := c.Do(dlm.NewRelease(name).Token(token).Context(doCtx(t))).Get()
-	require.NoError(t, err, "release failed")
-	require.Len(t, releaseVals, 1, "want one answer value")
-	require.Nil(t, releaseVals[0], "want a nil answer")
+	t.Run("release answer", func(t *testing.T) {
+		name := lockName(t)
+		token := acquire(t, c, name)
+		releaseVals, err := c.Do(dlm.NewRelease(name).Token(token).Context(doCtx(t))).Get()
+		require.NoError(t, err, "release failed")
+		require.Len(t, releaseVals, 1, "want one answer value")
+		require.Nil(t, releaseVals[0], "want a nil answer")
+	})
 }

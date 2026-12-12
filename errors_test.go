@@ -282,17 +282,40 @@ func TestErrorIsPairRule(t *testing.T) {
 	other := absent.DecodeTyped(&unused)
 	require.Error(t, other, "DecodeTyped succeeded on an error answer, want the mirrored kind")
 
-	require.ErrorIs(t, mirrored, dlm.ErrInUse, "want the mirrored kind")
-	require.ErrorIs(t, dlm.ErrInUse, mirrored, "the pair comparison is not symmetric")
-	require.NotErrorIs(t, other, dlm.ErrInUse, "want no foreign pair match")
-	require.NotErrorIs(t, dlm.ErrInUse, other, "the pair comparison is not symmetric")
-	require.ErrorIs(t, fmt.Errorf("acquire failed: %w", mirrored), dlm.ErrInUse, "the kind survives a wrap")
-	require.NotErrorIs(t, mirrored, &dlm.Error{Type: "DLM_IN_USE", Code: 999999}, "a foreign code must not match")
-	require.NotErrorIs(t, mirrored, &dlm.Error{Type: "DLM_OTHER", Code: 4475983}, "a foreign name must not match")
-	require.ErrorIs(t, mirrored, &dlm.Error{Type: "DLM_IN_USE", Code: 4475983, Msg: "another message"}, "the message must not take part in the match")
-	require.NotErrorIs(t, mirrored, errors.New("another error"), "a non-kind target must not match")
-	require.Error(t, mirrored, "the mirrored kind is not nil")
-	kind := &dlm.Error{Type: "DLM_IN_USE", Code: 4475983, Msg: "another message"}
-	require.ErrorIs(t, dlm.ErrInUse, kind, "kind values keep matching the same pair")
-	require.NotErrorIs(t, dlm.ErrInUse, dlm.ErrNotFound, "kinds of different pairs must not match")
+	cases := []struct {
+		name   string
+		got    error
+		target error
+		want   bool
+	}{
+		{"mirror matches its kind", mirrored, dlm.ErrInUse, true},
+		{"another kind", other, dlm.ErrInUse, false},
+		{"foreign code", mirrored, &dlm.Error{Type: "DLM_IN_USE", Code: 999999}, false},
+		{"foreign name", mirrored, &dlm.Error{Type: "DLM_OTHER", Code: 4475983}, false},
+		{"message ignored", mirrored, &dlm.Error{Type: "DLM_IN_USE", Code: 4475983, Msg: "another message"}, true},
+		{"message ignored between kinds", dlm.ErrInUse, &dlm.Error{Type: "DLM_IN_USE", Code: 4475983, Msg: "another message"}, true},
+		{"non-kind target", mirrored, errors.New("another error"), false},
+		{"different kinds", dlm.ErrInUse, dlm.ErrNotFound, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if tc.want {
+				require.ErrorIs(t, tc.got, tc.target, "want the match")
+				return
+			}
+			require.NotErrorIs(t, tc.got, tc.target, "want no match")
+		})
+	}
+
+	t.Run("wrap survival", func(t *testing.T) {
+		t.Parallel()
+		require.ErrorIs(t, fmt.Errorf("acquire failed: %w", mirrored), dlm.ErrInUse, "the kind survives a wrap")
+	})
+
+	t.Run("both directions", func(t *testing.T) {
+		t.Parallel()
+		require.ErrorIs(t, dlm.ErrInUse, mirrored, "the pair comparison is not symmetric")
+		require.NotErrorIs(t, dlm.ErrInUse, other, "the pair comparison is not symmetric")
+	})
 }

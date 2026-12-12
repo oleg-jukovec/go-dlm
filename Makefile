@@ -12,6 +12,7 @@ lint:
 coverage:
 	go test -tags=integration -covermode=atomic -coverprofile=coverage.out ./...
 	go tool cover -func=coverage.out
+	go tool cover -func=coverage.out | awk '/^total:/ { gsub(/%/, "", $$NF); if ($$NF + 0 < 90) { print "coverage " $$NF "% is below the 90% floor"; exit 1 } }'
 
 tests:
 	go test ./...

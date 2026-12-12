@@ -19,15 +19,17 @@ another, so each runs on its own:
 | `tests` | `go test ./...` |
 | `race` | `go test -race ./...` |
 | `lint` | the two-command lint check from the Lint section, with the `integration` build tag on the run |
-| `coverage` | the tests with `-covermode=atomic` and the `integration` build tag, writing `coverage.out` and printing the per-function table |
+| `coverage` | the tests with `-covermode=atomic` and the `integration` build tag, writing `coverage.out` and printing the per-function table; fails when the total is under 90% |
 | `deps` | `go mod download`, then installs the dlm rock the integration suite runs against (`tt rocks install dlm 0.1.0 --server=https://oleg-jukovec.github.io/dlm/`) |
 | `test-integration` | the integration suite: `go test -tags=integration -count=1 ./...` |
 | `bench` | the benchmarks: `go test -run='^$' -bench=. -benchmem ./...` |
 
 Bare `make` runs the tests. `coverage` leaves the profile on disk
-for `go tool cover -html=coverage.out`. There is no `go mod tidy`
-target on purpose: tidy rewrites tracked files, and a dependency
-change belongs to the pull request that deliberately makes it.
+for `go tool cover -html=coverage.out`. The floor reads the same
+`total:` line the table just printed, so the report and the gate
+cannot disagree. There is no `go mod tidy` target on purpose: tidy
+rewrites tracked files, and a dependency change belongs to the pull
+request that deliberately makes it.
 
 ## Build and test
 
@@ -39,7 +41,13 @@ go test ./...
 
 Unit tests live next to the code they test (`foo.go` ->
 `foo_test.go`) and run cluster-free; `gofmt`-clean sources are
-expected (`gofmt -l .` prints nothing).
+expected (`gofmt -l .` prints nothing). The suite is a blackbox: every
+test file declares `package dlm_test` and reaches the library only
+through its exported API plus the public connector types
+(`tarantool.Request`, `tarantool.Response`, `tarantool.BoxError`) —
+the `testpackage` linter rejects a whitebox regression, no
+`export_test.go` seam exists, and the coverage floor is met through
+the public API alone, the unexported helpers reached transitively.
 
 Assertions go through testify (`github.com/stretchr/testify`):
 `require` is the default — a failed check ends the test at once, as
@@ -51,6 +59,18 @@ first and let testify print the got/want diff; the trailing message
 carries the intent only. No wrapper helpers sit over testify: the
 calls are direct, so readers recognize the library and the linter
 sees it.
+
+Tests follow the AAA shape: arrange — build the inputs, act — exactly
+one call whose outcome the test is about, assert — the verdict on that
+outcome. The phases run in order, separated by blank lines; there are
+no phase-marker comments (`// arrange`, `// act`, `// assert`) and no
+narration — a comment survives only where it states an invariant the
+code cannot show. One case at a time: several `require` calls on one
+outcome are facets of that one case (an error's kind, its message and
+its chain are one answer); a second call with its own verdict gets its
+own test or subtest; a behavior with many input cases becomes a table
+— a cases slice, one `t.Run` per row. A table row may run its act
+while arranging — the subtest then only asserts.
 
 The integration suite (`integration_test.go`, behind the
 `integration` build tag) runs the same calls against a real Tarantool
