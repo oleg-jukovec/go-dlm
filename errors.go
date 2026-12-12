@@ -44,7 +44,10 @@ type Error struct {
 // The classified pairs: the six kinds the dlm server raises, one to
 // one with dlm/errors.lua, plus the transaction conflict the core
 // raises by design. Both halves stay put - the name and the code the
-// sender published, never renumbered. A kind added on the server joins this list before the client classifies it; until then its answers pass through as the connector's own error, as does every core error outside the conflict pair.
+// sender published, never renumbered. A kind added on the server
+// joins this list before the client classifies it; until then its
+// answers pass through as the connector's own error, as does every
+// core error outside the conflict pair.
 var (
 	// ErrIllegalParams mirrors DLM_ILLEGAL_PARAMS: an argument breaks
 	// the server's parameter constraints.
