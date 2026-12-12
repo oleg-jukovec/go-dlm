@@ -144,7 +144,7 @@ func shutdown() {
 // floor can lag it — app_user authenticates while execute on the dlm
 // functions is still denied. The probe takes and releases one lock,
 // retrying the boot race within the helper's retry budget; any other
-// server failure fails loudly at once.
+// probe failure fails loudly at once.
 func waitGrants() error {
 	ctx, cancel := context.WithTimeout(context.Background(), connectTimeout)
 	defer cancel()
@@ -169,15 +169,17 @@ func waitGrants() error {
 	return fmt.Errorf("the dlm grants are not in effect after %d probes: %w", readyRetries, last)
 }
 
-// grantsPending reports whether a failed probe is the boot race worth
-// waiting out — the privilege section not applied yet answers
-// AccessDenied, and a client-side failure may be the transport still
-// settling; any other server error means a broken environment.
+// grantsPending reports whether a failed probe is the boot race
+// worth waiting out — the server answering access denied while the
+// config's privilege section is not in effect yet. Any other
+// failure — another server error, a transport drop, an expired or
+// cancelled context, a decode failure — is a broken environment the
+// probe cannot fix by waiting, and is not pending.
 func grantsPending(err error) bool {
 	if serr, ok := errors.AsType[tarantool.ServerError](err); ok {
 		return serr.Code == iproto.ER_ACCESS_DENIED
 	}
-	return true
+	return false
 }
 
 // copyRock copies the dlm rock tree the deps gate installs at the
@@ -350,7 +352,8 @@ func TestGrantsPending(t *testing.T) {
 	}{
 		{"access denied", tarantool.ServerError{Code: iproto.ER_ACCESS_DENIED}, true},
 		{"foreign server error", tarantool.ServerError{Code: iproto.ER_NO_SUCH_PROC}, false},
-		{"transport failure", tarantool.ErrConnectionClosed, true},
+		{"transport failure", tarantool.ErrConnectionClosed, false},
+		{"context deadline exceeded", context.DeadlineExceeded, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := grantsPending(tc.err); got != tc.want {

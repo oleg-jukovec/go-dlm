@@ -47,7 +47,12 @@ The integration suite (`integration_test.go`, behind the
 `make test-integration` boots the suite's own single-instance
 cluster, exercises the wire verdicts and asserts the mirrored error
 kinds on the real answers (`errors.Is(err, dlm.ErrInUse)` and
-friends), and tears the instance down. It also runs the package's
+friends), and tears the instance down. The bootstrap also waits out a
+boot race of the version floor: an instance may serve an authenticated
+connection before the config's execute grants are in effect, so it
+probes a real acquire and release first and retries only the server's
+access-denied answer — any other failure ends the suite at once with
+its cause. It also runs the package's
 executable godoc examples (`example_test.go`, same tag): a full round
 trip, a token refresh, a waiting conflict and a stale-token release,
 each opening its own connection to the booted instance and passing
@@ -105,7 +110,11 @@ cluster inside the container and tears it down after. The jobs call
 the make targets (`make deps`, then the gate), so CI runs exactly
 what a developer runs. Go comes from `go.mod` via
 `actions/setup-go`; golangci-lint is pinned to the version the
-Requirements section verifies. The coverage job uploads the
+Requirements section verifies. The WAN downloads the workflows own —
+the Node tarball in each toolchain step and the golangci-lint
+installer — retry transient failures (`--retry 5 --retry-all-errors
+--retry-delay 2`), so one blip of DNS or connectivity no longer turns
+a whole gate red. The coverage job uploads the
 `coverage.out` profile as a run artifact unless the repository
 Actions variable `COVERAGE_UPLOAD_PROFILE` is set to `off` — an
 instance whose artifact backend rejects uploads opts out this way,

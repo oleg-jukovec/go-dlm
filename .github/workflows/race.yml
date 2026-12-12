@@ -43,7 +43,7 @@ jobs:
       - name: Install the toolchain
         run: |
           apt-get update && apt-get install -y git make xz-utils gcc
-          curl -fsSL https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz \
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz \
             | tar -xJ -C /usr/local --strip-components=1
 
       - uses: actions/checkout@v7
