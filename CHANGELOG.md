@@ -44,6 +44,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Public documentation: README.md (usage), CONTRIBUTING.md
   (development), CHANGELOG.md (release history, this file).
 
+### Changed
+
+- The `Error` godoc documents the extraction form and the no-hook
+  decision: `var e *dlm.Error; errors.As(err, &e)` matches any
+  `*Error` in the wrap chain by concrete type, pair-blind, and the
+  type defines no `As` hook — the whole-pair match lives in `Is`
+  for `errors.Is`.
+
 ### Removed
 
 - `dlm.Foo() string` — the placeholder call proving the module

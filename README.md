@@ -111,6 +111,12 @@ case errors.Is(err, dlm.ErrStaleToken):
 }
 ```
 
+The same `errors.As` extracts the mirrored answer itself when the
+pair is not the question: `var e *dlm.Error; errors.As(err, &e)`
+matches any `*Error` in the wrap chain by its concrete type,
+whatever pair it carries, through `fmt.Errorf` wraps like
+`errors.Is` does.
+
 One core error needs handling too. The dlm role decides every lock
 operation in one MVCC transaction, and the core aborts such a
 transaction when it races a concurrent write to the same row. The

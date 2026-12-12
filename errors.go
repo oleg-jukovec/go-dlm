@@ -16,6 +16,15 @@ import (
 // server's message; match answers with errors.Is against the Err*
 // values below. The pair identifies the answer; the message is for
 // humans and is never matched.
+//
+// Extract an answer with errors.As: var e *Error; errors.As(err, &e)
+// matches any *Error in the wrap chain by its concrete type, whatever
+// pair it carries, and survives fmt.Errorf wraps like errors.Is
+// does; Unwrap keeps the connector's ServerError reachable the same
+// way. The type defines no As hook: assignability already matches
+// everything an *Error is, and the one finer rule the package
+// defines — the whole-pair match — lives in Is for errors.Is; a hook
+// would put one decision on two idioms.
 type Error struct {
 	// Type is the answer's name: a dlm kind's name like "DLM_IN_USE",
 	// or the core's "ClientError" on a transaction conflict.
