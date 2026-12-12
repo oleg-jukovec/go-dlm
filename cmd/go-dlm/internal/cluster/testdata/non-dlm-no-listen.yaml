@@ -1,0 +1,9 @@
+# The parse fixture: an instance without the dlm role and without a
+# listen address is not probed for one and is not an error.
+groups:
+  g1:
+    replicasets:
+      rs-a:
+        instances:
+          plain:
+            roles: [other.role]

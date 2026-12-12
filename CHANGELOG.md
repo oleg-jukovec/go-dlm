@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   beside the six published kinds and classified by `errors.Is`; the
   client never retries on its own — re-send the request, fenced with
   a held token.
+- The `cmd/go-dlm` example utility: a nested-module CLI that reads a
+  Tarantool 3 cluster config file, pools the replicasets running the
+  dlm role and takes lock names to the one the routing rule picks
+  (names sorted ascending, fnv1a-32 modulo their count) — an
+  immediate acquire, a hold loop refreshing the lease, token release
+  and signal handling, e2e-tested against a real cluster.
 - Direct dependencies: `github.com/tarantool/go-tarantool/v3`
   v3.0.2, `github.com/tarantool/go-option` v1.1.0,
   `github.com/tarantool/go-iproto` v1.1.0,

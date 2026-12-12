@@ -1,0 +1,69 @@
+# The demo cluster the utility runs against: one storage group, two
+# dlm replicasets of three instances each, so the lock routing has
+# more than one lock domain to pick from. The dlm deployment
+# requirements are verbatim: the elected failover puts a read-write
+# master over every replicaset, the MVCC engine backs the lock
+# decisions, app_user may execute the two stored procedures and the
+# replicator credential lets the replicas join their replicaset.
+credentials:
+  users:
+    replicator:
+      password: secret
+      roles: [replication]
+    app_user:
+      password: secret
+      privileges:
+        - permissions: [execute]
+          functions: [dlm.acquire, dlm.release]
+
+replication:
+  failover: election
+
+database:
+  use_mvcc_engine: true
+
+groups:
+  storage:
+    replicasets:
+      replicaset-001:
+        iproto:
+          advertise:
+            peer:
+              login: replicator
+        instances:
+          storage-1:
+            roles: [roles.dlm]
+            iproto:
+              listen:
+                - uri: '127.0.0.1:3311'
+          storage-2:
+            roles: [roles.dlm]
+            iproto:
+              listen:
+                - uri: '127.0.0.1:3312'
+          storage-3:
+            roles: [roles.dlm]
+            iproto:
+              listen:
+                - uri: '127.0.0.1:3313'
+      replicaset-002:
+        iproto:
+          advertise:
+            peer:
+              login: replicator
+        instances:
+          storage-4:
+            roles: [roles.dlm]
+            iproto:
+              listen:
+                - uri: '127.0.0.1:3314'
+          storage-5:
+            roles: [roles.dlm]
+            iproto:
+              listen:
+                - uri: '127.0.0.1:3315'
+          storage-6:
+            roles: [roles.dlm]
+            iproto:
+              listen:
+                - uri: '127.0.0.1:3316'

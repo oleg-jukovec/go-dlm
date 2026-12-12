@@ -16,9 +16,9 @@ another, so each runs on its own:
 
 | Target | Runs |
 | ------ | ---- |
-| `tests` | `go test ./...` |
-| `race` | `go test -race ./...` |
-| `lint` | the two-command lint check from the Lint section, with the `integration` build tag on the run |
+| `tests` | `go test ./...` in the root module and in the `cmd/go-dlm` module |
+| `race` | `go test -race ./...` in the root module and in the `cmd/go-dlm` module |
+| `lint` | the lint checks from the Lint section — both modules, with the `integration` build tag on the root run |
 | `coverage` | the tests with `-covermode=atomic` and the `integration` build tag, writing `coverage.out` and printing the per-function table; fails when the total is under 90% |
 | `deps` | `go mod download`, then installs the dlm rock the integration suite runs against (`tt rocks install dlm 0.1.0 --server=https://oleg-jukovec.github.io/dlm/`) |
 | `test-integration` | the integration suite: `go test -tags=integration -count=1 ./...` |
@@ -101,6 +101,27 @@ bootstrap prints the reason and exits 0 before anything runs, since a
 registered example cannot skip; a present but broken environment (no
 rock tree, an instance that dies at boot) fails loudly.
 
+The example utility lives in a nested Go module, `cmd/go-dlm`, with
+its own `go.mod` carrying a `replace` to the parent checkout: the
+demo always builds against the checkout it sits in, and the
+discovery and config stacks it needs (go-discovery, go-config) never
+enter the library's dependency graph. `make tests`, `make race` and
+`make lint` run inside the nested module too; it carries its own
+`.golangci.yml`, a byte-identical copy of the root one — the nested
+module path starts with the root path, so the goimports
+`local-prefixes` value holds for both. Its unit tests are blackbox
+(`*_test` packages), the root suite's own shape.
+
+`test/integration/e2e_test.go` (the same `integration` tag, root
+module) runs the built utility against a real cluster: it renders
+the two-dlm-replicasets demo shape with free local ports, waits for
+both replicasets to elect, builds the `go-dlm` binary and drives the
+CLI — the routing formula's pick, exclusivity under a held lock,
+independent domains, a refresh holding past the lease, a release
+with the holder's and with a foreign token, and a config without the
+dlm role. Without `tarantool` on PATH it skips with a message, the
+bootstrap contract of the wire suite above.
+
 ## Lint
 
 ```
@@ -144,9 +165,13 @@ and the newest stable minor `3.9`; the single-verdict `lint`,
 `coverage` and `benchmark` jobs run the newest cell only. The
 integration gate is the only one that exercises the wire behavior on
 the version floor: its suite boots its own single-instance dlm
-cluster inside the container and tears it down after. The jobs call
+cluster inside the container and tears it down after, and runs the
+CLI example's e2e (`test/integration/`), which boots the
+two-replicaset demo shape and drives the built binary. The jobs call
 the make targets (`make deps`, then the gate), so CI runs exactly
-what a developer runs. Go comes from `go.mod` via
+what a developer runs; the workflow files name no module paths — the
+cmd example rides the same gates through the Makefile targets. Go
+comes from `go.mod` via
 `actions/setup-go`; golangci-lint is pinned to the version the
 Requirements section verifies. The WAN downloads the workflows own —
 the Node tarball in each toolchain step and the golangci-lint
@@ -170,7 +195,10 @@ optional-field types behind the request setters),
 `github.com/vmihailenco/msgpack/v5` (the codec of the request bodies
 and the typed decode) and `github.com/stretchr/testify` (the
 assertion library of the test suite). Keep the set minimal unless a
-change deliberately adds a dependency.
+change deliberately adds a dependency. The example utility's own
+graph (go-discovery, go-config and their pulls) lives in the nested
+`cmd/go-dlm` module and never enters the root graph — that is what
+the nesting is for.
 
 ## Commit messages
 
