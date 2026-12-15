@@ -98,20 +98,7 @@ token you hold; the client never retries on its own.
 
 ## API
 
-| Call | Description |
-| ---- | ----------- |
-| `NewAcquire(name string, ttl uint64) Acquire` | Take the named lock for `ttl` seconds. |
-| `Acquire.Token(token string) Acquire` | Fence with the token; holding the lock, it refreshes the lease. |
-| `Acquire.Timeout(timeout time.Duration) Acquire` | Wait up to the duration for a conflicting holder to let go. |
-| `Acquire.Context(ctx context.Context) Acquire` | Bind the request lifetime to the context. |
-| `NewRelease(name string) Release` | Delete the named lock. |
-| `Release.Token(token string) Release` | Release with the token; only the holder's token deletes the lock. |
-| `Release.Context(ctx context.Context) Release` | Bind the request lifetime to the context. |
-| `AcquireResult{Token string}` | The acquire answer: the token that now holds the lock. |
-| `Error`, `Err*` | A classified server answer; match with `errors.Is` against the sentinels. |
-
-Both `Acquire` and `Release` implement the go-tarantool v3
-`tarantool.Request` interface; the full reference lives on
+The full reference lives on
 [pkg.go.dev](https://pkg.go.dev/github.com/oleg-jukovec/go-dlm).
 
 ## License
