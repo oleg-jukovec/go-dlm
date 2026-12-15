@@ -211,3 +211,38 @@ func ExampleErrTransactionConflict() {
 	// Output:
 	// lease renewed: true
 }
+
+// A conflicting acquire without a timeout answers DLM_IN_USE at
+// once - a verdict, not a lost attempt. Only the transaction
+// conflict is a repeatable answer: the check extracts the answer
+// with errors.As and IsRepeatable tells the two apart.
+func ExampleError_IsRepeatable() {
+	client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
+		Address:  instanceAddr,
+		User:     userName,
+		Password: userPassword,
+	}, tarantool.Opts{})
+	if err != nil {
+		log.Printf("connect to the dlm instance: %v", err)
+		return
+	}
+	defer func() { _ = client.Close() }()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	var held dlm.AcquireResult
+	if err := client.Do(dlm.NewAcquire("example-repeatable", 60).Context(ctx)).GetTyped(&held); err != nil {
+		log.Printf("acquire the lock: %v", err)
+		return
+	}
+
+	_, err = client.Do(dlm.NewAcquire("example-repeatable", 60).Token("someone-else").Context(ctx)).Get()
+
+	if kind, ok := errors.AsType[*dlm.Error](err); ok {
+		fmt.Println(kind.Type, kind.IsRepeatable())
+	}
+
+	// Output:
+	// DLM_IN_USE false
+}

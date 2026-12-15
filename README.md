@@ -76,9 +76,7 @@ func main() {
 ## Errors
 
 Match a server answer with `errors.Is` against the `Err*` values -
-`ErrIllegalParams`, `ErrInUse`, `ErrNotFound`, `ErrStaleToken`,
-`ErrNotInitialized`, `ErrReadOnly`, `ErrTransactionConflict` - never
-by the message text:
+never by the message text:
 
 ```go
 switch {
@@ -91,10 +89,42 @@ case errors.Is(err, dlm.ErrStaleToken):
 
 `errors.As` with a `*dlm.Error` extracts the classified answer;
 the connector's `ServerError` behind it carries the extended info.
+Everything else - transport failures, context deadlines,
+unclassified core errors, the client's validation failures - is
+not a `*dlm.Error`.
 
-`ErrTransactionConflict` is a lost attempt, not a lock verdict;
+The table names every classified answer - the `Err*` value, the
+server's answer its `Error()` prints, what it means and what to do
+about it:
+
+| Error value | Server answer | Meaning | What to do |
+| --- | --- | --- | --- |
+| `ErrIllegalParams` | `DLM_ILLEGAL_PARAMS` | an argument breaks the server's parameter constraints | fix the argument |
+| `ErrInUse` | `DLM_IN_USE` | the lock is held by another token, at once or after a wait | pass `Timeout` and let the server wait, or back off and retry later |
+| `ErrNotFound` | `DLM_NOT_FOUND` | release of an absent or already expired lock | nothing to release; treat the lock as gone |
+| `ErrStaleToken` | `DLM_STALE_TOKEN` | the token is not the one that holds the lock | re-acquire the lock |
+| `ErrNotInitialized` | `DLM_NOT_INITIALIZED` | the lock space is missing | check the dlm deployment |
+| `ErrReadOnly` | `DLM_READ_ONLY` | a write on a follower | send lock calls to the read-write master |
+| `ErrTransactionConflict` | `ClientError` | the lock decision lost a race to a concurrent write and granted, refreshed or deleted nothing | re-send the same request unchanged, a bounded number of times |
+
+Every kind is a verdict or a refusal: the same request answers it
+the same way until something changes - the lock frees, the argument
+is fixed, the call lands on the master.
+`ErrTransactionConflict` is the one exception, and `IsRepeatable`
+asks an extracted answer whether it is the exception - a lost
+attempt that granted, refreshed or deleted nothing, safe to
 re-send the same request a bounded number of times, carrying the
-token you hold; the client never retries on its own.
+token you hold:
+
+```go
+var kind *dlm.Error
+if errors.As(err, &kind) && kind.IsRepeatable() {
+	// The attempt granted, refreshed or deleted nothing;
+	// re-send the same request unchanged.
+}
+```
+
+The client never retries on its own.
 
 ## API
 
