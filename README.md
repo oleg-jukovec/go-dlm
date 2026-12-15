@@ -1,5 +1,12 @@
 # go-dlm
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/oleg-jukovec/go-dlm.svg)](https://pkg.go.dev/github.com/oleg-jukovec/go-dlm)
+[![unit](https://github.com/oleg-jukovec/go-dlm/actions/workflows/unit.yml/badge.svg)](https://github.com/oleg-jukovec/go-dlm/actions/workflows/unit.yml)
+[![integration](https://github.com/oleg-jukovec/go-dlm/actions/workflows/integration.yml/badge.svg)](https://github.com/oleg-jukovec/go-dlm/actions/workflows/integration.yml)
+[![race](https://github.com/oleg-jukovec/go-dlm/actions/workflows/race.yml/badge.svg)](https://github.com/oleg-jukovec/go-dlm/actions/workflows/race.yml)
+[![coverage](https://github.com/oleg-jukovec/go-dlm/actions/workflows/coverage.yml/badge.svg)](https://github.com/oleg-jukovec/go-dlm/actions/workflows/coverage.yml)
+[![lint](https://github.com/oleg-jukovec/go-dlm/actions/workflows/lint.yml/badge.svg)](https://github.com/oleg-jukovec/go-dlm/actions/workflows/lint.yml)
+
 A Go client for [dlm](https://github.com/oleg-jukovec/dlm) - the
 cluster-wide exclusive lock manager for Tarantool 3. The module
 provides the role's `acquire` and `release` calls as go-tarantool
