@@ -9,7 +9,6 @@ release history is in [CHANGELOG.md](CHANGELOG.md).
 - [Requirements](#requirements)
 - [Build and test](#build-and-test)
 - [Lint](#lint)
-- [CI](#ci)
 - [Commit messages](#commit-messages)
 - [Pull requests](#pull-requests)
 - [Changelog](#changelog)
@@ -71,32 +70,6 @@ type assertions on decoded wire values, godoc-form comments and the
 testify idioms - and the `gofmt`/`goimports` formatters. There are no
 exclusion presets or per-path skips. The only accepted suppression is
 an inline `//nolint` naming its linter and carrying an explanation.
-
-## CI
-
-GitHub Actions run one workflow per gate under `.github/workflows/` -
-the tests, the race detector, lint, coverage, integration and the
-benchmarks - on every branch push and pull request. Every job runs
-inside a `tarantool/tarantool` container picked by a Tarantool
-version matrix whose floor is 3.3.1. The jobs call the make targets,
-so CI runs exactly what a developer runs.
-
-The setup and gate steps every workflow repeats live in two local
-composite actions under `.github/actions/`: `ci-prepare` installs
-the build packages the image lacks (`make`, `gcc`), sets up Go from
-`go.mod` and downloads the modules; `ci-gate` runs a make target
-with the tt instance environment (`TT_APP_NAME`, `TT_INSTANCE_NAME`)
-unset. The suite workflows gate through `ci-gate`; lint keeps a
-plain `make lint`. A new gate reuses the actions instead of copying
-their steps.
-
-Each workflow still opens with the `Install the checkout toolchain`
-step (git, xz-utils and the Node runtime) before `actions/checkout`.
-It cannot join the composite actions: a local action is loaded from
-the workspace, which does not exist before checkout, and checkout
-itself needs those tools. The rule for new setup: if checkout needs
-it, it goes into the pre-checkout bootstrap; otherwise it goes into
-`ci-prepare`.
 
 ## Commit messages
 
