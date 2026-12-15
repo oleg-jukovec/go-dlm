@@ -8,8 +8,12 @@ on:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
 
+# The badge step is the only writer: it force-pushes the badge branch that
+# README.md links its SVG from. A push made with this GITHUB_TOKEN starts no
+# workflow run, on GitHub and on Forgejo alike, so the gates' triggers need
+# no branches-ignore for the badge branch.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -65,3 +69,27 @@ jobs:
           name: coverage
           path: coverage.out
           retention-days: 7
+
+      # Only a push to master on the public GitHub home draws and
+      # publishes the badge: a pull request or a dispatch measures but
+      # must not move the figure README.md shows, and a badge branch
+      # may grow only on the public home.
+      - name: Draw the badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.server_url == 'https://github.com'
+        run: ./.github/scripts/coverage-badge.sh
+
+      - name: Publish the badge branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.server_url == 'https://github.com'
+        env:
+          BADGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BADGE_URL: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          cd coverage-badge
+          git init -q -b badge
+          git add coverage.svg
+          git -c user.name='github-actions[bot]' \
+              -c user.email='github-actions[bot]@users.noreply.github.com' \
+              commit -q -m 'coverage badge'
+          git push -q --force \
+            "https://x-access-token:${BADGE_TOKEN}@${BADGE_URL#https://}" \
+            badge:refs/heads/badge
