@@ -91,8 +91,9 @@ actions instead of copying their steps.
 
 ## Commit messages
 
-- `prefix: lowercase imperative title` of at most 50 characters, the
-  prefix one of: `api:`, `core:`, `test:`, `doc:`, `build:`, `ci:`.
+- Start with one of the prefixes - `api:`, `core:`, `test:`, `doc:`,
+  `build:`, `ci:` - then a lowercase imperative title of at most 50
+  characters.
 - The body explains why the change is needed, wrapped at 72
   characters.
 
@@ -106,9 +107,9 @@ actions instead of copying their steps.
 CHANGELOG.md follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-- A change that module users observe gets one bullet under
-  `[Unreleased]` in the pull request that documents it.
+- A change module users observe gets one bullet under
+  `[Unreleased]`, added by the pull request that makes the change.
 - Entries group under `###` headers from the fixed set: Added,
   Changed, Deprecated, Removed, Fixed, Security.
-- Release sections appear only when a release is cut; cutting
-  releases is the maintainer's step, never a regular pull request's.
+- Release sections appear only when the maintainer cuts a release;
+  no ordinary pull request creates one.

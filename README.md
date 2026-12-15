@@ -8,9 +8,12 @@
 [![lint](https://github.com/oleg-jukovec/go-dlm/actions/workflows/lint.yml/badge.svg)](https://github.com/oleg-jukovec/go-dlm/actions/workflows/lint.yml)
 
 A Go client for [dlm](https://github.com/oleg-jukovec/dlm) - the
-cluster-wide exclusive lock manager for Tarantool 3. The module
-provides the role's `acquire` and `release` calls as go-tarantool
-v3 request values and mirrors the role's error kinds as Go errors.
+cluster-wide exclusive lock manager for Tarantool 3. The client
+acquires a named lock that is exclusive across the whole cluster,
+holds it for a lease, refreshes the lease with the granted token
+and releases it. The module provides the role's `acquire` and
+`release` calls as go-tarantool v3 request values and mirrors the
+role's error kinds as Go errors.
 
 ## Table of contents
 
@@ -74,8 +77,9 @@ func main() {
   returned as `AcquireResult.Token`; re-acquiring with the held
   token refreshes the lease; only the holding token releases the lock.
 - `Timeout` makes a conflicting acquire wait for the lock to free
-  instead of answering at once. Waits meter in whole seconds: a
-  sub-second duration rounds up, zero means one attempt.
+  instead of answering at once; a refresh never waits, whatever the
+  timeout. Waits meter in whole seconds: a sub-second duration
+  rounds up, zero means one attempt.
 - The client validates against the server's constraints (name and
   token 1..255 bytes, ttl at least 1) and fails the `Future` before
   anything is sent.
@@ -116,12 +120,11 @@ about it:
 
 Every kind is a verdict or a refusal: the same request answers it
 the same way until something changes - the lock frees, the argument
-is fixed, the call lands on the master.
-`ErrTransactionConflict` is the one exception, and `IsRepeatable`
-asks an extracted answer whether it is the exception - a lost
-attempt that granted, refreshed or deleted nothing, safe to
-re-send the same request a bounded number of times, carrying the
-token you hold:
+is fixed, the call lands on the master. `ErrTransactionConflict` is
+the one exception - a lost attempt that granted, refreshed or
+deleted nothing, safe to re-send the same request a bounded number
+of times, carrying the token you hold. `IsRepeatable` asks an
+extracted answer whether it is that exception:
 
 ```go
 var kind *dlm.Error
@@ -137,6 +140,10 @@ The client never retries on its own.
 
 The full reference lives on
 [pkg.go.dev](https://pkg.go.dev/github.com/oleg-jukovec/go-dlm).
+The package also carries runnable godoc examples covering complete
+rounds: acquiring and releasing a lock, refreshing the lease with
+the held token, waiting on a busy lock, hitting a stale token,
+retrying a transaction conflict and checking `IsRepeatable`.
 
 ## License
 
