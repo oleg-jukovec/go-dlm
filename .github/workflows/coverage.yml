@@ -39,13 +39,13 @@ jobs:
       image: tarantool/tarantool:${{ matrix.tarantool }}
 
     steps:
-      # The image carries neither git, make, a C toolchain nor Node 24:
-      # the make gates, the race build and the pinned actions need them.
-      # Keep the Node tarball tag on the `using:` runtime the actions
-      # declare.
-      - name: Install the toolchain
+      # actions/checkout is a node24 action that drives git; the image
+      # carries neither. The checkout minimum goes before it; the build
+      # packages it does not need live in ci-prepare. Keep the Node
+      # tarball tag on the `using:` runtime the pinned actions declare.
+      - name: Install the checkout toolchain
         run: |
-          apt-get update && apt-get install -y git make xz-utils gcc
+          apt-get update && apt-get install -y git xz-utils
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz \
             | tar -xJ -C /usr/local --strip-components=1
 

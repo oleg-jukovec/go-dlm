@@ -1,10 +1,15 @@
 name: 'ci-prepare'
 description: >-
-  Sets up Go from go.mod and downloads the modules. Keeps the tt
-  environment as the image bakes it: tt rocks install depends on it.
+  Installs the build packages the image lacks, sets up Go from go.mod
+  and downloads the modules. Keeps the tt environment as the image
+  bakes it: tt rocks install depends on it.
 runs:
   using: 'composite'
   steps:
+    - name: Install the build packages
+      run: apt-get update && apt-get install -y make gcc
+      shell: bash
+
     - uses: actions/setup-go@v7
       with:
         go-version-file: go.mod
