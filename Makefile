@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := tests
-.PHONY: deps lint coverage tests test-integration race bench
+.PHONY: deps lint coverage tests test-integration race bench docs
 
 deps:
 	go mod download
@@ -29,3 +29,22 @@ race:
 
 bench:
 	go test -run='^$$' -bench=. -benchmem ./...
+
+# The docs site: golds renders the package documentation into docs/
+# as a static godoc-like site, the whole dependency graph browsable.
+# The pages link to this module's sources through the locally
+# generated source pages; those links are rewritten to the GitHub
+# tree and the local pages dropped, so the published site points at
+# github.com. DOCS_REF picks the tree the links point at: CI passes
+# the built commit, a local run stays on master.
+GOLDS_VERSION := v0.8.7
+MODULE := github.com/oleg-jukovec/go-dlm
+DOCS_REF ?= master
+
+docs:
+	go run go101.org/golds@$(GOLDS_VERSION) -gen -dir=docs -nouses -only-list-exporteds -footer=simple -theme=auto .
+	find docs -name '*.html' -print0 | xargs -0 sed -i -E \
+		-e 's|(href=")[^"]*src/$(MODULE)/([^"#]+)\.html#line-([0-9]+)|\1https://$(MODULE)/blob/$(DOCS_REF)/\2#L\3|g' \
+		-e 's|(href=")[^"]*src/$(MODULE)/([^"#]+)\.html(#doc)?|\1https://$(MODULE)/blob/$(DOCS_REF)/\2|g'
+	rm -rf docs/src/$(MODULE)
+	! grep -rq 'src/$(MODULE)/' docs

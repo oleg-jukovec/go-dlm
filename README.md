@@ -1,6 +1,7 @@
 # go-dlm
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/oleg-jukovec/go-dlm.svg)](https://pkg.go.dev/github.com/oleg-jukovec/go-dlm)
+[![Go Reference](https://pkg.go.dev/badge/github.com/oleg-jukovec/go-dlm.svg)](https://oleg-jukovec.github.io/go-dlm/)
+[![docs](https://github.com/oleg-jukovec/go-dlm/actions/workflows/docs.yml/badge.svg)](https://oleg-jukovec.github.io/go-dlm/)
 ![coverage](https://raw.githubusercontent.com/oleg-jukovec/go-dlm/badge/coverage.svg)
 [![unit](https://github.com/oleg-jukovec/go-dlm/actions/workflows/unit.yml/badge.svg)](https://github.com/oleg-jukovec/go-dlm/actions/workflows/unit.yml)
 [![integration](https://github.com/oleg-jukovec/go-dlm/actions/workflows/integration.yml/badge.svg)](https://github.com/oleg-jukovec/go-dlm/actions/workflows/integration.yml)
@@ -138,8 +139,8 @@ The client never retries on its own.
 
 ## API
 
-The full reference lives on
-[pkg.go.dev](https://pkg.go.dev/github.com/oleg-jukovec/go-dlm).
+The full reference lives on the
+[documentation site](https://oleg-jukovec.github.io/go-dlm/).
 The package also carries runnable godoc examples covering complete
 rounds: acquiring and releasing a lock, refreshing the lease with
 the held token, waiting on a busy lock, hitting a stale token,

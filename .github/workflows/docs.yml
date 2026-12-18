@@ -1,0 +1,66 @@
+name: docs
+
+on:
+  push:
+    branches: ['master']
+    tags-ignore: ['**']
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # The push publishes gh-pages by committing to the branch: cancelling
+  # one mid-publish races its commit, while a superseded pull request
+  # build may die.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Download the modules
+        run: go mod download
+
+      # The generated site sits out of the repository: docs/ is
+      # gitignored, golds rebuilds it from the sources on every run.
+      # DOCS_REF pins the source links of the generated pages to the
+      # very commit being built.
+      - name: Generate the docs site
+        run: DOCS_REF=${{ github.sha }} make docs
+
+      # An empty .nojekyll leaves GitHub's Pages Jekyll pass off the
+      # golds output: the site is served as the generated HTML.
+      - name: Freeze the site
+        run: touch docs/.nojekyll
+
+      # Any server and any ref build, but only the master push to the
+      # upstream repository on GitHub publishes: the gh-pages branch
+      # and the credentials for it exist only there. The repository
+      # check doubles as the fork guard, and the server check keeps
+      # the private Gitea remotes - which share these workflow files -
+      # off the publish.
+      - name: Publish gh-pages
+        if: >-
+          github.server_url == 'https://github.com' &&
+          github.repository == 'oleg-jukovec/go-dlm' &&
+          github.event_name != 'pull_request' &&
+          github.ref == 'refs/heads/master'
+        permissions:
+          contents: write
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          publish_branch: gh-pages
