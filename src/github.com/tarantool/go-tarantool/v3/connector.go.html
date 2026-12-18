@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source: connector.go in package github.com/tarantool/go-tarantool/v3</title>
+<link href="../../../../../css/auto-v0.8.7.css" rel="stylesheet">
+<script src="../../../../../jvs/golds-v0.8.7.js"></script>
+<body onload="onPageLoad()"><div>
+
+<pre id="header"><code><span class="title">Source File</span>
+	connector.go
+
+<span class="title">Belonging Package</span>
+	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html">github.com/tarantool/go-tarantool/v3</a>
+</code></pre>
+<style>input[type=radio] {display: none;}
+{background: #226; color: #ff8;}
+input[id=i0]:checked ~pre .i0
+{background: brown; color: #eed;}
+</style><input id="i0" type="radio" name="i"/>
+
+<pre class="line-numbers">
+<span class="codeline" id="line-1"><code><span class="keyword">package</span> tarantool</code></span>
+<span class="codeline" id="line-2"><code></code></span>
+<span class="codeline" id="line-3"><code><span class="keyword">import</span> <label for="i0"><span class="lit-string i0">"time"</span></label></code></span>
+<span class="codeline" id="line-4"><code></code></span>
+<span class="codeline" id="line-5"><code><span class="comment">// Doer is an interface that performs requests asynchronously.</span></code></span>
+<span class="codeline" id="line-6"><code><span class="keyword">type</span> <a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-Doer" class="ident">Doer</a> <span class="keyword">interface</span> {</code></span>
+<span class="codeline" id="line-7"><code>	<span class="comment">// Do performs a request asynchronously.</span></code></span>
+<span class="codeline" id="line-8"><code>	<a href="../../../../../imp/github.com/tarantool/go-tarantool/v3.Doer.html#name-Do" class="ident">Do</a>(req <a href="request.go.html#line-249" class="ident">Request</a>) <a href="future.go.html#line-10" class="ident">Future</a></code></span>
+<span class="codeline" id="line-9"><code>}</code></span>
+<span class="codeline" id="line-10"><code></code></span>
+<span class="codeline" id="line-11"><code><span class="keyword">type</span> <a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-Connector" class="ident">Connector</a> <span class="keyword">interface</span> {</code></span>
+<span class="codeline" id="line-12"><code>	<a href="#line-6" class="ident">Doer</a></code></span>
+<span class="codeline" id="line-13"><code>	<a href="../../../../../imp/github.com/tarantool/go-tarantool/v3.Connector.html#name-ConnectedNow" class="ident">ConnectedNow</a>() <a href="../../../../../pkg/builtin.html#name-bool" class="ident">bool</a></code></span>
+<span class="codeline" id="line-14"><code>	<a href="../../../../../imp/github.com/tarantool/go-tarantool/v3.Connector.html#name-Close" class="ident">Close</a>() <a href="../../../../../pkg/builtin.html#name-error" class="ident">error</a></code></span>
+<span class="codeline" id="line-15"><code>	<a href="../../../../../imp/github.com/tarantool/go-tarantool/v3.Connector.html#name-ConfiguredTimeout" class="ident">ConfiguredTimeout</a>() <a href="../../../../../pkg/time.html" class="ident i0">time</a>.<a href="../../../../time/time.go.html#line-915" class="ident">Duration</a></code></span>
+<span class="codeline" id="line-16"><code>	<a href="../../../../../imp/github.com/tarantool/go-tarantool/v3.Connector.html#name-NewPrepared" class="ident">NewPrepared</a>(expr <a href="../../../../../pkg/builtin.html#name-string" class="ident">string</a>) (*<a href="prepared.go.html#line-18" class="ident">Prepared</a>, <a href="../../../../../pkg/builtin.html#name-error" class="ident">error</a>)</code></span>
+<span class="codeline" id="line-17"><code>	<a href="../../../../../imp/github.com/tarantool/go-tarantool/v3.Connector.html#name-NewStream" class="ident">NewStream</a>() (*<a href="stream.go.html#line-33" class="ident">Stream</a>, <a href="../../../../../pkg/builtin.html#name-error" class="ident">error</a>)</code></span>
+<span class="codeline" id="line-18"><code>	<a href="../../../../../imp/github.com/tarantool/go-tarantool/v3.Connector.html#name-NewWatcher" class="ident">NewWatcher</a>(key <a href="../../../../../pkg/builtin.html#name-string" class="ident">string</a>, callback <a href="watch.go.html#line-153" class="ident">WatchCallback</a>) (<a href="watch.go.html#line-147" class="ident">Watcher</a>, <a href="../../../../../pkg/builtin.html#name-error" class="ident">error</a>)</code></span>
+<span class="codeline" id="line-19"><code>}</code></span>
+</pre><pre id="footer">
+The pages are generated with <a href="https://go101.org/apps-and-libs/golds.html"><b>Golds</b></a> <i>v0.8.7</i>. (GOOS=linux GOARCH=amd64)</pre>

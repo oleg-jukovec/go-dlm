@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package: internal/sync</title>
+<link href="../../css/auto-v0.8.7.css" rel="stylesheet">
+<script src="../../jvs/golds-v0.8.7.js"></script>
+<body onload="onPageLoad()"><div>
+
+<pre id="package-details"><code><span style="font-size:xx-large;">package <b>sync</b></span>
+
+<span class="title">Import Path</span>
+	<a href="../../index.html#pkg-internal/sync">internal/sync</a><i> (on <a href="https://pkg.go.dev/internal/sync" target="_blank">go.dev</a>)</i>
+
+<span class="title">Dependency Relation</span>
+	imports <a href="../../dep/internal/sync.html">5 packages</a>, and imported by <a href="../../dep/internal/sync.html#imported-by">2 packages</a>
+
+<div id="files"><span class="title">Involved Source Files</span>
+
+	<span class="nodocs">    <a href="../../src/internal/sync/hashtriemap.go.html">hashtriemap.go</a></span>
+	<input type='checkbox' checked class="fold" id="file-1-fold-content"><label for="file-1-fold-content">  <a href="../../src/internal/sync/mutex.go.html#doc">d</a> <a href="../../src/internal/sync/mutex.go.html">mutex.go</a></label><span id='file-1-fold-content-items' class="fold-items">
+<span class="md-text">		Package sync provides basic synchronization primitives such as mutual
+		exclusion locks to internal packages (including ones that depend on sync).
+		
+		Tests are defined in package [sync].</span>
+</span>
+	<span class="nodocs">    <a href="../../src/internal/sync/runtime.go.html">runtime.go</a></span></div>
+<div id="exported-types"><span class="title">Package-Level Type Names<span class="title-stat"><i> (total 2)</i></span></span>
+
+<div id="exported-types-buttons" class="js-on">	/* sort by: <label id="sort-types-by-alphabet" class="button">alphabet</label> | <label id="sort-types-by-popularity" class="button">popularity</label> */</div><div class="anchor type-res" id="name-HashTrieMap" data-popularity="550">	<input type='checkbox' class="fold" id="HashTrieMap-fold-content"><label for="HashTrieMap-fold-content"> type <a href="../../src/internal/sync/hashtriemap.go.html#line-21">HashTrieMap</a>[K, V] <i>(struct)</i></label><span id='HashTrieMap-fold-content-docs' class="fold-docs">
+
+		Type Parameters:
+			K: <a href="../builtin.html#name-comparable">comparable</a>
+			V: <a href="../builtin.html#name-any">any</a>
+
+<span class="md-text">		HashTrieMap is an implementation of a concurrent hash-trie. The implementation
+		is designed around frequent loads, but offers decent performance for stores
+		and deletes as well, especially if the map is larger. Its primary use-case is
+		the unique package, but can be used elsewhere as well.
+		
+		The zero HashTrieMap is empty and ready to use.
+		It must not be copied after first use.</span>
+
+		<input type='checkbox' class="fold" id="HashTrieMap-fold-methods"><label for="HashTrieMap-fold-methods">Methods (<i>total 11</i>)</label><span id='HashTrieMap-fold-methods-items' class="fold-items"><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-All"><label for="HashTrieMap-fold-method-All">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-481">All</a>() func(yield func(K, V) <a href="../builtin.html#name-bool">bool</a>)</label><span id='HashTrieMap-fold-method-All-docs' class="fold-docs">
+<span class="md-text">				All returns an iterator over each key and value present in the map.
+				
+				The iterator does not necessarily correspond to any consistent snapshot of the
+				HashTrieMap's contents: no key will be visited more than once, but if the value
+				for any key is stored or deleted concurrently (including by yield), the iterator
+				may reflect any mapping for that key from any point during iteration. The iterator
+				does not block other methods on the receiver; even yield itself may call any
+				method on the HashTrieMap.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-Clear"><label for="HashTrieMap-fold-method-Clear">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-522">Clear</a>()</label><span id='HashTrieMap-fold-method-Clear-docs' class="fold-docs">
+<span class="md-text">				Clear deletes all the entries, resulting in an empty HashTrieMap.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-CompareAndDelete"><label for="HashTrieMap-fold-method-CompareAndDelete">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-368">CompareAndDelete</a>(key K, old V) (deleted <a href="../builtin.html#name-bool">bool</a>)</label><span id='HashTrieMap-fold-method-CompareAndDelete-docs' class="fold-docs">
+<span class="md-text">				CompareAndDelete deletes the entry for key if its value is equal to old.
+				The value type must be comparable, otherwise this CompareAndDelete will panic.
+				
+				If there is no current value for key in the map, CompareAndDelete returns false
+				(even if the old value is the nil interface value).</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-CompareAndSwap"><label for="HashTrieMap-fold-method-CompareAndSwap">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-280">CompareAndSwap</a>(key K, old, new V) (swapped <a href="../builtin.html#name-bool">bool</a>)</label><span id='HashTrieMap-fold-method-CompareAndSwap-docs' class="fold-docs">
+<span class="md-text">				CompareAndSwap swaps the old and new values for key
+				if the value stored in the map is equal to old.
+				The value type must be of a comparable type, otherwise CompareAndSwap will panic.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-Delete"><label for="HashTrieMap-fold-method-Delete">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-359">Delete</a>(key K)</label><span id='HashTrieMap-fold-method-Delete-docs' class="fold-docs">
+<span class="md-text">				Delete deletes the value for a key.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-Load"><label for="HashTrieMap-fold-method-Load">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-64">Load</a>(key K) (value V, ok <a href="../builtin.html#name-bool">bool</a>)</label><span id='HashTrieMap-fold-method-Load-docs' class="fold-docs">
+<span class="md-text">				Load returns the value stored in the map for a key, or nil if no
+				value is present.
+				The ok result indicates whether value was found in the map.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-LoadAndDelete"><label for="HashTrieMap-fold-method-LoadAndDelete">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-309">LoadAndDelete</a>(key K) (value V, loaded <a href="../builtin.html#name-bool">bool</a>)</label><span id='HashTrieMap-fold-method-LoadAndDelete-docs' class="fold-docs">
+<span class="md-text">				LoadAndDelete deletes the value for a key, returning the previous value if any.
+				The loaded result reports whether the key was present.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-LoadOrStore"><label for="HashTrieMap-fold-method-LoadOrStore">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-88">LoadOrStore</a>(key K, value V) (result V, loaded <a href="../builtin.html#name-bool">bool</a>)</label><span id='HashTrieMap-fold-method-LoadOrStore-docs' class="fold-docs">
+<span class="md-text">				LoadOrStore returns the existing value for the key if present.
+				Otherwise, it stores and returns the given value.
+				The loaded result is true if the value was loaded, false if stored.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-Range"><label for="HashTrieMap-fold-method-Range">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-493">Range</a>(yield func(K, V) <a href="../builtin.html#name-bool">bool</a>)</label><span id='HashTrieMap-fold-method-Range-docs' class="fold-docs">
+<span class="md-text">				Range calls f sequentially for each key and value present in the map.
+				If f returns false, range stops the iteration.
+				
+				This exists for compatibility with sync.Map; All should be preferred.
+				It provides the same guarantees as sync.Map, and All.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-Store"><label for="HashTrieMap-fold-method-Store">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-199">Store</a>(key K, new V)</label><span id='HashTrieMap-fold-method-Store-docs' class="fold-docs">
+<span class="md-text">				Store sets the value for a key.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="HashTrieMap-fold-method-Swap"><label for="HashTrieMap-fold-method-Swap">(*HashTrieMap[K, V]) <a href="../../src/internal/sync/hashtriemap.go.html#line-205">Swap</a>(key K, new V) (previous V, loaded <a href="../builtin.html#name-bool">bool</a>)</label><span id='HashTrieMap-fold-method-Swap-docs' class="fold-docs">
+<span class="md-text">				Swap swaps the value for a key and returns the previous value if any.
+				The loaded result reports whether the key was present.</span>
+</span></span></span>
+
+</span></div><div class="anchor type-res" id="name-Mutex" data-popularity="200">	<input type='checkbox' class="fold" id="Mutex-fold-content"><label for="Mutex-fold-content"> type <a href="../../src/internal/sync/mutex.go.html#line-20">Mutex</a> <i>(struct)</i></label><span id='Mutex-fold-content-docs' class="fold-docs">
+<span class="md-text">		A Mutex is a mutual exclusion lock.
+		
+		See package [sync.Mutex] documentation.</span>
+
+		<input type='checkbox' class="fold" id="Mutex-fold-methods"><label for="Mutex-fold-methods">Methods (<i>total 3</i>)</label><span id='Mutex-fold-methods-items' class="fold-items"><span>
+			<input type='checkbox' class="fold" id="Mutex-fold-method-Lock"><label for="Mutex-fold-method-Lock">(*Mutex) <a href="../../src/internal/sync/mutex.go.html#line-61">Lock</a>()</label><span id='Mutex-fold-method-Lock-docs' class="fold-docs">
+<span class="md-text">				Lock locks m.
+				
+				See package [sync.Mutex] documentation.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="Mutex-fold-method-TryLock"><label for="Mutex-fold-method-TryLock">(*Mutex) <a href="../../src/internal/sync/mutex.go.html#line-76">TryLock</a>() <a href="../builtin.html#name-bool">bool</a></label><span id='Mutex-fold-method-TryLock-docs' class="fold-docs">
+<span class="md-text">				TryLock tries to lock m and reports whether it succeeded.
+				
+				See package [sync.Mutex] documentation.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="Mutex-fold-method-Unlock"><label for="Mutex-fold-method-Unlock">(*Mutex) <a href="../../src/internal/sync/mutex.go.html#line-187">Unlock</a>()</label><span id='Mutex-fold-method-Unlock-docs' class="fold-docs">
+<span class="md-text">				Unlock unlocks m.
+				
+				See package [sync.Mutex] documentation.</span>
+</span></span></span>
+		<input type='checkbox' class="fold" id="Mutex-fold-impls"><label for="Mutex-fold-impls">Implements (<i>at least one exported</i>)</label><span id='Mutex-fold-impls-items' class="fold-items"><span>
+			*Mutex : sync.<a href="../sync.html#name-Locker">Locker</a></span></span>
+
+</span></div></div></code></pre><pre id="footer">
+The pages are generated with <a href="https://go101.org/apps-and-libs/golds.html"><b>Golds</b></a> <i>v0.8.7</i>. (GOOS=linux GOARCH=amd64)</pre>

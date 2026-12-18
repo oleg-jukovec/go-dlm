@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package: github.com/vmihailenco/tagparser/v2</title>
+<link href="../../../../css/auto-v0.8.7.css" rel="stylesheet">
+<script src="../../../../jvs/golds-v0.8.7.js"></script>
+<body onload="onPageLoad()"><div>
+
+<pre id="package-details"><code><span style="font-size:xx-large;">package <b>tagparser</b></span>
+
+<span class="title">Import Path</span>
+	<a href="../../../../index.html#pkg-github.com/vmihailenco/tagparser/v2">github.com/vmihailenco/tagparser/v2</a><i> (on <a href="https://pkg.go.dev/github.com/vmihailenco/tagparser/v2" target="_blank">go.dev</a>)</i>
+
+<span class="title">Dependency Relation</span>
+	imports <a href="../../../../dep/github.com/vmihailenco/tagparser/v2.html">2 packages</a>, and imported by <a href="../../../../dep/github.com/vmihailenco/tagparser/v2.html#imported-by">one package</a>
+
+<div id="files"><span class="title">Involved Source Files</span>
+
+	<span class="nodocs">    <a href="../../../../src/github.com/vmihailenco/tagparser/v2/tagparser.go.html">tagparser.go</a></span></div>
+<div id="examples"><span class="title">Code Examples</span>
+
+	<input type='checkbox' class="fold" id="example-0-fold-content"><label for="example-0-fold-content">Parse</label><span id='example-0-fold-content-items' class="fold-items">
+		package main
+		
+		import (
+			"fmt"
+		
+			"github.com/vmihailenco/tagparser/v2"
+		)
+		
+		func main() {
+			tag := tagparser.Parse("some_name,key:value,key2:'complex value'")
+			fmt.Println(tag.Name)
+			fmt.Println(tag.Options)
+		}
+</span>
+</div>
+<div id="exported-types"><span class="title">Package-Level Type Names<span class="title-stat"><i> (only one)</i></span></span>
+
+<div id="exported-types-buttons" class="js-on">	/* sort by: <label id="sort-types-by-alphabet" class="button">alphabet</label> | <label id="sort-types-by-popularity" class="button">popularity</label> */</div><div class="anchor type-res" id="name-Tag" data-popularity="125">	<input type='checkbox' class="fold" id="Tag-fold-content"><label for="Tag-fold-content"> type <a href="../../../../src/github.com/vmihailenco/tagparser/v2/tagparser.go.html#line-9">Tag</a> <i>(struct)</i></label><span id='Tag-fold-content-docs' class="fold-docs">
+
+		<input type='checkbox' class="fold" id="Tag-fold-fields"><label for="Tag-fold-fields">Fields (<i>total 2</i>)</label><span id='Tag-fold-fields-items' class="fold-items"><span>
+			<span class="nodocs"><a href="../../../../src/github.com/vmihailenco/tagparser/v2/tagparser.go.html#line-10">Name</a> <i><a href="../../../builtin.html#name-string">string</a></i></span></span><span>
+			<span class="nodocs"><a href="../../../../src/github.com/vmihailenco/tagparser/v2/tagparser.go.html#line-11">Options</a> <i>map[<a href="../../../builtin.html#name-string">string</a>]<a href="../../../builtin.html#name-string">string</a></i></span></span></span>
+		<input type='checkbox' class="fold" id="Tag-fold-methods"><label for="Tag-fold-methods">Methods (<i>only one</i>)</label><span id='Tag-fold-methods-items' class="fold-items"><span>
+			<span class="nodocs">(*Tag) <a href="../../../../src/github.com/vmihailenco/tagparser/v2/tagparser.go.html#line-14">HasOption</a>(name <a href="../../../builtin.html#name-string">string</a>) <a href="../../../builtin.html#name-bool">bool</a></span></span></span>
+		<input type='checkbox' class="fold" id="Tag-fold-results"><label for="Tag-fold-results">As Outputs Of (<i>at least one exported</i>)</label><span id='Tag-fold-results-items' class="fold-items"><span>
+			func <a href="#name-Parse">Parse</a>(s <a href="../../../builtin.html#name-string">string</a>) *<b>Tag</b></span></span>
+
+</span></div></div>
+<div id="exported-functions"><span class="title">Package-Level Functions<span class="title-stat"><i> (only one)</i></span></span>
+
+<div class="anchor value-res" id="name-Parse">	<span class="nodocs"> func <a href="../../../../src/github.com/vmihailenco/tagparser/v2/tagparser.go.html#line-19">Parse</a>(s <a href="../../../builtin.html#name-string">string</a>) *<a href="#name-Tag">Tag</a></span></div></div></code></pre><pre id="footer">
+The pages are generated with <a href="https://go101.org/apps-and-libs/golds.html"><b>Golds</b></a> <i>v0.8.7</i>. (GOOS=linux GOARCH=amd64)</pre>

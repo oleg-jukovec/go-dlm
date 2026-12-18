@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package: context</title>
+<link href="../css/auto-v0.8.7.css" rel="stylesheet">
+<script src="../jvs/golds-v0.8.7.js"></script>
+<body onload="onPageLoad()"><div>
+
+<pre id="package-details"><code><span style="font-size:xx-large;">package <b>context</b></span>
+
+<span class="title">Import Path</span>
+	<a href="../index.html#pkg-context">context</a><i> (on <a href="https://pkg.go.dev/context" target="_blank">go.dev</a>)</i>
+
+<span class="title">Dependency Relation</span>
+	imports <a href="../dep/context.html">5 packages</a>, and imported by <a href="../dep/context.html#imported-by">4 packages</a>
+
+<div id="files"><span class="title">Involved Source Files</span>
+
+	<input type='checkbox' checked class="fold" id="file-0-fold-content"><label for="file-0-fold-content">  <a href="../src/context/context.go.html#doc">d</a> <a href="../src/context/context.go.html">context.go</a></label><span id='file-0-fold-content-items' class="fold-items">
+<span class="md-text">		Package context defines the Context type, which carries deadlines,
+		cancellation signals, and other request-scoped values across API boundaries
+		and between processes.
+		
+		Incoming requests to a server should create a [Context], and outgoing
+		calls to servers should accept a Context. The chain of function
+		calls between them must propagate the Context, optionally replacing
+		it with a derived Context created using [WithCancel], [WithDeadline],
+		[WithTimeout], or [WithValue].
+		
+		A Context may be canceled to indicate that work done on its behalf should stop.
+		A Context with a deadline is canceled after the deadline passes.
+		When a Context is canceled, all Contexts derived from it are also canceled.
+		
+		The [WithCancel], [WithDeadline], and [WithTimeout] functions take a
+		Context (the parent) and return a derived Context (the child) and a
+		[CancelFunc]. Calling the CancelFunc directly cancels the child and its
+		children, removes the parent's reference to the child, and stops
+		any associated timers. Failing to call the CancelFunc leaks the
+		child and its children until the parent is canceled. The go vet tool
+		checks that CancelFuncs are used on all control-flow paths.
+		
+		The [WithCancelCause], [WithDeadlineCause], and [WithTimeoutCause] functions
+		return a [CancelCauseFunc], which takes an error and records it as
+		the cancellation cause. Calling [Cause] on the canceled context
+		or any of its children retrieves the cause. If no cause is specified,
+		Cause(ctx) returns the same value as ctx.Err().
+		
+		Programs that use Contexts should follow these rules to keep interfaces
+		consistent across packages and enable static analysis tools to check context
+		propagation:
+		
+		Do not store Contexts inside a struct type; instead, pass a Context
+		explicitly to each function that needs it. This is discussed further in
+		https://go.dev/blog/context-and-structs. The Context should be the first
+		parameter, typically named ctx:
+		
+			func DoSomething(ctx context.Context, arg Arg) error {
+				// ... use ctx ...
+			}
+		
+		Do not pass a nil [Context], even if a function permits it. Pass [context.TODO]
+		if you are unsure about which Context to use.
+		
+		Use context Values only for request-scoped data that transits processes and
+		APIs, not for passing optional parameters to functions.
+		
+		The same Context may be passed to functions running in different goroutines;
+		Contexts are safe for simultaneous use by multiple goroutines.
+		
+		See https://go.dev/blog/context for example code for a server that uses
+		Contexts.</span></span></div>
+<div id="examples"><span class="title">Code Examples</span>
+
+	<input type='checkbox' class="fold" id="example-0-fold-content"><label for="example-0-fold-content">AfterFunc_cond</label><span id='example-0-fold-content-items' class="fold-items">
+		package main
+		
+		import (
+			"context"
+			"fmt"
+			"sync"
+			"time"
+		)
+		
+		func main() {
+			waitOnCond := func(ctx context.Context, cond *sync.Cond, conditionMet func() bool) error {
+				stopf := context.AfterFunc(ctx, func() {
+					// We need to acquire cond.L here to be sure that the Broadcast
+					// below won't occur before the call to Wait, which would result
+					// in a missed signal (and deadlock).
+					cond.L.Lock()
+					defer cond.L.Unlock()
+		
+					// If multiple goroutines are waiting on cond simultaneously,
+					// we need to make sure we wake up exactly this one.
+					// That means that we need to Broadcast to all of the goroutines,
+					// which will wake them all up.
+					//
+					// If there are N concurrent calls to waitOnCond, each of the goroutines
+					// will spuriously wake up O(N) other goroutines that aren't ready yet,
+					// so this will cause the overall CPU cost to be O(N²).
+					cond.Broadcast()
+				})
+				defer stopf()
+		
+				// Since the wakeups are using Broadcast instead of Signal, this call to
+				// Wait may unblock due to some other goroutine's context being canceled,
+				// so to be sure that ctx is actually canceled we need to check it in a loop.
+				for !conditionMet() {
+					cond.Wait()
+					if ctx.Err() != nil {
+						return ctx.Err()
+					}
+				}
+		
+				return nil
+			}
+		
+			cond := sync.NewCond(new(sync.Mutex))
+		
+			var wg sync.WaitGroup
+			for i := 0; i &lt; 4; i++ {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+		
+					ctx, cancel := context.WithTimeout(context.Background(), 1*time.Millisecond)
+					defer cancel()
+		
+					cond.L.Lock()
+					defer cond.L.Unlock()
+		
+					err := waitOnCond(ctx, cond, func() bool { return false })
+					fmt.Println(err)
+				}()
+			}
+			wg.Wait()
+		
+		}
+</span>
+	<input type='checkbox' class="fold" id="example-1-fold-content"><label for="example-1-fold-content">AfterFunc_connection</label><span id='example-1-fold-content-items' class="fold-items">
+		package main
+		
+		import (
+			"context"
+			"fmt"
+			"net"
+			"time"
+		)
+		
+		func main() {
+			readFromConn := func(ctx context.Context, conn net.Conn, b []byte) (n int, err error) {
+				stopc := make(chan struct{})
+				stop := context.AfterFunc(ctx, func() {
+					conn.SetReadDeadline(time.Now())
+					close(stopc)
+				})
+				n, err = conn.Read(b)
+				if !stop() {
+					// The AfterFunc was started.
+					// Wait for it to complete, and reset the Conn's deadline.
+					&lt;-stopc
+					conn.SetReadDeadline(time.Time{})
+					return n, ctx.Err()
+				}
+				return n, err
+			}
+		
+			listener, err := net.Listen("tcp", "localhost:0")
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			defer listener.Close()
+		
+			conn, err := net.Dial(listener.Addr().Network(), listener.Addr().String())
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			defer conn.Close()
+		
+			ctx, cancel := context.WithTimeout(context.Background(), 1*time.Millisecond)
+			defer cancel()
+		
+			b := make([]byte, 1024)
+			_, err = readFromConn(ctx, conn, b)
+			fmt.Println(err)
+		
+		}
+</span>
+	<input type='checkbox' class="fold" id="example-2-fold-content"><label for="example-2-fold-content">AfterFunc_merge</label><span id='example-2-fold-content-items' class="fold-items">
+		package main
+		
+		import (
+			"context"
+			"errors"
+			"fmt"
+		)
+		
+		func main() {
+			// mergeCancel returns a context that contains the values of ctx,
+			// and which is canceled when either ctx or cancelCtx is canceled.
+			mergeCancel := func(ctx, cancelCtx context.Context) (context.Context, context.CancelFunc) {
+				ctx, cancel := context.WithCancelCause(ctx)
+				stop := context.AfterFunc(cancelCtx, func() {
+					cancel(context.Cause(cancelCtx))
+				})
+				return ctx, func() {
+					stop()
+					cancel(context.Canceled)
+				}
+			}
+		
+			ctx1, cancel1 := context.WithCancelCause(context.Background())
+			defer cancel1(errors.New("ctx1 canceled"))
+		
+			ctx2, cancel2 := context.WithCancelCause(context.Background())
+		
+			mergedCtx, mergedCancel := mergeCancel(ctx1, ctx2)
+			defer mergedCancel()
+		
+			cancel2(errors.New("ctx2 canceled"))
+			&lt;-mergedCtx.Done()
+			fmt.Println(context.Cause(mergedCtx))
+		
+		}
+</span>
+	<input type='checkbox' class="fold" id="example-3-fold-content"><label for="example-3-fold-content">WithCancel</label><span id='example-3-fold-content-items' class="fold-items">
+		package main
+		
+		import (
+			"context"
+			"fmt"
+		)
+		
+		func main() {
+			// gen generates integers in a separate goroutine and
+			// sends them to the returned channel.
+			// The callers of gen need to cancel the context once
+			// they are done consuming generated integers not to leak
+			// the internal goroutine started by gen.
+			gen := func(ctx context.Context) &lt;-chan int {
+				dst := make(chan int)
+				n := 1
+				go func() {
+					for {
+						select {
+						case &lt;-ctx.Done():
+							return // returning not to leak the goroutine
+						case dst &lt;- n:
+							n++
+						}
+					}
+				}()
+				return dst
+			}
+		
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel() // cancel when we are finished consuming integers
+		
+			for n := range gen(ctx) {
+				fmt.Println(n)
+				if n == 5 {
+					break
+				}
+			}
+		}
+</span>
+	<input type='checkbox' class="fold" id="example-4-fold-content"><label for="example-4-fold-content">WithDeadline</label><span id='example-4-fold-content-items' class="fold-items">
+	  {
+	  	d := time.Now().Add(shortDuration)
+	  	ctx, cancel := context.WithDeadline(context.Background(), d)
+	  
+	  	defer cancel()
+	  
+	  	select {
+	  	case &lt;-neverReady:
+	  		fmt.Println("ready")
+	  	case &lt;-ctx.Done():
+	  		fmt.Println(ctx.Err())
+	  	}
+	  
+	  }</span>
+	<input type='checkbox' class="fold" id="example-5-fold-content"><label for="example-5-fold-content">WithTimeout</label><span id='example-5-fold-content-items' class="fold-items">
+	  {
+	  
+	  	ctx, cancel := context.WithTimeout(context.Background(), shortDuration)
+	  	defer cancel()
+	  
+	  	select {
+	  	case &lt;-neverReady:
+	  		fmt.Println("ready")
+	  	case &lt;-ctx.Done():
+	  		fmt.Println(ctx.Err())
+	  	}
+	  
+	  }</span>
+	<input type='checkbox' class="fold" id="example-6-fold-content"><label for="example-6-fold-content">WithValue</label><span id='example-6-fold-content-items' class="fold-items">
+		package main
+		
+		import (
+			"context"
+			"fmt"
+		)
+		
+		func main() {
+			type favContextKey string
+		
+			f := func(ctx context.Context, k favContextKey) {
+				if v := ctx.Value(k); v != nil {
+					fmt.Println("found value:", v)
+					return
+				}
+				fmt.Println("key not found:", k)
+			}
+		
+			k := favContextKey("language")
+			ctx := context.WithValue(context.Background(), k, "Go")
+		
+			f(ctx, k)
+			f(ctx, favContextKey("color"))
+		
+		}
+</span>
+</div>
+<div id="exported-types"><span class="title">Package-Level Type Names<span class="title-stat"><i> (total 3)</i></span></span>
+
+<div id="exported-types-buttons" class="js-on">	/* sort by: <label id="sort-types-by-alphabet" class="button">alphabet</label> | <label id="sort-types-by-popularity" class="button">popularity</label> */</div><div class="anchor type-res" id="name-CancelCauseFunc" data-popularity="75">	<input type='checkbox' class="fold" id="CancelCauseFunc-fold-content"><label for="CancelCauseFunc-fold-content"> type <a href="../src/context/context.go.html#line-255">CancelCauseFunc</a> <i>(func)</i></label><span id='CancelCauseFunc-fold-content-docs' class="fold-docs">
+<span class="md-text">		A CancelCauseFunc behaves like a [CancelFunc] but additionally sets the cancellation cause.
+		This cause can be retrieved by calling [Cause] on the canceled Context or on
+		any of its derived Contexts.
+		
+		If the context has already been canceled, CancelCauseFunc does not set the cause.
+		For example, if childContext is derived from parentContext:
+		  - if parentContext is canceled with cause1 before childContext is canceled with cause2,
+		    then Cause(parentContext) == Cause(childContext) == cause1
+		  - if childContext is canceled with cause2 before parentContext is canceled with cause1,
+		    then Cause(parentContext) == cause1 and Cause(childContext) == cause2</span>
+
+		<input type='checkbox' class="fold" id="CancelCauseFunc-fold-results"><label for="CancelCauseFunc-fold-results">As Outputs Of (<i>at least one exported</i>)</label><span id='CancelCauseFunc-fold-results-items' class="fold-items"><span>
+			func <a href="#name-WithCancelCause">WithCancelCause</a>(parent <a href="#name-Context">Context</a>) (ctx <a href="#name-Context">Context</a>, cancel <b>CancelCauseFunc</b>)</span></span>
+
+</span></div><div class="anchor type-res" id="name-CancelFunc" data-popularity="375">	<input type='checkbox' class="fold" id="CancelFunc-fold-content"><label for="CancelFunc-fold-content"> type <a href="../src/context/context.go.html#line-231">CancelFunc</a> <i>(func)</i></label><span id='CancelFunc-fold-content-docs' class="fold-docs">
+<span class="md-text">		A CancelFunc tells an operation to abandon its work.
+		A CancelFunc does not wait for the work to stop.
+		A CancelFunc may be called by multiple goroutines simultaneously.
+		After the first call, subsequent calls to a CancelFunc do nothing.</span>
+
+		<input type='checkbox' class="fold" id="CancelFunc-fold-results"><label for="CancelFunc-fold-results">As Outputs Of (<i>at least 5</i>)</label><span id='CancelFunc-fold-results-items' class="fold-items"><span>
+			func <a href="#name-WithCancel">WithCancel</a>(parent <a href="#name-Context">Context</a>) (ctx <a href="#name-Context">Context</a>, cancel <b>CancelFunc</b>)</span><span>
+			func <a href="#name-WithDeadline">WithDeadline</a>(parent <a href="#name-Context">Context</a>, d <a href="time.html">time</a>.<a href="time.html#name-Time">Time</a>) (<a href="#name-Context">Context</a>, <b>CancelFunc</b>)</span><span>
+			func <a href="#name-WithDeadlineCause">WithDeadlineCause</a>(parent <a href="#name-Context">Context</a>, d <a href="time.html">time</a>.<a href="time.html#name-Time">Time</a>, cause <a href="builtin.html#name-error">error</a>) (<a href="#name-Context">Context</a>, <b>CancelFunc</b>)</span><span>
+			func <a href="#name-WithTimeout">WithTimeout</a>(parent <a href="#name-Context">Context</a>, timeout <a href="time.html">time</a>.<a href="time.html#name-Duration">Duration</a>) (<a href="#name-Context">Context</a>, <b>CancelFunc</b>)</span><span>
+			func <a href="#name-WithTimeoutCause">WithTimeoutCause</a>(parent <a href="#name-Context">Context</a>, timeout <a href="time.html">time</a>.<a href="time.html#name-Duration">Duration</a>, cause <a href="builtin.html#name-error">error</a>) (<a href="#name-Context">Context</a>, <b>CancelFunc</b>)</span></span>
+
+</span></div><div class="anchor type-res" id="name-Context" data-popularity="4020">	<input type='checkbox' class="fold" id="Context-fold-content"><label for="Context-fold-content"> type <a href="../src/context/context.go.html#line-71">Context</a> <b><i>(interface)</i></b></label><span id='Context-fold-content-docs' class="fold-docs">
+<span class="md-text">		A Context carries a deadline, a cancellation signal, and other values across
+		API boundaries.
+		
+		Context's methods may be called by multiple goroutines simultaneously.</span>
+
+		<input type='checkbox' class="fold" id="Context-fold-methods"><label for="Context-fold-methods">Methods (<i>total 4</i>)</label><span id='Context-fold-methods-items' class="fold-items"><span>
+			<input type='checkbox' class="fold" id="Context-fold-method-Deadline"><label for="Context-fold-method-Deadline">( Context) <a href="../src/context/context.go.html#line-75">Deadline</a>() (deadline <a href="time.html">time</a>.<a href="time.html#name-Time">Time</a>, ok <a href="builtin.html#name-bool">bool</a>)</label><span id='Context-fold-method-Deadline-docs' class="fold-docs">
+<span class="md-text">				Deadline returns the time when work done on behalf of this context
+				should be canceled. Deadline returns ok==false when no deadline is
+				set. Successive calls to Deadline return the same results.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="Context-fold-method-Done"><label for="Context-fold-method-Done">( Context) <a href="../src/context/context.go.html#line-108">Done</a>() &lt;-chan struct{}</label><span id='Context-fold-method-Done-docs' class="fold-docs">
+<span class="md-text">				Done returns a channel that's closed when work done on behalf of this
+				context should be canceled. Done may return nil if this context can
+				never be canceled. Successive calls to Done return the same value.
+				The close of the Done channel may happen asynchronously,
+				after the cancel function returns.
+				
+				WithCancel arranges for Done to be closed when cancel is called;
+				WithDeadline arranges for Done to be closed when the deadline
+				expires; WithTimeout arranges for Done to be closed when the timeout
+				elapses.
+				
+				Done is provided for use in select statements:
+				
+				 // Stream generates values with DoSomething and sends them to out
+				 // until DoSomething returns an error or ctx.Done is closed.
+				 func Stream(ctx context.Context, out chan&lt;- Value) error {
+				 	for {
+				 		v, err := DoSomething(ctx)
+				 		if err != nil {
+				 			return err
+				 		}
+				 		select {
+				 		case &lt;-ctx.Done():
+				 			return ctx.Err()
+				 		case out &lt;- v:
+				 		}
+				 	}
+				 }
+				
+				See https://go.dev/blog/pipelines for more examples of how to use
+				a Done channel for cancellation.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="Context-fold-method-Err"><label for="Context-fold-method-Err">( Context) <a href="../src/context/context.go.html#line-115">Err</a>() <a href="builtin.html#name-error">error</a></label><span id='Context-fold-method-Err-docs' class="fold-docs">
+<span class="md-text">				If Done is not yet closed, Err returns nil.
+				If Done is closed, Err returns a non-nil error explaining why:
+				DeadlineExceeded if the context's deadline passed,
+				or Canceled if the context was canceled for some other reason.
+				After Err returns a non-nil error, successive calls to Err return the same error.</span>
+</span></span><span>
+			<input type='checkbox' class="fold" id="Context-fold-method-Value"><label for="Context-fold-method-Value">( Context) <a href="../src/context/context.go.html#line-162">Value</a>(key <a href="builtin.html#name-any">any</a>) <a href="builtin.html#name-any">any</a></label><span id='Context-fold-method-Value-docs' class="fold-docs">
+<span class="md-text">				Value returns the value associated with this context for key, or nil
+				if no value is associated with key. Successive calls to Value with
+				the same key returns the same result.
+				
+				Use context values only for request-scoped data that transits
+				processes and API boundaries, not for passing optional parameters to
+				functions.
+				
+				A key identifies a specific value in a Context. Functions that wish
+				to store values in Context typically allocate a key in a global
+				variable then use that key as the argument to context.WithValue and
+				Context.Value. A key can be any type that supports equality;
+				packages should define keys as an unexported type to avoid
+				collisions.
+				
+				Packages that define a Context key should provide type-safe accessors
+				for the values stored using that key:
+				
+					// Package user defines a User type that's stored in Contexts.
+					package user
+				
+					import "context"
+				
+					// User is the type of value stored in the Contexts.
+					type User struct {...}
+				
+					// key is an unexported type for keys defined in this package.
+					// This prevents collisions with keys defined in other packages.
+					type key int
+				
+					// userKey is the key for user.User values in Contexts. It is
+					// unexported; clients use user.NewContext and user.FromContext
+					// instead of using this key directly.
+					var userKey key
+				
+					// NewContext returns a new Context that carries value u.
+					func NewContext(ctx context.Context, u *User) context.Context {
+						return context.WithValue(ctx, userKey, u)
+					}
+				
+					// FromContext returns the User value stored in ctx, if any.
+					func FromContext(ctx context.Context) (*User, bool) {
+						u, ok := ctx.Value(userKey).(*User)
+						return u, ok
+					}</span>
+</span></span></span>
+		<input type='checkbox' class="fold" id="Context-fold-results"><label for="Context-fold-results">As Outputs Of (<i>at least 15</i>)</label><span id='Context-fold-results-items' class="fold-items"><span>
+			func <a href="#name-Background">Background</a>() <b>Context</b></span><span>
+			func <a href="#name-TODO">TODO</a>() <b>Context</b></span><span>
+			func <a href="#name-WithCancel">WithCancel</a>(parent <b>Context</b>) (ctx <b>Context</b>, cancel <a href="#name-CancelFunc">CancelFunc</a>)</span><span>
+			func <a href="#name-WithCancelCause">WithCancelCause</a>(parent <b>Context</b>) (ctx <b>Context</b>, cancel <a href="#name-CancelCauseFunc">CancelCauseFunc</a>)</span><span>
+			func <a href="#name-WithDeadline">WithDeadline</a>(parent <b>Context</b>, d <a href="time.html">time</a>.<a href="time.html#name-Time">Time</a>) (<b>Context</b>, <a href="#name-CancelFunc">CancelFunc</a>)</span><span>
+			func <a href="#name-WithDeadlineCause">WithDeadlineCause</a>(parent <b>Context</b>, d <a href="time.html">time</a>.<a href="time.html#name-Time">Time</a>, cause <a href="builtin.html#name-error">error</a>) (<b>Context</b>, <a href="#name-CancelFunc">CancelFunc</a>)</span><span>
+			func <a href="#name-WithoutCancel">WithoutCancel</a>(parent <b>Context</b>) <b>Context</b></span><span>
+			func <a href="#name-WithTimeout">WithTimeout</a>(parent <b>Context</b>, timeout <a href="time.html">time</a>.<a href="time.html#name-Duration">Duration</a>) (<b>Context</b>, <a href="#name-CancelFunc">CancelFunc</a>)</span><span>
+			func <a href="#name-WithTimeoutCause">WithTimeoutCause</a>(parent <b>Context</b>, timeout <a href="time.html">time</a>.<a href="time.html#name-Duration">Duration</a>, cause <a href="builtin.html#name-error">error</a>) (<b>Context</b>, <a href="#name-CancelFunc">CancelFunc</a>)</span><span>
+			func <a href="#name-WithValue">WithValue</a>(parent <b>Context</b>, key, val <a href="builtin.html#name-any">any</a>) <b>Context</b></span><span>
+			func github.com/oleg-jukovec/go-dlm.<a href="github.com/oleg-jukovec/go-dlm.html#name-Acquire">Acquire</a>.<a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L89">Ctx</a>() <b>Context</b></span><span>
+			func github.com/oleg-jukovec/go-dlm.<a href="github.com/oleg-jukovec/go-dlm.html#name-Release">Release</a>.<a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L244">Ctx</a>() <b>Context</b></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-BroadcastRequest">BroadcastRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/watch.go.html#line-50">Ctx</a>() <b>Context</b></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-ConnectedRequest">ConnectedRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-255">Ctx</a>() <b>Context</b></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-Request">Request</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-255">Ctx</a>() <b>Context</b></span></span>
+		<input type='checkbox' class="fold" id="Context-fold-params"><label for="Context-fold-params">As Inputs Of (<i>at least 77</i>)</label><span id='Context-fold-params-items' class="fold-items"><span>
+			func <a href="#name-AfterFunc">AfterFunc</a>(ctx <b>Context</b>, f func()) (stop func() <a href="builtin.html#name-bool">bool</a>)</span><span>
+			func <a href="#name-Cause">Cause</a>(c <b>Context</b>) <a href="builtin.html#name-error">error</a></span><span>
+			func <a href="#name-WithCancel">WithCancel</a>(parent <b>Context</b>) (ctx <b>Context</b>, cancel <a href="#name-CancelFunc">CancelFunc</a>)</span><span>
+			func <a href="#name-WithCancelCause">WithCancelCause</a>(parent <b>Context</b>) (ctx <b>Context</b>, cancel <a href="#name-CancelCauseFunc">CancelCauseFunc</a>)</span><span>
+			func <a href="#name-WithDeadline">WithDeadline</a>(parent <b>Context</b>, d <a href="time.html">time</a>.<a href="time.html#name-Time">Time</a>) (<b>Context</b>, <a href="#name-CancelFunc">CancelFunc</a>)</span><span>
+			func <a href="#name-WithDeadlineCause">WithDeadlineCause</a>(parent <b>Context</b>, d <a href="time.html">time</a>.<a href="time.html#name-Time">Time</a>, cause <a href="builtin.html#name-error">error</a>) (<b>Context</b>, <a href="#name-CancelFunc">CancelFunc</a>)</span><span>
+			func <a href="#name-WithoutCancel">WithoutCancel</a>(parent <b>Context</b>) <b>Context</b></span><span>
+			func <a href="#name-WithTimeout">WithTimeout</a>(parent <b>Context</b>, timeout <a href="time.html">time</a>.<a href="time.html#name-Duration">Duration</a>) (<b>Context</b>, <a href="#name-CancelFunc">CancelFunc</a>)</span><span>
+			func <a href="#name-WithTimeoutCause">WithTimeoutCause</a>(parent <b>Context</b>, timeout <a href="time.html">time</a>.<a href="time.html#name-Duration">Duration</a>, cause <a href="builtin.html#name-error">error</a>) (<b>Context</b>, <a href="#name-CancelFunc">CancelFunc</a>)</span><span>
+			func <a href="#name-WithValue">WithValue</a>(parent <b>Context</b>, key, val <a href="builtin.html#name-any">any</a>) <b>Context</b></span><span>
+			func github.com/oleg-jukovec/go-dlm.<a href="github.com/oleg-jukovec/go-dlm.html#name-Acquire">Acquire</a>.<a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L78">Context</a>(ctx <b>Context</b>) <a href="github.com/oleg-jukovec/go-dlm.html">dlm</a>.<a href="github.com/oleg-jukovec/go-dlm.html#name-Acquire">Acquire</a></span><span>
+			func github.com/oleg-jukovec/go-dlm.<a href="github.com/oleg-jukovec/go-dlm.html#name-Release">Release</a>.<a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L233">Context</a>(ctx <b>Context</b>) <a href="github.com/oleg-jukovec/go-dlm.html">dlm</a>.<a href="github.com/oleg-jukovec/go-dlm.html#name-Release">Release</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-Connect">Connect</a>(ctx <b>Context</b>, dialer <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-Dialer">Dialer</a>, opts <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-Opts">Opts</a>) (conn *<a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-Connection">Connection</a>, err <a href="builtin.html#name-error">error</a>)</span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-AuthDialer">AuthDialer</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/dial.go.html#line-290">Dial</a>(ctx <b>Context</b>, opts <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-DialOpts">DialOpts</a>) (<a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-Conn">Conn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-BeginRequest">BeginRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/stream.go.html#line-141">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-BeginRequest">BeginRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-BroadcastRequest">BroadcastRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/watch.go.html#line-34">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-BroadcastRequest">BroadcastRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-CallRequest">CallRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-1017">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-CallRequest">CallRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-CommitRequest">CommitRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/stream.go.html#line-203">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-CommitRequest">CommitRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-DeleteRequest">DeleteRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-796">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-DeleteRequest">DeleteRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-Dialer">Dialer</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/dial.go.html#line-73">Dial</a>(ctx <b>Context</b>, opts <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-DialOpts">DialOpts</a>) (<a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-Conn">Conn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-EvalRequest">EvalRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-1078">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-EvalRequest">EvalRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-ExecutePreparedRequest">ExecutePreparedRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/prepared.go.html#line-203">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-ExecutePreparedRequest">ExecutePreparedRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-ExecuteRequest">ExecuteRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-1135">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-ExecuteRequest">ExecuteRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-FdDialer">FdDialer</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/dial.go.html#line-264">Dial</a>(ctx <b>Context</b>, opts <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-DialOpts">DialOpts</a>) (<a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-Conn">Conn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-GreetingDialer">GreetingDialer</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/dial.go.html#line-370">Dial</a>(ctx <b>Context</b>, opts <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-DialOpts">DialOpts</a>) (<a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-Conn">Conn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-IdRequest">IdRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/protocol.go.html#line-119">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-IdRequest">IdRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-InsertRequest">InsertRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-676">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-InsertRequest">InsertRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-NetDialer">NetDialer</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/dial.go.html#line-192">Dial</a>(ctx <b>Context</b>, opts <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-DialOpts">DialOpts</a>) (<a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-Conn">Conn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-PingRequest">PingRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-415">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-PingRequest">PingRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-PrepareRequest">PrepareRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/prepared.go.html#line-83">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-PrepareRequest">PrepareRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-ProtocolDialer">ProtocolDialer</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/dial.go.html#line-336">Dial</a>(ctx <b>Context</b>, opts <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-DialOpts">DialOpts</a>) (<a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-Conn">Conn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-ReplaceRequest">ReplaceRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-734">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-ReplaceRequest">ReplaceRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-RollbackRequest">RollbackRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/stream.go.html#line-233">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-RollbackRequest">RollbackRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-SelectRequest">SelectRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-599">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-SelectRequest">SelectRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-UnprepareRequest">UnprepareRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/prepared.go.html#line-140">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-UnprepareRequest">UnprepareRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-UpdateRequest">UpdateRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-878">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-UpdateRequest">UpdateRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-UpsertRequest">UpsertRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-956">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-UpsertRequest">UpsertRequest</a></span><span>
+			func github.com/tarantool/go-tarantool/v3.<a href="github.com/tarantool/go-tarantool/v3.html#name-WatchOnceRequest">WatchOnceRequest</a>.<a href="../src/github.com/tarantool/go-tarantool/v3/request.go.html#line-1189">Context</a>(ctx <b>Context</b>) <a href="github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="github.com/tarantool/go-tarantool/v3.html#name-WatchOnceRequest">WatchOnceRequest</a></span><span>
+			func log/slog.<a href="log/slog.html#name-DebugContext">DebugContext</a>(ctx <b>Context</b>, msg <a href="builtin.html#name-string">string</a>, args ...<a href="builtin.html#name-any">any</a>)</span><span>
+			func log/slog.<a href="log/slog.html#name-ErrorContext">ErrorContext</a>(ctx <b>Context</b>, msg <a href="builtin.html#name-string">string</a>, args ...<a href="builtin.html#name-any">any</a>)</span><span>
+			func log/slog.<a href="log/slog.html#name-InfoContext">InfoContext</a>(ctx <b>Context</b>, msg <a href="builtin.html#name-string">string</a>, args ...<a href="builtin.html#name-any">any</a>)</span><span>
+			func log/slog.<a href="log/slog.html#name-Log">Log</a>(ctx <b>Context</b>, level <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Level">Level</a>, msg <a href="builtin.html#name-string">string</a>, args ...<a href="builtin.html#name-any">any</a>)</span><span>
+			func log/slog.<a href="log/slog.html#name-LogAttrs">LogAttrs</a>(ctx <b>Context</b>, level <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Level">Level</a>, msg <a href="builtin.html#name-string">string</a>, attrs ...<a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Attr">Attr</a>)</span><span>
+			func log/slog.<a href="log/slog.html#name-WarnContext">WarnContext</a>(ctx <b>Context</b>, msg <a href="builtin.html#name-string">string</a>, args ...<a href="builtin.html#name-any">any</a>)</span><span>
+			func log/slog.<a href="log/slog.html#name-Handler">Handler</a>.<a href="../src/log/slog/handler.go.html#line-43">Enabled</a>(<b>Context</b>, <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Level">Level</a>) <a href="builtin.html#name-bool">bool</a></span><span>
+			func log/slog.<a href="log/slog.html#name-Handler">Handler</a>.<a href="../src/log/slog/handler.go.html#line-65">Handle</a>(<b>Context</b>, <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Record">Record</a>) <a href="builtin.html#name-error">error</a></span><span>
+			func log/slog.(*<a href="log/slog.html#name-JSONHandler">JSONHandler</a>).<a href="../src/log/slog/json_handler.go.html#line-46">Enabled</a>(_ <b>Context</b>, level <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Level">Level</a>) <a href="builtin.html#name-bool">bool</a></span><span>
+			func log/slog.(*<a href="log/slog.html#name-JSONHandler">JSONHandler</a>).<a href="../src/log/slog/json_handler.go.html#line-88">Handle</a>(_ <b>Context</b>, r <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Record">Record</a>) <a href="builtin.html#name-error">error</a></span><span>
+			func log/slog.(*<a href="log/slog.html#name-Logger">Logger</a>).<a href="../src/log/slog/logger.go.html#line-203">DebugContext</a>(ctx <b>Context</b>, msg <a href="builtin.html#name-string">string</a>, args ...<a href="builtin.html#name-any">any</a>)</span><span>
+			func log/slog.(*<a href="log/slog.html#name-Logger">Logger</a>).<a href="../src/log/slog/logger.go.html#line-164">Enabled</a>(ctx <b>Context</b>, level <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Level">Level</a>) <a href="builtin.html#name-bool">bool</a></span><span>
+			func log/slog.(*<a href="log/slog.html#name-Logger">Logger</a>).<a href="../src/log/slog/logger.go.html#line-233">ErrorContext</a>(ctx <b>Context</b>, msg <a href="builtin.html#name-string">string</a>, args ...<a href="builtin.html#name-any">any</a>)</span><span>
+			func log/slog.(*<a href="log/slog.html#name-Logger">Logger</a>).<a href="../src/log/slog/logger.go.html#line-213">InfoContext</a>(ctx <b>Context</b>, msg <a href="builtin.html#name-string">string</a>, args ...<a href="builtin.html#name-any">any</a>)</span><span>
+			func log/slog.(*<a href="log/slog.html#name-Logger">Logger</a>).<a href="../src/log/slog/logger.go.html#line-188">Log</a>(ctx <b>Context</b>, level <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Level">Level</a>, msg <a href="builtin.html#name-string">string</a>, args ...<a href="builtin.html#name-any">any</a>)</span><span>
+			func log/slog.(*<a href="log/slog.html#name-Logger">Logger</a>).<a href="../src/log/slog/logger.go.html#line-193">LogAttrs</a>(ctx <b>Context</b>, level <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Level">Level</a>, msg <a href="builtin.html#name-string">string</a>, attrs ...<a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Attr">Attr</a>)</span><span>
+			func log/slog.(*<a href="log/slog.html#name-Logger">Logger</a>).<a href="../src/log/slog/logger.go.html#line-223">WarnContext</a>(ctx <b>Context</b>, msg <a href="builtin.html#name-string">string</a>, args ...<a href="builtin.html#name-any">any</a>)</span><span>
+			func log/slog.(*<a href="log/slog.html#name-MultiHandler">MultiHandler</a>).<a href="../src/log/slog/multi_handler.go.html#line-26">Enabled</a>(ctx <b>Context</b>, l <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Level">Level</a>) <a href="builtin.html#name-bool">bool</a></span><span>
+			func log/slog.(*<a href="log/slog.html#name-MultiHandler">MultiHandler</a>).<a href="../src/log/slog/multi_handler.go.html#line-35">Handle</a>(ctx <b>Context</b>, r <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Record">Record</a>) <a href="builtin.html#name-error">error</a></span><span>
+			func log/slog.(*<a href="log/slog.html#name-TextHandler">TextHandler</a>).<a href="../src/log/slog/text_handler.go.html#line-44">Enabled</a>(_ <b>Context</b>, level <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Level">Level</a>) <a href="builtin.html#name-bool">bool</a></span><span>
+			func log/slog.(*<a href="log/slog.html#name-TextHandler">TextHandler</a>).<a href="../src/log/slog/text_handler.go.html#line-92">Handle</a>(_ <b>Context</b>, r <a href="log/slog.html">slog</a>.<a href="log/slog.html#name-Record">Record</a>) <a href="builtin.html#name-error">error</a></span><span>
+			func net.(*<a href="net.html#name-Dialer">Dialer</a>).<a href="../src/net/dial.go.html#line-526">DialContext</a>(ctx <b>Context</b>, network, address <a href="builtin.html#name-string">string</a>) (<a href="net.html">net</a>.<a href="net.html#name-Conn">Conn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Dialer">Dialer</a>).<a href="../src/net/dial.go.html#line-645">DialIP</a>(ctx <b>Context</b>, network <a href="builtin.html#name-string">string</a>, laddr <a href="net/netip.html">netip</a>.<a href="net/netip.html#name-Addr">Addr</a>, raddr <a href="net/netip.html">netip</a>.<a href="net/netip.html#name-Addr">Addr</a>) (*<a href="net.html">net</a>.<a href="net.html#name-IPConn">IPConn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Dialer">Dialer</a>).<a href="../src/net/dial.go.html#line-603">DialTCP</a>(ctx <b>Context</b>, network <a href="builtin.html#name-string">string</a>, laddr <a href="net/netip.html">netip</a>.<a href="net/netip.html#name-AddrPort">AddrPort</a>, raddr <a href="net/netip.html">netip</a>.<a href="net/netip.html#name-AddrPort">AddrPort</a>) (*<a href="net.html">net</a>.<a href="net.html#name-TCPConn">TCPConn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Dialer">Dialer</a>).<a href="../src/net/dial.go.html#line-624">DialUDP</a>(ctx <b>Context</b>, network <a href="builtin.html#name-string">string</a>, laddr <a href="net/netip.html">netip</a>.<a href="net/netip.html#name-AddrPort">AddrPort</a>, raddr <a href="net/netip.html">netip</a>.<a href="net/netip.html#name-AddrPort">AddrPort</a>) (*<a href="net.html">net</a>.<a href="net.html#name-UDPConn">UDPConn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Dialer">Dialer</a>).<a href="../src/net/dial.go.html#line-666">DialUnix</a>(ctx <b>Context</b>, network <a href="builtin.html#name-string">string</a>, laddr *<a href="net.html">net</a>.<a href="net.html#name-UnixAddr">UnixAddr</a>, raddr *<a href="net.html">net</a>.<a href="net.html#name-UnixAddr">UnixAddr</a>) (*<a href="net.html">net</a>.<a href="net.html#name-UnixConn">UnixConn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-ListenConfig">ListenConfig</a>).<a href="../src/net/dial.go.html#line-895">Listen</a>(ctx <b>Context</b>, network, address <a href="builtin.html#name-string">string</a>) (<a href="net.html">net</a>.<a href="net.html#name-Listener">Listener</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-ListenConfig">ListenConfig</a>).<a href="../src/net/dial.go.html#line-932">ListenPacket</a>(ctx <b>Context</b>, network, address <a href="builtin.html#name-string">string</a>) (<a href="net.html">net</a>.<a href="net.html#name-PacketConn">PacketConn</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-662">LookupAddr</a>(ctx <b>Context</b>, addr <a href="builtin.html#name-string">string</a>) ([]<a href="builtin.html#name-string">string</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-469">LookupCNAME</a>(ctx <b>Context</b>, host <a href="builtin.html#name-string">string</a>) (<a href="builtin.html#name-string">string</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-193">LookupHost</a>(ctx <b>Context</b>, host <a href="builtin.html#name-string">string</a>) (addrs []<a href="builtin.html#name-string">string</a>, err <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-228">LookupIP</a>(ctx <b>Context</b>, network, host <a href="builtin.html#name-string">string</a>) ([]<a href="net.html">net</a>.<a href="net.html#name-IP">IP</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-220">LookupIPAddr</a>(ctx <b>Context</b>, host <a href="builtin.html#name-string">string</a>) ([]<a href="net.html">net</a>.<a href="net.html#name-IPAddr">IPAddr</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-555">LookupMX</a>(ctx <b>Context</b>, name <a href="builtin.html#name-string">string</a>) ([]*<a href="net.html">net</a>.<a href="net.html#name-MX">MX</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-258">LookupNetIP</a>(ctx <b>Context</b>, network, host <a href="builtin.html#name-string">string</a>) ([]<a href="net/netip.html">netip</a>.<a href="net/netip.html#name-Addr">Addr</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-600">LookupNS</a>(ctx <b>Context</b>, name <a href="builtin.html#name-string">string</a>) ([]*<a href="net.html">net</a>.<a href="net.html#name-NS">NS</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-415">LookupPort</a>(ctx <b>Context</b>, network, service <a href="builtin.html#name-string">string</a>) (port <a href="builtin.html#name-int">int</a>, err <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-512">LookupSRV</a>(ctx <b>Context</b>, service, proto, name <a href="builtin.html#name-string">string</a>) (<a href="builtin.html#name-string">string</a>, []*<a href="net.html">net</a>.<a href="net.html#name-SRV">SRV</a>, <a href="builtin.html#name-error">error</a>)</span><span>
+			func net.(*<a href="net.html#name-Resolver">Resolver</a>).<a href="../src/net/lookup.go.html#line-636">LookupTXT</a>(ctx <b>Context</b>, name <a href="builtin.html#name-string">string</a>) ([]<a href="builtin.html#name-string">string</a>, <a href="builtin.html#name-error">error</a>)</span></span>
+
+</span></div></div>
+<div id="exported-functions"><span class="title">Package-Level Functions<span class="title-stat"><i> (total 12)</i></span></span>
+
+<div class="anchor value-res" id="name-AfterFunc">	<input type='checkbox' class="fold" id="AfterFunc-fold-content"><label for="AfterFunc-fold-content"> func <a href="../src/context/context.go.html#line-325">AfterFunc</a>(ctx <a href="#name-Context">Context</a>, f func()) (stop func() <a href="builtin.html#name-bool">bool</a>)</label><span id='AfterFunc-fold-content-docs' class="fold-docs">
+<span class="md-text">		AfterFunc arranges to call f in its own goroutine after ctx is canceled.
+		If ctx is already canceled, AfterFunc calls f immediately in its own goroutine.
+		
+		Multiple calls to AfterFunc on a context operate independently;
+		one does not replace another.
+		
+		Calling the returned stop function stops the association of ctx with f.
+		It returns true if the call stopped f from being run.
+		If stop returns false,
+		either the context is canceled and f has been started in its own goroutine;
+		or f was already stopped.
+		The stop function does not wait for f to complete before returning.
+		If the caller needs to know whether f is completed,
+		it must coordinate with f explicitly.
+		
+		If ctx has a "AfterFunc(func()) func() bool" method,
+		AfterFunc will use it to schedule the call.</span>
+
+</span></div><div class="anchor value-res" id="name-Background">	<input type='checkbox' class="fold" id="Background-fold-content"><label for="Background-fold-content"> func <a href="../src/context/context.go.html#line-215">Background</a>() <a href="#name-Context">Context</a></label><span id='Background-fold-content-docs' class="fold-docs">
+<span class="md-text">		Background returns a non-nil, empty [Context]. It is never canceled, has no
+		values, and has no deadline. It is typically used by the main function,
+		initialization, and tests, and as the top-level Context for incoming
+		requests.</span>
+
+</span></div><div class="anchor value-res" id="name-Cause">	<input type='checkbox' class="fold" id="Cause-fold-content"><label for="Cause-fold-content"> func <a href="../src/context/context.go.html#line-288">Cause</a>(c <a href="#name-Context">Context</a>) <a href="builtin.html#name-error">error</a></label><span id='Cause-fold-content-docs' class="fold-docs">
+<span class="md-text">		Cause returns a non-nil error explaining why c was canceled.
+		The first cancellation of c or one of its parents sets the cause.
+		If that cancellation happened via a call to CancelCauseFunc(err),
+		then [Cause] returns err.
+		Otherwise Cause(c) returns the same value as c.Err().
+		Cause returns nil if c has not been canceled yet.</span>
+
+</span></div><div class="anchor value-res" id="name-TODO">	<input type='checkbox' class="fold" id="TODO-fold-content"><label for="TODO-fold-content"> func <a href="../src/context/context.go.html#line-223">TODO</a>() <a href="#name-Context">Context</a></label><span id='TODO-fold-content-docs' class="fold-docs">
+<span class="md-text">		TODO returns a non-nil, empty [Context]. Code should use context.TODO when
+		it's unclear which Context to use or it is not yet available (because the
+		surrounding function has not yet been extended to accept a Context
+		parameter).</span>
+
+</span></div><div class="anchor value-res" id="name-WithCancel">	<input type='checkbox' class="fold" id="WithCancel-fold-content"><label for="WithCancel-fold-content"> func <a href="../src/context/context.go.html#line-240">WithCancel</a>(parent <a href="#name-Context">Context</a>) (ctx <a href="#name-Context">Context</a>, cancel <a href="#name-CancelFunc">CancelFunc</a>)</label><span id='WithCancel-fold-content-docs' class="fold-docs">
+<span class="md-text">		WithCancel returns a derived context that points to the parent context
+		but has a new Done channel. The returned context's Done channel is closed
+		when the returned cancel function is called or when the parent context's
+		Done channel is closed, whichever happens first.
+		
+		Canceling this context releases resources associated with it, so code should
+		call cancel as soon as the operations running in this [Context] complete.</span>
+
+</span></div><div class="anchor value-res" id="name-WithCancelCause">	<input type='checkbox' class="fold" id="WithCancelCause-fold-content"><label for="WithCancelCause-fold-content"> func <a href="../src/context/context.go.html#line-268">WithCancelCause</a>(parent <a href="#name-Context">Context</a>) (ctx <a href="#name-Context">Context</a>, cancel <a href="#name-CancelCauseFunc">CancelCauseFunc</a>)</label><span id='WithCancelCause-fold-content-docs' class="fold-docs">
+<span class="md-text">		WithCancelCause behaves like [WithCancel] but returns a [CancelCauseFunc] instead of a [CancelFunc].
+		Calling cancel with a non-nil error (the "cause") records that error in ctx;
+		it can then be retrieved using Cause(ctx).
+		Calling cancel with nil sets the cause to Canceled.
+		
+		Example use:
+		
+			ctx, cancel := context.WithCancelCause(parent)
+			cancel(myError)
+			ctx.Err() // returns context.Canceled
+			context.Cause(ctx) // returns myError</span>
+
+</span></div><div class="anchor value-res" id="name-WithDeadline">	<input type='checkbox' class="fold" id="WithDeadline-fold-content"><label for="WithDeadline-fold-content"> func <a href="../src/context/context.go.html#line-625">WithDeadline</a>(parent <a href="#name-Context">Context</a>, d <a href="time.html">time</a>.<a href="time.html#name-Time">Time</a>) (<a href="#name-Context">Context</a>, <a href="#name-CancelFunc">CancelFunc</a>)</label><span id='WithDeadline-fold-content-docs' class="fold-docs">
+<span class="md-text">		WithDeadline returns a derived context that points to the parent context
+		but has the deadline adjusted to be no later than d. If the parent's
+		deadline is already earlier than d, WithDeadline(parent, d) is semantically
+		equivalent to parent. The returned [Context.Done] channel is closed when
+		the deadline expires, when the returned cancel function is called,
+		or when the parent context's Done channel is closed, whichever happens first.
+		
+		Canceling this context releases resources associated with it, so code should
+		call cancel as soon as the operations running in this [Context] complete.</span>
+
+</span></div><div class="anchor value-res" id="name-WithDeadlineCause">	<input type='checkbox' class="fold" id="WithDeadlineCause-fold-content"><label for="WithDeadlineCause-fold-content"> func <a href="../src/context/context.go.html#line-632">WithDeadlineCause</a>(parent <a href="#name-Context">Context</a>, d <a href="time.html">time</a>.<a href="time.html#name-Time">Time</a>, cause <a href="builtin.html#name-error">error</a>) (<a href="#name-Context">Context</a>, <a href="#name-CancelFunc">CancelFunc</a>)</label><span id='WithDeadlineCause-fold-content-docs' class="fold-docs">
+<span class="md-text">		WithDeadlineCause behaves like [WithDeadline] but also sets the cause of the
+		returned Context when the deadline is exceeded. The returned [CancelFunc] does
+		not set the cause.</span>
+
+</span></div><div class="anchor value-res" id="name-WithoutCancel">	<input type='checkbox' class="fold" id="WithoutCancel-fold-content"><label for="WithoutCancel-fold-content"> func <a href="../src/context/context.go.html#line-585">WithoutCancel</a>(parent <a href="#name-Context">Context</a>) <a href="#name-Context">Context</a></label><span id='WithoutCancel-fold-content-docs' class="fold-docs">
+<span class="md-text">		WithoutCancel returns a derived context that points to the parent context
+		and is not canceled when parent is canceled.
+		The returned context returns no Deadline or Err, and its Done channel is nil.
+		Calling [Cause] on the returned context returns nil.</span>
+
+</span></div><div class="anchor value-res" id="name-WithTimeout">	<input type='checkbox' class="fold" id="WithTimeout-fold-content"><label for="WithTimeout-fold-content"> func <a href="../src/context/context.go.html#line-703">WithTimeout</a>(parent <a href="#name-Context">Context</a>, timeout <a href="time.html">time</a>.<a href="time.html#name-Duration">Duration</a>) (<a href="#name-Context">Context</a>, <a href="#name-CancelFunc">CancelFunc</a>)</label><span id='WithTimeout-fold-content-docs' class="fold-docs">
+<span class="md-text">		WithTimeout returns WithDeadline(parent, time.Now().Add(timeout)).
+		
+		Canceling this context releases resources associated with it, so code should
+		call cancel as soon as the operations running in this [Context] complete:
+		
+			func slowOperationWithTimeout(ctx context.Context) (Result, error) {
+				ctx, cancel := context.WithTimeout(ctx, 100*time.Millisecond)
+				defer cancel()  // releases resources if slowOperation completes before timeout elapses
+				return slowOperation(ctx)
+			}</span>
+
+</span></div><div class="anchor value-res" id="name-WithTimeoutCause">	<input type='checkbox' class="fold" id="WithTimeoutCause-fold-content"><label for="WithTimeoutCause-fold-content"> func <a href="../src/context/context.go.html#line-710">WithTimeoutCause</a>(parent <a href="#name-Context">Context</a>, timeout <a href="time.html">time</a>.<a href="time.html#name-Duration">Duration</a>, cause <a href="builtin.html#name-error">error</a>) (<a href="#name-Context">Context</a>, <a href="#name-CancelFunc">CancelFunc</a>)</label><span id='WithTimeoutCause-fold-content-docs' class="fold-docs">
+<span class="md-text">		WithTimeoutCause behaves like [WithTimeout] but also sets the cause of the
+		returned Context when the timeout expires. The returned [CancelFunc] does
+		not set the cause.</span>
+
+</span></div><div class="anchor value-res" id="name-WithValue">	<input type='checkbox' class="fold" id="WithValue-fold-content"><label for="WithValue-fold-content"> func <a href="../src/context/context.go.html#line-727">WithValue</a>(parent <a href="#name-Context">Context</a>, key, val <a href="builtin.html#name-any">any</a>) <a href="#name-Context">Context</a></label><span id='WithValue-fold-content-docs' class="fold-docs">
+<span class="md-text">		WithValue returns a derived context that points to the parent Context.
+		In the derived context, the value associated with key is val.
+		
+		Use context Values only for request-scoped data that transits processes and
+		APIs, not for passing optional parameters to functions.
+		
+		The provided key must be comparable and should not be of type
+		string or any other built-in type to avoid collisions between
+		packages using context. Users of WithValue should define their own
+		types for keys. To avoid allocating when assigning to an
+		interface{}, context keys often have concrete type
+		struct{}. Alternatively, exported context key variables' static
+		type should be a pointer or interface.</span>
+
+</span></div></div>
+<div id="exported-variables"><span class="title">Package-Level Variables<span class="title-stat"><i> (total 2)</i></span></span>
+
+<div class="anchor value-res" id="name-Canceled">	<input type='checkbox' class="fold" id="Canceled-fold-content"><label for="Canceled-fold-content">  var <a href="../src/context/context.go.html#line-167">Canceled</a> <a href="builtin.html#name-error">error</a></label><span id='Canceled-fold-content-docs' class="fold-docs">
+<span class="md-text">		Canceled is the error returned by [Context.Err] when the context is canceled
+		for some reason other than its deadline passing.</span>
+
+</span></div><div class="anchor value-res" id="name-DeadlineExceeded">	<input type='checkbox' class="fold" id="DeadlineExceeded-fold-content"><label for="DeadlineExceeded-fold-content">  var <a href="../src/context/context.go.html#line-171">DeadlineExceeded</a> <a href="builtin.html#name-error">error</a></label><span id='DeadlineExceeded-fold-content-docs' class="fold-docs">
+<span class="md-text">		DeadlineExceeded is the error returned by [Context.Err] when the context is canceled
+		due to its deadline passing.</span>
+
+</span></div></div></code></pre><pre id="footer">
+The pages are generated with <a href="https://go101.org/apps-and-libs/golds.html"><b>Golds</b></a> <i>v0.8.7</i>. (GOOS=linux GOARCH=amd64)</pre>

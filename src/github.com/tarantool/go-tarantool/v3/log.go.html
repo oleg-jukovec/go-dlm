@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source: log.go in package github.com/tarantool/go-tarantool/v3</title>
+<link href="../../../../../css/auto-v0.8.7.css" rel="stylesheet">
+<script src="../../../../../jvs/golds-v0.8.7.js"></script>
+<body onload="onPageLoad()"><div>
+
+<pre id="header"><code><span class="title">Source File</span>
+	log.go
+
+<span class="title">Belonging Package</span>
+	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html">github.com/tarantool/go-tarantool/v3</a>
+</code></pre>
+
+<pre class="line-numbers">
+<span class="codeline" id="line-1"><code><span class="keyword">package</span> tarantool</code></span>
+<span class="codeline" id="line-2"><code></code></span>
+<span class="codeline" id="line-3"><code><span class="keyword">const</span> (</code></span>
+<span class="codeline" id="line-4"><code>	<span class="comment">// LogMsgReconnectFailed is a log message emitted when a reconnection</span></code></span>
+<span class="codeline" id="line-5"><code><span class="comment">	// attempt fails.</span></code></span>
+<span class="codeline" id="line-6"><code>	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-LogMsgReconnectFailed" class="ident">LogMsgReconnectFailed</a> = <span class="lit-string">"reconnect failed"</span></code></span>
+<span class="codeline" id="line-7"><code>	<span class="comment">// LogMsgLastReconnectFailed is a log message emitted when the last</span></code></span>
+<span class="codeline" id="line-8"><code><span class="comment">	// allowed reconnection attempt fails and the connection gives up.</span></code></span>
+<span class="codeline" id="line-9"><code>	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-LogMsgLastReconnectFailed" class="ident">LogMsgLastReconnectFailed</a> = <span class="lit-string">"last reconnect failed, giving up"</span></code></span>
+<span class="codeline" id="line-10"><code>	<span class="comment">// LogMsgUnexpectedRequestId is a log message emitted when a response</span></code></span>
+<span class="codeline" id="line-11"><code><span class="comment">	// with an unrecognized request ID is received.</span></code></span>
+<span class="codeline" id="line-12"><code>	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-LogMsgUnexpectedRequestId" class="ident">LogMsgUnexpectedRequestId</a> = <span class="lit-string">"unexpected request ID in response"</span></code></span>
+<span class="codeline" id="line-13"><code>	<span class="comment">// LogMsgWatchEventReadFailed is a log message emitted when decoding</span></code></span>
+<span class="codeline" id="line-14"><code><span class="comment">	// of a watch event from the server fails.</span></code></span>
+<span class="codeline" id="line-15"><code>	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-LogMsgWatchEventReadFailed" class="ident">LogMsgWatchEventReadFailed</a> = <span class="lit-string">"failed to decode watch event"</span></code></span>
+<span class="codeline" id="line-16"><code>	<span class="comment">// LogMsgPushUnsupported is a log message emitted when the server sends</span></code></span>
+<span class="codeline" id="line-17"><code><span class="comment">	// a push message but box.session.push() is not supported.</span></code></span>
+<span class="codeline" id="line-18"><code>	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-LogMsgPushUnsupported" class="ident">LogMsgPushUnsupported</a> = <span class="lit-string">"unsupported box.session.push()"</span></code></span>
+<span class="codeline" id="line-19"><code>)</code></span>
+<span class="codeline" id="line-20"><code></code></span>
+<span class="codeline" id="line-21"><code><span class="keyword">const</span> (</code></span>
+<span class="codeline" id="line-22"><code>	<span class="comment">// LogKeyAttempt is a log key for the current reconnection attempt number.</span></code></span>
+<span class="codeline" id="line-23"><code>	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-LogKeyAttempt" class="ident">LogKeyAttempt</a> = <span class="lit-string">"attempt"</span></code></span>
+<span class="codeline" id="line-24"><code>	<span class="comment">// LogKeyMaxAttempts is a log key for the maximum number of reconnection</span></code></span>
+<span class="codeline" id="line-25"><code><span class="comment">	// attempts.</span></code></span>
+<span class="codeline" id="line-26"><code>	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-LogKeyMaxAttempts" class="ident">LogKeyMaxAttempts</a> = <span class="lit-string">"max_attempts"</span></code></span>
+<span class="codeline" id="line-27"><code>	<span class="comment">// LogKeyError is a log key for an error value.</span></code></span>
+<span class="codeline" id="line-28"><code>	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-LogKeyError" class="ident">LogKeyError</a> = <span class="lit-string">"error"</span></code></span>
+<span class="codeline" id="line-29"><code>	<span class="comment">// LogKeyRequestId is a log key for an IPROTO request ID.</span></code></span>
+<span class="codeline" id="line-30"><code>	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-LogKeyRequestId" class="ident">LogKeyRequestId</a> = <span class="lit-string">"request_id"</span></code></span>
+<span class="codeline" id="line-31"><code>	<span class="comment">// LogKeyAddress is a log key for a connection address.</span></code></span>
+<span class="codeline" id="line-32"><code>	<a href="../../../../../pkg/github.com/tarantool/go-tarantool/v3.html#name-LogKeyAddress" class="ident">LogKeyAddress</a> = <span class="lit-string">"address"</span></code></span>
+<span class="codeline" id="line-33"><code>)</code></span>
+</pre><pre id="footer">
+The pages are generated with <a href="https://go101.org/apps-and-libs/golds.html"><b>Golds</b></a> <i>v0.8.7</i>. (GOOS=linux GOARCH=amd64)</pre>
