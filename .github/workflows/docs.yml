@@ -45,21 +45,51 @@ jobs:
       - name: Freeze the site
         run: touch docs/.nojekyll
 
-      # Any server and any ref build, but only the master push to the
-      # upstream repository on GitHub publishes: the gh-pages branch
-      # and the credentials for it exist only there. The repository
-      # check doubles as the fork guard, and the server check keeps
-      # the private Gitea remotes - which share these workflow files -
-      # off the publish.
-      - name: Publish gh-pages
+      # The site crosses to the publish job in an artifact, and only
+      # where that job will run: the artifact backend is per-instance
+      # (see coverage.yml), and off the GitHub master push there is no
+      # consumer to pay for.
+      - name: Hand the site over
         if: >-
           github.server_url == 'https://github.com' &&
           github.repository == 'oleg-jukovec/go-dlm' &&
           github.event_name != 'pull_request' &&
           github.ref == 'refs/heads/master'
-        permissions:
-          contents: write
-        uses: peaceiris/actions-gh-pages@v4
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-site
+          path: docs
+          retention-days: 1
+
+  # A job of its own, not a step: the permissions key stops at the job
+  # boundary, and GitHub has none per step. Only this writer of the
+  # gh-pages branch takes contents: write, the build stays read.
+  #
+  # Any server and any ref build, but only the master push to the
+  # upstream repository on GitHub publishes: the gh-pages branch and
+  # the credentials for it exist only there. The repository check
+  # doubles as the fork guard, and the server check keeps the private
+  # Gitea remotes - which share these workflow files - off the
+  # publish.
+  publish:
+    needs: docs
+    if: >-
+      github.server_url == 'https://github.com' &&
+      github.repository == 'oleg-jukovec/go-dlm' &&
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/master'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: docs-site
+          path: docs
+
+      - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs
