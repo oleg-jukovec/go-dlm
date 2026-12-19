@@ -12,19 +12,19 @@
 <pre id="package-details"><code><span style="font-size:xx-large;">package <b>dlm</b></span>
 
 <span class="title">Import Path</span>
-	<a href="../../../index.html#pkg-github.com/oleg-jukovec/go-dlm">github.com/oleg-jukovec/go-dlm</a><i> (on <a href="https://pkg.go.dev/github.com/oleg-jukovec/go-dlm" target="_blank">go.dev</a>)</i>
+	<a href="../../../overview.html#pkg-github.com/oleg-jukovec/go-dlm">github.com/oleg-jukovec/go-dlm</a><i> (on <a href="https://pkg.go.dev/github.com/oleg-jukovec/go-dlm" target="_blank">go.dev</a>)</i>
 
 <span class="title">Dependency Relation</span>
 	imports <a href="../../../dep/github.com/oleg-jukovec/go-dlm.html">10 packages</a>, and imported by 0 packages
 
 <div id="files"><span class="title">Involved Source Files</span>
 
-	<input type='checkbox' checked class="fold" id="file-0-fold-content"><label for="file-0-fold-content">  <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/dlm.go">d</a> <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/dlm.go">dlm.go</a></label><span id='file-0-fold-content-items' class="fold-items">
+	<input type='checkbox' checked class="fold" id="file-0-fold-content"><label for="file-0-fold-content">  <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/dlm.go">d</a> <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/dlm.go">dlm.go</a></label><span id='file-0-fold-content-items' class="fold-items">
 <span class="md-text">		Package dlm is a Go client for the dlm cluster-wide lock manager
 		for Tarantool 3.</span>
 </span>
-	<span class="nodocs">    <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go">errors.go</a></span>
-	<span class="nodocs">    <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go">requests.go</a></span></div>
+	<span class="nodocs">    <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go">errors.go</a></span>
+	<span class="nodocs">    <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go">requests.go</a></span></div>
 <div id="examples"><span class="title">Code Examples</span>
 
 	<input type='checkbox' class="fold" id="example-0-fold-content"><label for="example-0-fold-content"></label><span id='example-0-fold-content-items' class="fold-items">
@@ -230,67 +230,67 @@
 </div>
 <div id="exported-types"><span class="title">Package-Level Type Names<span class="title-stat"><i> (total 4)</i></span></span>
 
-<div id="exported-types-buttons" class="js-on">	/* sort by: <label id="sort-types-by-alphabet" class="button">alphabet</label> | <label id="sort-types-by-popularity" class="button">popularity</label> */</div><div class="anchor type-res" id="name-Acquire" data-popularity="750">	<input type='checkbox' class="fold" id="Acquire-fold-content"><label for="Acquire-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L44">Acquire</a> <i>(struct)</i></label><span id='Acquire-fold-content-docs' class="fold-docs">
+<div id="exported-types-buttons" class="js-on">	/* sort by: <label id="sort-types-by-alphabet" class="button">alphabet</label> | <label id="sort-types-by-popularity" class="button">popularity</label> */</div><div class="anchor type-res" id="name-Acquire" data-popularity="750">	<input type='checkbox' class="fold" id="Acquire-fold-content"><label for="Acquire-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L44">Acquire</a> <i>(struct)</i></label><span id='Acquire-fold-content-docs' class="fold-docs">
 <span class="md-text">		Acquire builds a dlm.acquire CALL: take the named lock for
 		ttl seconds, refresh the lease when Token carries the token that
 		already holds the lock, wait up to Timeout (whole seconds, a
 		sub-second duration rounds up) for a conflicting holder to let go.</span>
 
 		<input type='checkbox' class="fold" id="Acquire-fold-methods"><label for="Acquire-fold-methods">Methods (<i>total 8</i>)</label><span id='Acquire-fold-methods-items' class="fold-items"><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Async"><label for="Acquire-fold-method-Async">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L94">Async</a>() <a href="../../builtin.html#name-bool">bool</a></label><span id='Acquire-fold-method-Async-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Acquire-fold-method-Async"><label for="Acquire-fold-method-Async">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L94">Async</a>() <a href="../../builtin.html#name-bool">bool</a></label><span id='Acquire-fold-method-Async-docs' class="fold-docs">
 <span class="md-text">				Async reports that the request expects a response.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Body"><label for="Acquire-fold-method-Body">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L129">Body</a>(_ <a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-SchemaResolver">SchemaResolver</a>, enc *<a href="../vmihailenco/msgpack/v5.html">msgpack</a>.<a href="../vmihailenco/msgpack/v5.html#name-Encoder">Encoder</a>) <a href="../../builtin.html#name-error">error</a></label><span id='Acquire-fold-method-Body-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Acquire-fold-method-Body"><label for="Acquire-fold-method-Body">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L129">Body</a>(_ <a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-SchemaResolver">SchemaResolver</a>, enc *<a href="../vmihailenco/msgpack/v5.html">msgpack</a>.<a href="../vmihailenco/msgpack/v5.html#name-Encoder">Encoder</a>) <a href="../../builtin.html#name-error">error</a></label><span id='Acquire-fold-method-Body-docs' class="fold-docs">
 <span class="md-text">				Body fills an msgpack.Encoder with a request body.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Context"><label for="Acquire-fold-method-Context">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L78">Context</a>(ctx <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a>) <b>Acquire</b></label><span id='Acquire-fold-method-Context-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Acquire-fold-method-Context"><label for="Acquire-fold-method-Context">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L78">Context</a>(ctx <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a>) <b>Acquire</b></label><span id='Acquire-fold-method-Context-docs' class="fold-docs">
 <span class="md-text">				Context sets the context the request lifetime is bound to.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Ctx"><label for="Acquire-fold-method-Ctx">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L89">Ctx</a>() <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a></label><span id='Acquire-fold-method-Ctx-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Acquire-fold-method-Ctx"><label for="Acquire-fold-method-Ctx">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L89">Ctx</a>() <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a></label><span id='Acquire-fold-method-Ctx-docs' class="fold-docs">
 <span class="md-text">				Ctx returns the context the request lifetime is bound to.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Response"><label for="Acquire-fold-method-Response">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L120">Response</a>(header <a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-Header">Header</a>, body <a href="../../io.html">io</a>.<a href="../../io.html#name-Reader">Reader</a>) (<a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-Response">Response</a>, <a href="../../builtin.html#name-error">error</a>)</label><span id='Acquire-fold-method-Response-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Acquire-fold-method-Response"><label for="Acquire-fold-method-Response">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L120">Response</a>(header <a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-Header">Header</a>, body <a href="../../io.html">io</a>.<a href="../../io.html#name-Reader">Reader</a>) (<a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-Response">Response</a>, <a href="../../builtin.html#name-error">error</a>)</label><span id='Acquire-fold-method-Response-docs' class="fold-docs">
 <span class="md-text">				Response creates a response for the request.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Timeout"><label for="Acquire-fold-method-Timeout">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L72">Timeout</a>(timeout <a href="../../time.html">time</a>.<a href="../../time.html#name-Duration">Duration</a>) <b>Acquire</b></label><span id='Acquire-fold-method-Timeout-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Acquire-fold-method-Timeout"><label for="Acquire-fold-method-Timeout">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L72">Timeout</a>(timeout <a href="../../time.html">time</a>.<a href="../../time.html#name-Duration">Duration</a>) <b>Acquire</b></label><span id='Acquire-fold-method-Timeout-docs' class="fold-docs">
 <span class="md-text">				Timeout sets how long a conflicting acquire waits for the lock to
 				free, Go-style as a time.Duration. The server meters waits in
 				whole seconds, so a positive duration rounds up to the next second
 				and zero means one attempt, like no timeout at all. A refresh
 				never waits, whatever the timeout.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Token"><label for="Acquire-fold-method-Token">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L62">Token</a>(token <a href="../../builtin.html#name-string">string</a>) <b>Acquire</b></label><span id='Acquire-fold-method-Token-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Acquire-fold-method-Token"><label for="Acquire-fold-method-Token">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L62">Token</a>(token <a href="../../builtin.html#name-string">string</a>) <b>Acquire</b></label><span id='Acquire-fold-method-Token-docs' class="fold-docs">
 <span class="md-text">				Token sets the token to fence with. The token that already holds
 				the lock refreshes its lease; any other token can only end in the
 				server's conflict or stale-token answers. The token is passed back
 				verbatim, byte for byte.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Type"><label for="Acquire-fold-method-Type">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L84">Type</a>() <a href="../tarantool/go-iproto.html">iproto</a>.<a href="../tarantool/go-iproto.html#name-Type">Type</a></label><span id='Acquire-fold-method-Type-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Acquire-fold-method-Type"><label for="Acquire-fold-method-Type">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L84">Type</a>() <a href="../tarantool/go-iproto.html">iproto</a>.<a href="../tarantool/go-iproto.html#name-Type">Type</a></label><span id='Acquire-fold-method-Type-docs' class="fold-docs">
 <span class="md-text">				Type returns the IPROTO type of the request.</span>
 </span></span></span>
 		<input type='checkbox' class="fold" id="Acquire-fold-impls"><label for="Acquire-fold-impls">Implements (<i>at least one exported</i>)</label><span id='Acquire-fold-impls-items' class="fold-items"><span>
 			 Acquire : github.com/tarantool/go-tarantool/v3.<a href="../tarantool/go-tarantool/v3.html#name-Request">Request</a></span></span>
 		<input type='checkbox' class="fold" id="Acquire-fold-results"><label for="Acquire-fold-results">As Outputs Of (<i>at least 4</i>)</label><span id='Acquire-fold-results-items' class="fold-items"><span>
 			func <a href="#name-NewAcquire">NewAcquire</a>(name <a href="../../builtin.html#name-string">string</a>, ttl <a href="../../builtin.html#name-uint64">uint64</a>) <b>Acquire</b></span><span>
-			func Acquire.<a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L78">Context</a>(ctx <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a>) <b>Acquire</b></span><span>
-			func Acquire.<a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L72">Timeout</a>(timeout <a href="../../time.html">time</a>.<a href="../../time.html#name-Duration">Duration</a>) <b>Acquire</b></span><span>
-			func Acquire.<a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L62">Token</a>(token <a href="../../builtin.html#name-string">string</a>) <b>Acquire</b></span></span>
+			func Acquire.<a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L78">Context</a>(ctx <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a>) <b>Acquire</b></span><span>
+			func Acquire.<a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L72">Timeout</a>(timeout <a href="../../time.html">time</a>.<a href="../../time.html#name-Duration">Duration</a>) <b>Acquire</b></span><span>
+			func Acquire.<a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L62">Token</a>(token <a href="../../builtin.html#name-string">string</a>) <b>Acquire</b></span></span>
 
-</span></div><div class="anchor type-res" id="name-AcquireResult" data-popularity="100">	<input type='checkbox' class="fold" id="AcquireResult-fold-content"><label for="AcquireResult-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L305">AcquireResult</a> <i>(struct)</i></label><span id='AcquireResult-fold-content-docs' class="fold-docs">
+</span></div><div class="anchor type-res" id="name-AcquireResult" data-popularity="100">	<input type='checkbox' class="fold" id="AcquireResult-fold-content"><label for="AcquireResult-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L305">AcquireResult</a> <i>(struct)</i></label><span id='AcquireResult-fold-content-docs' class="fold-docs">
 <span class="md-text">		AcquireResult is the dlm.acquire answer: the token that now holds
 		the lock. Read it from a Future with GetTyped.</span>
 
 		<input type='checkbox' class="fold" id="AcquireResult-fold-fields"><label for="AcquireResult-fold-fields">Fields (<i>only one</i>)</label><span id='AcquireResult-fold-fields-items' class="fold-items"><span>
-			<span class="nodocs"><a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L306">Token</a> <i><a href="../../builtin.html#name-string">string</a></i></span></span></span>
+			<span class="nodocs"><a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L306">Token</a> <i><a href="../../builtin.html#name-string">string</a></i></span></span></span>
 		<input type='checkbox' class="fold" id="AcquireResult-fold-methods"><label for="AcquireResult-fold-methods">Methods (<i>only one</i>)</label><span id='AcquireResult-fold-methods-items' class="fold-items"><span>
-			<input type='checkbox' class="fold" id="AcquireResult-fold-method-DecodeMsgpack"><label for="AcquireResult-fold-method-DecodeMsgpack">(*AcquireResult) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L311">DecodeMsgpack</a>(dec *<a href="../vmihailenco/msgpack/v5.html">msgpack</a>.<a href="../vmihailenco/msgpack/v5.html#name-Decoder">Decoder</a>) <a href="../../builtin.html#name-error">error</a></label><span id='AcquireResult-fold-method-DecodeMsgpack-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="AcquireResult-fold-method-DecodeMsgpack"><label for="AcquireResult-fold-method-DecodeMsgpack">(*AcquireResult) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L311">DecodeMsgpack</a>(dec *<a href="../vmihailenco/msgpack/v5.html">msgpack</a>.<a href="../vmihailenco/msgpack/v5.html#name-Decoder">Decoder</a>) <a href="../../builtin.html#name-error">error</a></label><span id='AcquireResult-fold-method-DecodeMsgpack-docs' class="fold-docs">
 <span class="md-text">				DecodeMsgpack decodes the CALL answer: an array of one map whose
 				token entry carries the holding token.</span>
 </span></span></span>
 		<input type='checkbox' class="fold" id="AcquireResult-fold-impls"><label for="AcquireResult-fold-impls">Implements (<i>at least one exported</i>)</label><span id='AcquireResult-fold-impls-items' class="fold-items"><span>
 			*AcquireResult : github.com/vmihailenco/msgpack/v5.<a href="../vmihailenco/msgpack/v5.html#name-CustomDecoder">CustomDecoder</a></span></span>
 
-</span></div><div class="anchor type-res" id="name-Error" data-popularity="265">	<input type='checkbox' class="fold" id="Error-fold-content"><label for="Error-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L28">Error</a> <i>(struct)</i></label><span id='Error-fold-content-docs' class="fold-docs">
+</span></div><div class="anchor type-res" id="name-Error" data-popularity="265">	<input type='checkbox' class="fold" id="Error-fold-content"><label for="Error-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L28">Error</a> <i>(struct)</i></label><span id='Error-fold-content-docs' class="fold-docs">
 <span class="md-text">		Error mirrors one classified answer of the dlm server: a kind of
 		the role's public API - the kind's name under the DLM_ prefix and
 		its wire code, the pair dlm/errors.lua publishes - or the one core
@@ -311,33 +311,33 @@
 		would put one decision on two idioms.</span>
 
 		<input type='checkbox' class="fold" id="Error-fold-fields"><label for="Error-fold-fields">Fields (<i>total 3</i>)</label><span id='Error-fold-fields-items' class="fold-items"><span>
-			<input type='checkbox' class="fold" id="Error-fold-field-Code"><label for="Error-fold-field-Code"><a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L35">Code</a> <i><a href="../../builtin.html#name-uint64">uint64</a></i></label><span id='Error-fold-field-Code-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Error-fold-field-Code"><label for="Error-fold-field-Code"><a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L35">Code</a> <i><a href="../../builtin.html#name-uint64">uint64</a></i></label><span id='Error-fold-field-Code-docs' class="fold-docs">
 <span class="md-text">				Code is the wire code: 0x444C4D - 'DLM' in ASCII - plus the
 				kind's ordinal for a dlm kind, or the core's own error-code
 				number for the transaction conflict.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Error-fold-field-Msg"><label for="Error-fold-field-Msg"><a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L38">Msg</a> <i><a href="../../builtin.html#name-string">string</a></i></label><span id='Error-fold-field-Msg-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Error-fold-field-Msg"><label for="Error-fold-field-Msg"><a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L38">Msg</a> <i><a href="../../builtin.html#name-string">string</a></i></label><span id='Error-fold-field-Msg-docs' class="fold-docs">
 <span class="md-text">				Msg is the server's human-readable reason, empty on the kind
 				values themselves.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Error-fold-field-Type"><label for="Error-fold-field-Type"><a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L31">Type</a> <i><a href="../../builtin.html#name-string">string</a></i></label><span id='Error-fold-field-Type-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Error-fold-field-Type"><label for="Error-fold-field-Type"><a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L31">Type</a> <i><a href="../../builtin.html#name-string">string</a></i></label><span id='Error-fold-field-Type-docs' class="fold-docs">
 <span class="md-text">				Type is the answer's name: a dlm kind's name like "DLM_IN_USE",
 				or the core's "ClientError" on a transaction conflict.</span>
 </span></span></span>
 		<input type='checkbox' class="fold" id="Error-fold-methods"><label for="Error-fold-methods">Methods (<i>total 4</i>)</label><span id='Error-fold-methods-items' class="fold-items"><span>
-			<input type='checkbox' class="fold" id="Error-fold-method-Error"><label for="Error-fold-method-Error">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L98">Error</a>() <a href="../../builtin.html#name-string">string</a></label><span id='Error-fold-method-Error-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Error-fold-method-Error"><label for="Error-fold-method-Error">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L98">Error</a>() <a href="../../builtin.html#name-string">string</a></label><span id='Error-fold-method-Error-docs' class="fold-docs">
 <span class="md-text">				Error formats the kind's name and, when the error carries the
 				server's answer, the server's message: "DLM_IN_USE: lock \"x\" is
 				held". A kind value formats as its bare name.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Error-fold-method-Is"><label for="Error-fold-method-Is">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L116">Is</a>(target <a href="../../builtin.html#name-error">error</a>) <a href="../../builtin.html#name-bool">bool</a></label><span id='Error-fold-method-Is-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Error-fold-method-Is"><label for="Error-fold-method-Is">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L116">Is</a>(target <a href="../../builtin.html#name-error">error</a>) <a href="../../builtin.html#name-bool">bool</a></label><span id='Error-fold-method-Is-docs' class="fold-docs">
 <span class="md-text">				Is reports whether target is an Error with the same type and code
 				pair, in either direction: errors.Is(serverAnswer, dlm.ErrInUse)
 				and errors.Is(dlm.ErrInUse, samePair) both match. The message
 				never takes part, and an error wearing only one half of a pair - a
 				foreign name or a foreign code - does not match.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Error-fold-method-IsRepeatable"><label for="Error-fold-method-IsRepeatable">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L129">IsRepeatable</a>() <a href="../../builtin.html#name-bool">bool</a></label><span id='Error-fold-method-IsRepeatable-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Error-fold-method-IsRepeatable"><label for="Error-fold-method-IsRepeatable">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L129">IsRepeatable</a>() <a href="../../builtin.html#name-bool">bool</a></label><span id='Error-fold-method-IsRepeatable-docs' class="fold-docs">
 <span class="md-text">				IsRepeatable reports whether re-sending the same request,
 				unchanged, can end differently - the answer is a lost attempt that
 				granted, refreshed or deleted nothing, not a verdict or a refusal.
@@ -347,7 +347,7 @@
 				on mirrored answers alike; an unclassified pair is not repeatable.
 				Reach it with errors.As.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Error-fold-method-Unwrap"><label for="Error-fold-method-Unwrap">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L107">Unwrap</a>() <a href="../../builtin.html#name-error">error</a></label><span id='Error-fold-method-Unwrap-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Error-fold-method-Unwrap"><label for="Error-fold-method-Unwrap">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L107">Unwrap</a>() <a href="../../builtin.html#name-error">error</a></label><span id='Error-fold-method-Unwrap-docs' class="fold-docs">
 <span class="md-text">				Unwrap exposes the connector's ServerError the answer arrived in.
 				A kind value wraps nothing.</span>
 </span></span></span>
@@ -362,79 +362,79 @@
 			  var <a href="#name-ErrStaleToken">ErrStaleToken</a> *Error</span><span>
 			  var <a href="#name-ErrTransactionConflict">ErrTransactionConflict</a> *Error</span></span>
 
-</span></div><div class="anchor type-res" id="name-Release" data-popularity="625">	<input type='checkbox' class="fold" id="Release-fold-content"><label for="Release-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L214">Release</a> <i>(struct)</i></label><span id='Release-fold-content-docs' class="fold-docs">
+</span></div><div class="anchor type-res" id="name-Release" data-popularity="625">	<input type='checkbox' class="fold" id="Release-fold-content"><label for="Release-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L214">Release</a> <i>(struct)</i></label><span id='Release-fold-content-docs' class="fold-docs">
 <span class="md-text">		Release builds a dlm.release CALL: delete the named lock
 		when Token is the one that holds it. Without a token the release
 		carries the server's NULL token and can only end in the server's
 		stale-token or not-found answers.</span>
 
 		<input type='checkbox' class="fold" id="Release-fold-methods"><label for="Release-fold-methods">Methods (<i>total 7</i>)</label><span id='Release-fold-methods-items' class="fold-items"><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Async"><label for="Release-fold-method-Async">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L249">Async</a>() <a href="../../builtin.html#name-bool">bool</a></label><span id='Release-fold-method-Async-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Release-fold-method-Async"><label for="Release-fold-method-Async">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L249">Async</a>() <a href="../../builtin.html#name-bool">bool</a></label><span id='Release-fold-method-Async-docs' class="fold-docs">
 <span class="md-text">				Async reports that the request expects a response.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Body"><label for="Release-fold-method-Body">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L263">Body</a>(_ <a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-SchemaResolver">SchemaResolver</a>, enc *<a href="../vmihailenco/msgpack/v5.html">msgpack</a>.<a href="../vmihailenco/msgpack/v5.html#name-Encoder">Encoder</a>) <a href="../../builtin.html#name-error">error</a></label><span id='Release-fold-method-Body-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Release-fold-method-Body"><label for="Release-fold-method-Body">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L263">Body</a>(_ <a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-SchemaResolver">SchemaResolver</a>, enc *<a href="../vmihailenco/msgpack/v5.html">msgpack</a>.<a href="../vmihailenco/msgpack/v5.html#name-Encoder">Encoder</a>) <a href="../../builtin.html#name-error">error</a></label><span id='Release-fold-method-Body-docs' class="fold-docs">
 <span class="md-text">				Body fills an msgpack.Encoder with a request body.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Context"><label for="Release-fold-method-Context">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L233">Context</a>(ctx <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a>) <b>Release</b></label><span id='Release-fold-method-Context-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Release-fold-method-Context"><label for="Release-fold-method-Context">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L233">Context</a>(ctx <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a>) <b>Release</b></label><span id='Release-fold-method-Context-docs' class="fold-docs">
 <span class="md-text">				Context sets the context the request lifetime is bound to.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Ctx"><label for="Release-fold-method-Ctx">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L244">Ctx</a>() <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a></label><span id='Release-fold-method-Ctx-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Release-fold-method-Ctx"><label for="Release-fold-method-Ctx">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L244">Ctx</a>() <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a></label><span id='Release-fold-method-Ctx-docs' class="fold-docs">
 <span class="md-text">				Ctx returns the context the request lifetime is bound to.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Response"><label for="Release-fold-method-Response">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L254">Response</a>(header <a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-Header">Header</a>, body <a href="../../io.html">io</a>.<a href="../../io.html#name-Reader">Reader</a>) (<a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-Response">Response</a>, <a href="../../builtin.html#name-error">error</a>)</label><span id='Release-fold-method-Response-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Release-fold-method-Response"><label for="Release-fold-method-Response">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L254">Response</a>(header <a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-Header">Header</a>, body <a href="../../io.html">io</a>.<a href="../../io.html#name-Reader">Reader</a>) (<a href="../tarantool/go-tarantool/v3.html">tarantool</a>.<a href="../tarantool/go-tarantool/v3.html#name-Response">Response</a>, <a href="../../builtin.html#name-error">error</a>)</label><span id='Release-fold-method-Response-docs' class="fold-docs">
 <span class="md-text">				Response creates a response for the request.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Token"><label for="Release-fold-method-Token">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L227">Token</a>(token <a href="../../builtin.html#name-string">string</a>) <b>Release</b></label><span id='Release-fold-method-Token-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Release-fold-method-Token"><label for="Release-fold-method-Token">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L227">Token</a>(token <a href="../../builtin.html#name-string">string</a>) <b>Release</b></label><span id='Release-fold-method-Token-docs' class="fold-docs">
 <span class="md-text">				Token sets the token to release with. Only the token that
 				currently holds the lock deletes it.</span>
 </span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Type"><label for="Release-fold-method-Type">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L239">Type</a>() <a href="../tarantool/go-iproto.html">iproto</a>.<a href="../tarantool/go-iproto.html#name-Type">Type</a></label><span id='Release-fold-method-Type-docs' class="fold-docs">
+			<input type='checkbox' class="fold" id="Release-fold-method-Type"><label for="Release-fold-method-Type">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L239">Type</a>() <a href="../tarantool/go-iproto.html">iproto</a>.<a href="../tarantool/go-iproto.html#name-Type">Type</a></label><span id='Release-fold-method-Type-docs' class="fold-docs">
 <span class="md-text">				Type returns the IPROTO type of the request.</span>
 </span></span></span>
 		<input type='checkbox' class="fold" id="Release-fold-impls"><label for="Release-fold-impls">Implements (<i>at least one exported</i>)</label><span id='Release-fold-impls-items' class="fold-items"><span>
 			 Release : github.com/tarantool/go-tarantool/v3.<a href="../tarantool/go-tarantool/v3.html#name-Request">Request</a></span></span>
 		<input type='checkbox' class="fold" id="Release-fold-results"><label for="Release-fold-results">As Outputs Of (<i>at least 3</i>)</label><span id='Release-fold-results-items' class="fold-items"><span>
 			func <a href="#name-NewRelease">NewRelease</a>(name <a href="../../builtin.html#name-string">string</a>) <b>Release</b></span><span>
-			func Release.<a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L233">Context</a>(ctx <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a>) <b>Release</b></span><span>
-			func Release.<a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L227">Token</a>(token <a href="../../builtin.html#name-string">string</a>) <b>Release</b></span></span>
+			func Release.<a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L233">Context</a>(ctx <a href="../../context.html">context</a>.<a href="../../context.html#name-Context">Context</a>) <b>Release</b></span><span>
+			func Release.<a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L227">Token</a>(token <a href="../../builtin.html#name-string">string</a>) <b>Release</b></span></span>
 
 </span></div></div>
 <div id="exported-functions"><span class="title">Package-Level Functions<span class="title-stat"><i> (total 2)</i></span></span>
 
-<div class="anchor value-res" id="name-NewAcquire">	<input type='checkbox' class="fold" id="NewAcquire-fold-content"><label for="NewAcquire-fold-content"> func <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L54">NewAcquire</a>(name <a href="../../builtin.html#name-string">string</a>, ttl <a href="../../builtin.html#name-uint64">uint64</a>) <a href="#name-Acquire">Acquire</a></label><span id='NewAcquire-fold-content-docs' class="fold-docs">
+<div class="anchor value-res" id="name-NewAcquire">	<input type='checkbox' class="fold" id="NewAcquire-fold-content"><label for="NewAcquire-fold-content"> func <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L54">NewAcquire</a>(name <a href="../../builtin.html#name-string">string</a>, ttl <a href="../../builtin.html#name-uint64">uint64</a>) <a href="#name-Acquire">Acquire</a></label><span id='NewAcquire-fold-content-docs' class="fold-docs">
 <span class="md-text">		NewAcquire returns a new Acquire for the lock name
 		and the lease ttl in seconds.</span>
 
-</span></div><div class="anchor value-res" id="name-NewRelease">	<input type='checkbox' class="fold" id="NewRelease-fold-content"><label for="NewRelease-fold-content"> func <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/requests.go#L221">NewRelease</a>(name <a href="../../builtin.html#name-string">string</a>) <a href="#name-Release">Release</a></label><span id='NewRelease-fold-content-docs' class="fold-docs">
+</span></div><div class="anchor value-res" id="name-NewRelease">	<input type='checkbox' class="fold" id="NewRelease-fold-content"><label for="NewRelease-fold-content"> func <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/requests.go#L221">NewRelease</a>(name <a href="../../builtin.html#name-string">string</a>) <a href="#name-Release">Release</a></label><span id='NewRelease-fold-content-docs' class="fold-docs">
 <span class="md-text">		NewRelease returns a new Release for the lock name.</span>
 
 </span></div></div>
 <div id="exported-variables"><span class="title">Package-Level Variables<span class="title-stat"><i> (total 7)</i></span></span>
 
-<div class="anchor value-res" id="name-ErrIllegalParams">	<input type='checkbox' class="fold" id="ErrIllegalParams-fold-content"><label for="ErrIllegalParams-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L54">ErrIllegalParams</a> *<a href="#name-Error">Error</a></label><span id='ErrIllegalParams-fold-content-docs' class="fold-docs">
+<div class="anchor value-res" id="name-ErrIllegalParams">	<input type='checkbox' class="fold" id="ErrIllegalParams-fold-content"><label for="ErrIllegalParams-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L54">ErrIllegalParams</a> *<a href="#name-Error">Error</a></label><span id='ErrIllegalParams-fold-content-docs' class="fold-docs">
 <span class="md-text">		ErrIllegalParams mirrors DLM_ILLEGAL_PARAMS: an argument breaks
 		the server's parameter constraints.</span>
 
-</span></div><div class="anchor value-res" id="name-ErrInUse">	<input type='checkbox' class="fold" id="ErrInUse-fold-content"><label for="ErrInUse-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L57">ErrInUse</a> *<a href="#name-Error">Error</a></label><span id='ErrInUse-fold-content-docs' class="fold-docs">
+</span></div><div class="anchor value-res" id="name-ErrInUse">	<input type='checkbox' class="fold" id="ErrInUse-fold-content"><label for="ErrInUse-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L57">ErrInUse</a> *<a href="#name-Error">Error</a></label><span id='ErrInUse-fold-content-docs' class="fold-docs">
 <span class="md-text">		ErrInUse mirrors DLM_IN_USE: the lock is held by another token,
 		at once or after a wait.</span>
 
-</span></div><div class="anchor value-res" id="name-ErrNotFound">	<input type='checkbox' class="fold" id="ErrNotFound-fold-content"><label for="ErrNotFound-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L60">ErrNotFound</a> *<a href="#name-Error">Error</a></label><span id='ErrNotFound-fold-content-docs' class="fold-docs">
+</span></div><div class="anchor value-res" id="name-ErrNotFound">	<input type='checkbox' class="fold" id="ErrNotFound-fold-content"><label for="ErrNotFound-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L60">ErrNotFound</a> *<a href="#name-Error">Error</a></label><span id='ErrNotFound-fold-content-docs' class="fold-docs">
 <span class="md-text">		ErrNotFound mirrors DLM_NOT_FOUND: release of an absent or
 		already expired lock.</span>
 
-</span></div><div class="anchor value-res" id="name-ErrNotInitialized">	<input type='checkbox' class="fold" id="ErrNotInitialized-fold-content"><label for="ErrNotInitialized-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L66">ErrNotInitialized</a> *<a href="#name-Error">Error</a></label><span id='ErrNotInitialized-fold-content-docs' class="fold-docs">
+</span></div><div class="anchor value-res" id="name-ErrNotInitialized">	<input type='checkbox' class="fold" id="ErrNotInitialized-fold-content"><label for="ErrNotInitialized-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L66">ErrNotInitialized</a> *<a href="#name-Error">Error</a></label><span id='ErrNotInitialized-fold-content-docs' class="fold-docs">
 <span class="md-text">		ErrNotInitialized mirrors DLM_NOT_INITIALIZED: the lock space is
 		missing.</span>
 
-</span></div><div class="anchor value-res" id="name-ErrReadOnly">	<input type='checkbox' class="fold" id="ErrReadOnly-fold-content"><label for="ErrReadOnly-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L68">ErrReadOnly</a> *<a href="#name-Error">Error</a></label><span id='ErrReadOnly-fold-content-docs' class="fold-docs">
+</span></div><div class="anchor value-res" id="name-ErrReadOnly">	<input type='checkbox' class="fold" id="ErrReadOnly-fold-content"><label for="ErrReadOnly-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L68">ErrReadOnly</a> *<a href="#name-Error">Error</a></label><span id='ErrReadOnly-fold-content-docs' class="fold-docs">
 <span class="md-text">		ErrReadOnly mirrors DLM_READ_ONLY: a write on a follower.</span>
 
-</span></div><div class="anchor value-res" id="name-ErrStaleToken">	<input type='checkbox' class="fold" id="ErrStaleToken-fold-content"><label for="ErrStaleToken-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L63">ErrStaleToken</a> *<a href="#name-Error">Error</a></label><span id='ErrStaleToken-fold-content-docs' class="fold-docs">
+</span></div><div class="anchor value-res" id="name-ErrStaleToken">	<input type='checkbox' class="fold" id="ErrStaleToken-fold-content"><label for="ErrStaleToken-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L63">ErrStaleToken</a> *<a href="#name-Error">Error</a></label><span id='ErrStaleToken-fold-content-docs' class="fold-docs">
 <span class="md-text">		ErrStaleToken mirrors DLM_STALE_TOKEN: the token is not the one
 		that holds the lock.</span>
 
-</span></div><div class="anchor value-res" id="name-ErrTransactionConflict">	<input type='checkbox' class="fold" id="ErrTransactionConflict-fold-content"><label for="ErrTransactionConflict-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/9d5dbee1e1e5e74ad89275b6bfa84423b6456916/errors.go#L79">ErrTransactionConflict</a> *<a href="#name-Error">Error</a></label><span id='ErrTransactionConflict-fold-content-docs' class="fold-docs">
+</span></div><div class="anchor value-res" id="name-ErrTransactionConflict">	<input type='checkbox' class="fold" id="ErrTransactionConflict-fold-content"><label for="ErrTransactionConflict-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/29c63a584333e036d9a3b199a828fa60029a93a7/errors.go#L79">ErrTransactionConflict</a> *<a href="#name-Error">Error</a></label><span id='ErrTransactionConflict-fold-content-docs' class="fold-docs">
 <span class="md-text">		ErrTransactionConflict mirrors the Tarantool core error a dlm
 		transaction can answer by design: the MVCC engine aborts a lock
 		decision that raced a concurrent write to the same row, and the
