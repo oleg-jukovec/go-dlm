@@ -11,8 +11,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
-	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -28,21 +26,29 @@ import (
 	"github.com/oleg-jukovec/go-dlm"
 )
 
-// The suite runs a real Tarantool with the dlm role: it copies the
-// rock the deps gate installed into a private tree, boots a
-// single-instance cluster in the go-tarantool test_helpers style and
-// stops the instance on exit. Without tarantool on PATH the suite
+// The suite runs a real Tarantool with the dlm role. The go-tarantool
+// test_helpers package owns the instance: it reads the server version,
+// starts the process, waits for it to answer and tears it down with
+// its working tree. The suite keeps only what the role adds - the rock
+// copy, the instance config and the grants probe - and shares one
+// dialer with the examples. Without a tarantool to run the suite
 // skips; a present but broken environment fails loudly.
 const (
 	instanceName = "solo"
 	userName     = "app_user"
 	userPassword = "secret"
-	versionFloor = "3.3.1"
 	grantProbe   = "go-dlm-grants-probe"
 
-	readyRetries   = 100
-	retryTimeout   = 100 * time.Millisecond
-	connectTimeout = 10 * time.Second
+	readyRetries = 100
+	retryTimeout = 100 * time.Millisecond
+)
+
+// The floor of the server contract the role answers, spelled out for
+// test_helpers.IsTarantoolVersionLess.
+const (
+	floorMajor = 3
+	floorMinor = 3
+	floorPatch = 1
 )
 
 var errSkipSuite = errors.New("no cluster prerequisites")
@@ -52,7 +58,10 @@ var (
 	instance      *test_helpers.TarantoolInstance
 	instanceReady bool
 	provisionDir  string
-	instanceAddr  string
+
+	// dialer reaches the booted instance: the harness connects with it
+	// and the examples show it to the reader.
+	dialer tarantool.NetDialer
 )
 
 func TestMain(m *testing.M) {
@@ -75,10 +84,7 @@ func TestMain(m *testing.M) {
 }
 
 func bootstrap() error {
-	if _, err := exec.LookPath("tarantool"); err != nil {
-		return fmt.Errorf("%w: tarantool is not on PATH", errSkipSuite)
-	}
-	if err := checkTarantoolVersion(); err != nil {
+	if err := checkTarantool(); err != nil {
 		return err
 	}
 
@@ -96,17 +102,12 @@ func bootstrap() error {
 	if err != nil {
 		return fmt.Errorf("pick a free address: %w", err)
 	}
-	instanceAddr = addr
+	dialer = tarantool.NetDialer{Address: addr, User: userName, Password: userPassword}
 	configPath, err := writeConfig(addr)
 	if err != nil {
 		return err
 	}
 
-	dialer := tarantool.NetDialer{
-		Address:  addr,
-		User:     userName,
-		Password: userPassword,
-	}
 	instance, err = test_helpers.StartTarantool(test_helpers.StartOpts{
 		ConfigFile:   configPath,
 		InstanceName: instanceName,
@@ -120,7 +121,7 @@ func bootstrap() error {
 	}
 	instanceReady = true
 
-	ctx, cancel := context.WithTimeout(context.Background(), connectTimeout)
+	ctx, cancel := test_helpers.GetConnectContext()
 	defer cancel()
 	conn, err = tarantool.Connect(ctx, dialer, tarantool.Opts{})
 	if err != nil {
@@ -149,7 +150,8 @@ func shutdown() {
 // retrying the boot race within the helper's retry budget; any other
 // probe failure fails loudly at once.
 func waitGrants() error {
-	ctx, cancel := context.WithTimeout(context.Background(), connectTimeout)
+	budget := time.Duration(readyRetries) * retryTimeout
+	ctx, cancel := context.WithTimeout(context.Background(), budget)
 	defer cancel()
 	probe := dlm.NewAcquire(grantProbe, 1).Context(ctx)
 	var last error
@@ -220,35 +222,24 @@ func writeConfig(addr string) (string, error) {
 	return path, nil
 }
 
-func checkTarantoolVersion() error {
-	out, err := exec.Command("tarantool", "--version").Output()
+// checkTarantool gates the suite on the server the role needs, reading
+// the version through test_helpers so the check is the one go-tarantool
+// itself makes - the TARANTOOL_BIN override and its retry budget
+// included, hence the few seconds a machine without a binary spends
+// before the skip. A binary to run is a prerequisite: without one the
+// suite skips. An older server is a contract the role cannot answer, so
+// it fails loudly.
+func checkTarantool() error {
+	less, err := test_helpers.IsTarantoolVersionLess(floorMajor, floorMinor, floorPatch)
+	if errors.Is(err, exec.ErrNotFound) {
+		return fmt.Errorf("%w: no tarantool to run", errSkipSuite)
+	}
 	if err != nil {
 		return fmt.Errorf("read the tarantool version: %w", err)
 	}
-	first, _, _ := strings.Cut(string(out), "\n")
-	m := regexp.MustCompile(`Tarantool[^\d]*(\d+)\.(\d+)\.(\d+)`).FindStringSubmatch(first)
-	if m == nil {
-		return fmt.Errorf("cannot parse the tarantool version from %q", first)
-	}
-	version := make([]int, 3)
-	for i := range 3 {
-		if version[i], err = strconv.Atoi(m[i+1]); err != nil {
-			return fmt.Errorf("cannot parse the tarantool version from %q", first)
-		}
-	}
-	floor := make([]int, 3)
-	for i := range 3 {
-		if floor[i], err = strconv.Atoi(strings.SplitN(versionFloor, ".", 4)[i]); err != nil {
-			return fmt.Errorf("bad version floor %q", versionFloor)
-		}
-	}
-	for i := range 3 {
-		if version[i] != floor[i] {
-			if version[i] < floor[i] {
-				return fmt.Errorf("tarantool %q is older than the %s floor", first, versionFloor)
-			}
-			break
-		}
+	if less {
+		return fmt.Errorf("tarantool is older than the %d.%d.%d floor",
+			floorMajor, floorMinor, floorPatch)
 	}
 	return nil
 }

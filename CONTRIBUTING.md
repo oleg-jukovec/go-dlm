@@ -53,8 +53,11 @@ The integration suite sits behind the `integration` build tag and
 runs against a real Tarantool 3.3.1+ instance running the dlm rock:
 `make deps` installs the rock, `make test-integration` boots the
 suite's own single-instance cluster and tears it down, and the
-executable godoc examples run under the same tag. Without
-`tarantool` on PATH the suite skips with a message.
+executable godoc examples run under the same tag. The instance
+process, its readiness and the version check come from the
+go-tarantool `test_helpers` package, so that package decides which
+binary is run and `TARANTOOL_BIN` overrides it. Without a
+`tarantool` to run the suite skips with a message.
 
 ## Lint
 

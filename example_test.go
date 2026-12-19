@@ -14,14 +14,16 @@ import (
 	"github.com/oleg-jukovec/go-dlm"
 )
 
-// The examples run against the instance the harness booted. The two
-// helpers only set a lock up or clear it away: the call under test
-// always belongs to the example itself, and an example that takes a
-// lock its own call does not release clears it away on the way out.
-// A helper that fails ends the run - a broken environment is not the
-// example's to report - while an example logs its reason and fails
-// its own output comparison. The helpers keep the suite's opDeadline
-// band; an example spells its deadline out for the reader.
+// The examples run against the instance the harness booted: it hands
+// over `conn` for the calls under test and `dialer` for the example
+// that shows a connection of its own. The two helpers only set a lock
+// up or clear it away: the call under test always belongs to the
+// example itself, and an example that takes a lock its own call does
+// not release clears it away on the way out. A helper that fails ends
+// the run - a broken environment is not the example's to report -
+// while an example logs its reason and fails its own output
+// comparison. The helpers keep the suite's opDeadline band; an example
+// spells its deadline out for the reader.
 func mustAcquire(name string) string {
 	ctx, cancel := context.WithTimeout(context.Background(), opDeadline)
 	var granted dlm.AcquireResult
@@ -45,11 +47,7 @@ func mustRelease(name, token string) {
 // A complete round trip: connect to the dlm instance, take a lock for
 // a minute, release it with the granted token.
 func Example() {
-	client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-		Address:  instanceAddr,
-		User:     userName,
-		Password: userPassword,
-	}, tarantool.Opts{})
+	client, err := tarantool.Connect(context.Background(), dialer, tarantool.Opts{})
 	if err != nil {
 		log.Printf("connect to the dlm instance: %v", err)
 		return
