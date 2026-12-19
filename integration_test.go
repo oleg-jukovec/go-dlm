@@ -226,7 +226,7 @@ func checkTarantoolVersion() error {
 		return fmt.Errorf("read the tarantool version: %w", err)
 	}
 	first, _, _ := strings.Cut(string(out), "\n")
-	m := regexp.MustCompile(`Tarantool (\d+)\.(\d+)\.(\d+)`).FindStringSubmatch(first)
+	m := regexp.MustCompile(`Tarantool[^\d]*(\d+)\.(\d+)\.(\d+)`).FindStringSubmatch(first)
 	if m == nil {
 		return fmt.Errorf("cannot parse the tarantool version from %q", first)
 	}
