@@ -944,7 +944,7 @@
 <a href="https://github.com/oleg-jukovec/go-dlm/actions/workflows/integration.yml" rel="nofollow"><img src="https://github.com/oleg-jukovec/go-dlm/actions/workflows/integration.yml/badge.svg" alt="integration"/></a>
 <a href="https://github.com/oleg-jukovec/go-dlm/actions/workflows/race.yml" rel="nofollow"><img src="https://github.com/oleg-jukovec/go-dlm/actions/workflows/race.yml/badge.svg" alt="race"/></a>
 <a href="https://github.com/oleg-jukovec/go-dlm/actions/workflows/lint.yml" rel="nofollow"><img src="https://github.com/oleg-jukovec/go-dlm/actions/workflows/lint.yml/badge.svg" alt="lint"/></a></p>
-<p>A Go client for <a href="https://github.com/oleg-jukovec/dlm" rel="nofollow">dlm</a> - the
+<p>A Go client for <a href="https://github.com/oleg-jukovec/dlm" rel="nofollow">Tarantool 3 DLM</a> - the
 cluster-wide exclusive lock manager for Tarantool 3. The client
 acquires a named lock that is exclusive across the whole cluster,
 holds it for a lease, refreshes the lease with the granted token
@@ -1109,7 +1109,7 @@ rounds: acquiring and releasing a lock, refreshing the lease with
 the held token, waiting on a busy lock, hitting a stale token,
 retrying a transaction conflict and checking <code>IsRepeatable</code>.</p>
 <h4 class="h2" id="readme-license">License</h4>
-<p><a href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/LICENSE" rel="nofollow">Beerware</a>.</p>
+<p><a href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/LICENSE" rel="nofollow">Beerware</a>.</p>
 </div>
       </div>
       <button class="UnitReadme-expandLink js-readmeExpand"
@@ -1279,7 +1279,7 @@ released
 
   <section class="Documentation-variables">
     <div class="Documentation-declaration">
-      <span class="Documentation-declarationLink"><a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/errors.go#L51">View Source</a></span>
+      <span class="Documentation-declarationLink"><a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L51">View Source</a></span>
       <pre>var (
 <span id="ErrIllegalParams" data-kind="variable">	<span class="comment">// ErrIllegalParams mirrors DLM_ILLEGAL_PARAMS: an argument breaks</span>
 </span>	<span class="comment">// the server&#39;s parameter constraints.</span>
@@ -1332,7 +1332,7 @@ core error outside the conflict pair.
   
   
     <h4 tabindex="-1" id="Acquire" data-kind="type" class="Documentation-typeHeader">
-      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L44">Acquire</a> <a class="Documentation-idLink" href="#Acquire" title="Go to Acquire" aria-label="Go to Acquire">¶</a></span>
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L44">Acquire</a> <a class="Documentation-idLink" href="#Acquire" title="Go to Acquire" aria-label="Go to Acquire">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1354,7 +1354,7 @@ sub-second duration rounds up) for a conflicting holder to let go.
   
   
     <h4 tabindex="-1" id="NewAcquire" data-kind="function" class="Documentation-typeFuncHeader">
-      <span>func <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L54">NewAcquire</a> <a class="Documentation-idLink" href="#NewAcquire" title="Go to NewAcquire" aria-label="Go to NewAcquire">¶</a></span>
+      <span>func <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L54">NewAcquire</a> <a class="Documentation-idLink" href="#NewAcquire" title="Go to NewAcquire" aria-label="Go to NewAcquire">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1375,7 +1375,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Async" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L94">Async</a> <a class="Documentation-idLink" href="#Acquire.Async" title="Go to Acquire.Async" aria-label="Go to Acquire.Async">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L94">Async</a> <a class="Documentation-idLink" href="#Acquire.Async" title="Go to Acquire.Async" aria-label="Go to Acquire.Async">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1395,7 +1395,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Body" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L129">Body</a> <a class="Documentation-idLink" href="#Acquire.Body" title="Go to Acquire.Body" aria-label="Go to Acquire.Body">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L129">Body</a> <a class="Documentation-idLink" href="#Acquire.Body" title="Go to Acquire.Body" aria-label="Go to Acquire.Body">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1415,7 +1415,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Context" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L78">Context</a> <a class="Documentation-idLink" href="#Acquire.Context" title="Go to Acquire.Context" aria-label="Go to Acquire.Context">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L78">Context</a> <a class="Documentation-idLink" href="#Acquire.Context" title="Go to Acquire.Context" aria-label="Go to Acquire.Context">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1435,7 +1435,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Ctx" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L89">Ctx</a> <a class="Documentation-idLink" href="#Acquire.Ctx" title="Go to Acquire.Ctx" aria-label="Go to Acquire.Ctx">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L89">Ctx</a> <a class="Documentation-idLink" href="#Acquire.Ctx" title="Go to Acquire.Ctx" aria-label="Go to Acquire.Ctx">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1455,7 +1455,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Response" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L120">Response</a> <a class="Documentation-idLink" href="#Acquire.Response" title="Go to Acquire.Response" aria-label="Go to Acquire.Response">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L120">Response</a> <a class="Documentation-idLink" href="#Acquire.Response" title="Go to Acquire.Response" aria-label="Go to Acquire.Response">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1475,7 +1475,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Timeout" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L72">Timeout</a> <a class="Documentation-idLink" href="#Acquire.Timeout" title="Go to Acquire.Timeout" aria-label="Go to Acquire.Timeout">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L72">Timeout</a> <a class="Documentation-idLink" href="#Acquire.Timeout" title="Go to Acquire.Timeout" aria-label="Go to Acquire.Timeout">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1542,7 +1542,7 @@ fmt.Println(errors.Is(err, dlm.ErrInUse), errors.As(err, &amp;kind), kind.Type)
   
   
     <h4 tabindex="-1" id="Acquire.Token" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L62">Token</a> <a class="Documentation-idLink" href="#Acquire.Token" title="Go to Acquire.Token" aria-label="Go to Acquire.Token">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L62">Token</a> <a class="Documentation-idLink" href="#Acquire.Token" title="Go to Acquire.Token" aria-label="Go to Acquire.Token">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1613,7 +1613,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-refresh&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Acquire.Type" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L84">Type</a> <a class="Documentation-idLink" href="#Acquire.Type" title="Go to Acquire.Type" aria-label="Go to Acquire.Type">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L84">Type</a> <a class="Documentation-idLink" href="#Acquire.Type" title="Go to Acquire.Type" aria-label="Go to Acquire.Type">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1636,7 +1636,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-refresh&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="AcquireResult" data-kind="type" class="Documentation-typeHeader">
-      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L305">AcquireResult</a> <a class="Documentation-idLink" href="#AcquireResult" title="Go to AcquireResult" aria-label="Go to AcquireResult">¶</a></span>
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L305">AcquireResult</a> <a class="Documentation-idLink" href="#AcquireResult" title="Go to AcquireResult" aria-label="Go to AcquireResult">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1656,7 +1656,7 @@ the lock. Read it from a Future with GetTyped.
   
   
     <h4 tabindex="-1" id="AcquireResult.DecodeMsgpack" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (*AcquireResult) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L311">DecodeMsgpack</a> <a class="Documentation-idLink" href="#AcquireResult.DecodeMsgpack" title="Go to AcquireResult.DecodeMsgpack" aria-label="Go to AcquireResult.DecodeMsgpack">¶</a></span>
+      <span>func (*AcquireResult) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L311">DecodeMsgpack</a> <a class="Documentation-idLink" href="#AcquireResult.DecodeMsgpack" title="Go to AcquireResult.DecodeMsgpack" aria-label="Go to AcquireResult.DecodeMsgpack">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1680,7 +1680,7 @@ token entry carries the holding token.
   
   
     <h4 tabindex="-1" id="Error" data-kind="type" class="Documentation-typeHeader">
-      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/errors.go#L28">Error</a> <a class="Documentation-idLink" href="#Error" title="Go to Error" aria-label="Go to Error">¶</a></span>
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L28">Error</a> <a class="Documentation-idLink" href="#Error" title="Go to Error" aria-label="Go to Error">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1725,7 +1725,7 @@ would put one decision on two idioms.
   
   
     <h4 tabindex="-1" id="Error.Error" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/errors.go#L98">Error</a> <a class="Documentation-idLink" href="#Error.Error" title="Go to Error.Error" aria-label="Go to Error.Error">¶</a></span>
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L98">Error</a> <a class="Documentation-idLink" href="#Error.Error" title="Go to Error.Error" aria-label="Go to Error.Error">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1747,7 +1747,7 @@ held&#34;. A kind value formats as its bare name.
   
   
     <h4 tabindex="-1" id="Error.Is" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/errors.go#L116">Is</a> <a class="Documentation-idLink" href="#Error.Is" title="Go to Error.Is" aria-label="Go to Error.Is">¶</a></span>
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L116">Is</a> <a class="Documentation-idLink" href="#Error.Is" title="Go to Error.Is" aria-label="Go to Error.Is">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1771,7 +1771,7 @@ foreign name or a foreign code - does not match.
   
   
     <h4 tabindex="-1" id="Error.IsRepeatable" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/errors.go#L129">IsRepeatable</a> <a class="Documentation-idLink" href="#Error.IsRepeatable" title="Go to Error.IsRepeatable" aria-label="Go to Error.IsRepeatable">¶</a></span>
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L129">IsRepeatable</a> <a class="Documentation-idLink" href="#Error.IsRepeatable" title="Go to Error.IsRepeatable" aria-label="Go to Error.IsRepeatable">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1842,7 +1842,7 @@ if kind, ok := errors.AsType[*dlm.Error](err); ok {
   
   
     <h4 tabindex="-1" id="Error.Unwrap" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/errors.go#L107">Unwrap</a> <a class="Documentation-idLink" href="#Error.Unwrap" title="Go to Error.Unwrap" aria-label="Go to Error.Unwrap">¶</a></span>
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L107">Unwrap</a> <a class="Documentation-idLink" href="#Error.Unwrap" title="Go to Error.Unwrap" aria-label="Go to Error.Unwrap">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1866,7 +1866,7 @@ A kind value wraps nothing.
   
   
     <h4 tabindex="-1" id="Release" data-kind="type" class="Documentation-typeHeader">
-      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L214">Release</a> <a class="Documentation-idLink" href="#Release" title="Go to Release" aria-label="Go to Release">¶</a></span>
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L214">Release</a> <a class="Documentation-idLink" href="#Release" title="Go to Release" aria-label="Go to Release">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1888,7 +1888,7 @@ stale-token or not-found answers.
   
   
     <h4 tabindex="-1" id="NewRelease" data-kind="function" class="Documentation-typeFuncHeader">
-      <span>func <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L221">NewRelease</a> <a class="Documentation-idLink" href="#NewRelease" title="Go to NewRelease" aria-label="Go to NewRelease">¶</a></span>
+      <span>func <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L221">NewRelease</a> <a class="Documentation-idLink" href="#NewRelease" title="Go to NewRelease" aria-label="Go to NewRelease">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1952,7 +1952,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Async" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L249">Async</a> <a class="Documentation-idLink" href="#Release.Async" title="Go to Release.Async" aria-label="Go to Release.Async">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L249">Async</a> <a class="Documentation-idLink" href="#Release.Async" title="Go to Release.Async" aria-label="Go to Release.Async">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1972,7 +1972,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Body" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L263">Body</a> <a class="Documentation-idLink" href="#Release.Body" title="Go to Release.Body" aria-label="Go to Release.Body">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L263">Body</a> <a class="Documentation-idLink" href="#Release.Body" title="Go to Release.Body" aria-label="Go to Release.Body">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1992,7 +1992,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Context" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L233">Context</a> <a class="Documentation-idLink" href="#Release.Context" title="Go to Release.Context" aria-label="Go to Release.Context">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L233">Context</a> <a class="Documentation-idLink" href="#Release.Context" title="Go to Release.Context" aria-label="Go to Release.Context">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -2012,7 +2012,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Ctx" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L244">Ctx</a> <a class="Documentation-idLink" href="#Release.Ctx" title="Go to Release.Ctx" aria-label="Go to Release.Ctx">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L244">Ctx</a> <a class="Documentation-idLink" href="#Release.Ctx" title="Go to Release.Ctx" aria-label="Go to Release.Ctx">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -2032,7 +2032,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Response" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L254">Response</a> <a class="Documentation-idLink" href="#Release.Response" title="Go to Release.Response" aria-label="Go to Release.Response">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L254">Response</a> <a class="Documentation-idLink" href="#Release.Response" title="Go to Release.Response" aria-label="Go to Release.Response">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -2052,7 +2052,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Token" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L227">Token</a> <a class="Documentation-idLink" href="#Release.Token" title="Go to Release.Token" aria-label="Go to Release.Token">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L227">Token</a> <a class="Documentation-idLink" href="#Release.Token" title="Go to Release.Token" aria-label="Go to Release.Token">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -2073,7 +2073,7 @@ currently holds the lock deletes it.
   
   
     <h4 tabindex="-1" id="Release.Type" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go#L239">Type</a> <a class="Documentation-idLink" href="#Release.Type" title="Go to Release.Type" aria-label="Go to Release.Type">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L239">Type</a> <a class="Documentation-idLink" href="#Release.Type" title="Go to Release.Type" aria-label="Go to Release.Type">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -2113,9 +2113,9 @@ currently holds the lock deletes it.
       Source Files
       <a class="UnitFiles-idLink" href="#section-sourcefiles" title="Go to Source Files" aria-label="Go to Source Files">¶</a>
     </h2><div class="UnitFiles-titleLink">
-      <a href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/" target="_blank" rel="noopener">View all Source files</a>
+      <a href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/" target="_blank" rel="noopener">View all Source files</a>
     </div><div>
-      <ul class="UnitFiles-fileList"><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/dlm.go" target="_blank" rel="noopener" title="dlm.go">dlm.go</a></li><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/errors.go" target="_blank" rel="noopener" title="errors.go">errors.go</a></li><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/6dd5337b1552ccd46e1f582ee640a09a841ca44b/requests.go" target="_blank" rel="noopener" title="requests.go">requests.go</a></li></ul>
+      <ul class="UnitFiles-fileList"><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/dlm.go" target="_blank" rel="noopener" title="dlm.go">dlm.go</a></li><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go" target="_blank" rel="noopener" title="errors.go">errors.go</a></li><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go" target="_blank" rel="noopener" title="requests.go">requests.go</a></li></ul>
     </div>
   </div>
 
@@ -2354,8 +2354,8 @@ currently holds the lock deletes it.
     
     
   
-  <div class="js-canonicalURLPath" data-canonical-url-path="/github.com/oleg-jukovec/go-dlm@6dd5337" hidden></div>
-  <div class="js-playgroundVars" data-modulepath="github.com/oleg-jukovec/go-dlm" data-version="6dd5337" hidden></div>
+  <div class="js-canonicalURLPath" data-canonical-url-path="/github.com/oleg-jukovec/go-dlm@0ff454b" hidden></div>
+  <div class="js-playgroundVars" data-modulepath="github.com/oleg-jukovec/go-dlm" data-version="0ff454b" hidden></div>
   <script>
     loadScript('static/frontend/unit/main/main.js')
   </script>
