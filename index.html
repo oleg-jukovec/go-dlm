@@ -645,6 +645,16 @@
               </a>
             </li>
             <li>
+              <a href="#example-Acquire" title="Acquire" data-gtmc="doc outline link">
+                Acquire
+              </a>
+            </li>
+            <li>
+              <a href="#example-Acquire.Context" title="Acquire.Context" data-gtmc="doc outline link">
+                Acquire.Context
+              </a>
+            </li>
+            <li>
               <a href="#example-Acquire.Timeout" title="Acquire.Timeout" data-gtmc="doc outline link">
                 Acquire.Timeout
               </a>
@@ -655,13 +665,48 @@
               </a>
             </li>
             <li>
+              <a href="#example-AcquireResult" title="AcquireResult" data-gtmc="doc outline link">
+                AcquireResult
+              </a>
+            </li>
+            <li>
+              <a href="#example-Error" title="Error" data-gtmc="doc outline link">
+                Error
+              </a>
+            </li>
+            <li>
+              <a href="#example-Error.Error" title="Error.Error" data-gtmc="doc outline link">
+                Error.Error
+              </a>
+            </li>
+            <li>
+              <a href="#example-Error.Is" title="Error.Is" data-gtmc="doc outline link">
+                Error.Is
+              </a>
+            </li>
+            <li>
               <a href="#example-Error.IsRepeatable" title="Error.IsRepeatable" data-gtmc="doc outline link">
                 Error.IsRepeatable
               </a>
             </li>
             <li>
+              <a href="#example-Error.Unwrap" title="Error.Unwrap" data-gtmc="doc outline link">
+                Error.Unwrap
+              </a>
+            </li>
+            <li>
               <a href="#example-NewRelease" title="NewRelease" data-gtmc="doc outline link">
                 NewRelease
+              </a>
+            </li>
+            <li>
+              <a href="#example-Release" title="Release" data-gtmc="doc outline link">
+                Release
+              </a>
+            </li>
+            <li>
+              <a href="#example-Release.Token" title="Release.Token" data-gtmc="doc outline link">
+                Release.Token
               </a>
             </li>
         </ul>
@@ -1109,7 +1154,7 @@ rounds: acquiring and releasing a lock, refreshing the lease with
 the held token, waiting on a busy lock, hitting a stale token,
 retrying a transaction conflict and checking <code>IsRepeatable</code>.</p>
 <h4 class="h2" id="readme-license">License</h4>
-<p><a href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/LICENSE" rel="nofollow">Beerware</a>.</p>
+<p><a href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/LICENSE" rel="nofollow">Beerware</a>.</p>
 </div>
       </div>
       <button class="UnitReadme-expandLink js-readmeExpand"
@@ -1149,18 +1194,12 @@ for Tarantool 3.
 <details tabindex="-1" id="example-package" class="Documentation-exampleDetails js-exampleContainer">
 <summary class="Documentation-exampleDetailsHeader">Example <a href="#example-package" title="Go to Example" aria-label="Go to Example">¶</a></summary>
 <div class="Documentation-exampleDetailsBody">
-<p>A complete round trip: connect to the dlm instance the test
-harness started, take a lock for a minute, release it with the
-granted token. The harness provides the address, user and
-password; a real deployment substitutes its own.
+<p>A complete round trip: connect to the dlm instance, take a lock for
+a minute, release it with the granted token.
 </p>
 
 <pre class="Documentation-exampleCode">
-client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	Address:  instanceAddr,
-	User:     userName,
-	Password: userPassword,
-}, tarantool.Opts{})
+client, err := tarantool.Connect(context.Background(), dialer, tarantool.Opts{})
 if err != nil {
 	log.Printf(&#34;connect to the dlm instance: %v&#34;, err)
 	return
@@ -1171,13 +1210,13 @@ ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 defer cancel()
 
 var granted dlm.AcquireResult
-if err := client.Do(dlm.NewAcquire(&#34;example-lock&#34;, 60).Context(ctx)).GetTyped(&amp;granted); err != nil {
+if err := client.Do(dlm.NewAcquire(&#34;example-round-trip&#34;, 60).Context(ctx)).GetTyped(&amp;granted); err != nil {
 	log.Printf(&#34;acquire the lock: %v&#34;, err)
 	return
 }
 fmt.Println(&#34;acquired:&#34;, granted.Token != &#34;&#34;)
 
-if _, err := client.Do(dlm.NewRelease(&#34;example-lock&#34;).Token(granted.Token).Context(ctx)).Get(); err != nil {
+if _, err := client.Do(dlm.NewRelease(&#34;example-round-trip&#34;).Token(granted.Token).Context(ctx)).Get(); err != nil {
 	log.Printf(&#34;release the lock: %v&#34;, err)
 	return
 }
@@ -1266,10 +1305,19 @@ released
     <h3 tabindex="-1" id="pkg-examples" class="Documentation-examplesHeader">Examples <a class="Documentation-idLink" href="#pkg-examples" title="Go to Examples" aria-label="Go to Examples">¶</a></h3>
 <ul class="Documentation-examplesList">
 <li><a href="#example-package" class="js-exampleHref">Package</a></li>
+<li><a href="#example-Acquire" class="js-exampleHref">Acquire</a></li>
+<li><a href="#example-Acquire.Context" class="js-exampleHref">Acquire.Context</a></li>
 <li><a href="#example-Acquire.Timeout" class="js-exampleHref">Acquire.Timeout</a></li>
 <li><a href="#example-Acquire.Token" class="js-exampleHref">Acquire.Token</a></li>
+<li><a href="#example-AcquireResult" class="js-exampleHref">AcquireResult</a></li>
+<li><a href="#example-Error" class="js-exampleHref">Error</a></li>
+<li><a href="#example-Error.Error" class="js-exampleHref">Error.Error</a></li>
+<li><a href="#example-Error.Is" class="js-exampleHref">Error.Is</a></li>
 <li><a href="#example-Error.IsRepeatable" class="js-exampleHref">Error.IsRepeatable</a></li>
+<li><a href="#example-Error.Unwrap" class="js-exampleHref">Error.Unwrap</a></li>
 <li><a href="#example-NewRelease" class="js-exampleHref">NewRelease</a></li>
+<li><a href="#example-Release" class="js-exampleHref">Release</a></li>
+<li><a href="#example-Release.Token" class="js-exampleHref">Release.Token</a></li>
 </ul>
 </section><h3 tabindex="-1" id="pkg-constants" class="Documentation-constantsHeader">Constants <a href="#pkg-constants" title="Go to Constants" aria-label="Go to Constants">¶</a></h3>
 
@@ -1279,7 +1327,7 @@ released
 
   <section class="Documentation-variables">
     <div class="Documentation-declaration">
-      <span class="Documentation-declarationLink"><a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L51">View Source</a></span>
+      <span class="Documentation-declarationLink"><a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/errors.go#L51">View Source</a></span>
       <pre>var (
 <span id="ErrIllegalParams" data-kind="variable">	<span class="comment">// ErrIllegalParams mirrors DLM_ILLEGAL_PARAMS: an argument breaks</span>
 </span>	<span class="comment">// the server&#39;s parameter constraints.</span>
@@ -1332,7 +1380,7 @@ core error outside the conflict pair.
   
   
     <h4 tabindex="-1" id="Acquire" data-kind="type" class="Documentation-typeHeader">
-      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L44">Acquire</a> <a class="Documentation-idLink" href="#Acquire" title="Go to Acquire" aria-label="Go to Acquire">¶</a></span>
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L44">Acquire</a> <a class="Documentation-idLink" href="#Acquire" title="Go to Acquire" aria-label="Go to Acquire">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1349,12 +1397,39 @@ ttl seconds, refresh the lease when Token carries the token that
 already holds the lock, wait up to Timeout (whole seconds, a
 sub-second duration rounds up) for a conflicting holder to let go.
 </p>
+<details tabindex="-1" id="example-Acquire" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Acquire" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>A tokenless acquire is granted the lock and a token that fences it.
+</p>
+
+<pre class="Documentation-exampleCode">
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+var granted dlm.AcquireResult
+if err := conn.Do(dlm.NewAcquire(&#34;example-acquire&#34;, 60).Context(ctx)).GetTyped(&amp;granted); err != nil {
+	log.Printf(&#34;acquire the lock: %v&#34;, err)
+	return
+}
+defer mustRelease(&#34;example-acquire&#34;, granted.Token)
+
+fmt.Println(&#34;granted:&#34;, granted.Token != &#34;&#34;)
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">granted: true
+</span></pre>
+</div>
+</details>
+
 <div class="Documentation-typeFunc">
     
   
   
     <h4 tabindex="-1" id="NewAcquire" data-kind="function" class="Documentation-typeFuncHeader">
-      <span>func <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L54">NewAcquire</a> <a class="Documentation-idLink" href="#NewAcquire" title="Go to NewAcquire" aria-label="Go to NewAcquire">¶</a></span>
+      <span>func <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L54">NewAcquire</a> <a class="Documentation-idLink" href="#NewAcquire" title="Go to NewAcquire" aria-label="Go to NewAcquire">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1375,7 +1450,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Async" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L94">Async</a> <a class="Documentation-idLink" href="#Acquire.Async" title="Go to Acquire.Async" aria-label="Go to Acquire.Async">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L94">Async</a> <a class="Documentation-idLink" href="#Acquire.Async" title="Go to Acquire.Async" aria-label="Go to Acquire.Async">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1395,7 +1470,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Body" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L129">Body</a> <a class="Documentation-idLink" href="#Acquire.Body" title="Go to Acquire.Body" aria-label="Go to Acquire.Body">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L129">Body</a> <a class="Documentation-idLink" href="#Acquire.Body" title="Go to Acquire.Body" aria-label="Go to Acquire.Body">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1415,7 +1490,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Context" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L78">Context</a> <a class="Documentation-idLink" href="#Acquire.Context" title="Go to Acquire.Context" aria-label="Go to Acquire.Context">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L78">Context</a> <a class="Documentation-idLink" href="#Acquire.Context" title="Go to Acquire.Context" aria-label="Go to Acquire.Context">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1427,6 +1502,32 @@ and the lease ttl in seconds.
     </div>
   <p>Context sets the context the request lifetime is bound to.
 </p>
+<details tabindex="-1" id="example-Acquire.Context" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Acquire.Context" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>A cancelled context abandons the wait: the request is bound to the
+context it carries.
+</p>
+
+<pre class="Documentation-exampleCode">
+held := mustAcquire(&#34;example-cancelled&#34;)
+defer mustRelease(&#34;example-cancelled&#34;, held)
+
+ctx, cancel := context.WithCancel(context.Background())
+cancel()
+
+_, err := conn.Do(dlm.NewAcquire(&#34;example-cancelled&#34;, 60).Token(&#34;someone-else&#34;).
+	Timeout(time.Minute).Context(ctx)).Get()
+fmt.Println(errors.Is(err, context.Canceled))
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">true
+</span></pre>
+</div>
+</details>
+
 
   
 
@@ -1435,7 +1536,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Ctx" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L89">Ctx</a> <a class="Documentation-idLink" href="#Acquire.Ctx" title="Go to Acquire.Ctx" aria-label="Go to Acquire.Ctx">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L89">Ctx</a> <a class="Documentation-idLink" href="#Acquire.Ctx" title="Go to Acquire.Ctx" aria-label="Go to Acquire.Ctx">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1455,7 +1556,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Response" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L120">Response</a> <a class="Documentation-idLink" href="#Acquire.Response" title="Go to Acquire.Response" aria-label="Go to Acquire.Response">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L120">Response</a> <a class="Documentation-idLink" href="#Acquire.Response" title="Go to Acquire.Response" aria-label="Go to Acquire.Response">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1475,7 +1576,7 @@ and the lease ttl in seconds.
   
   
     <h4 tabindex="-1" id="Acquire.Timeout" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L72">Timeout</a> <a class="Documentation-idLink" href="#Acquire.Timeout" title="Go to Acquire.Timeout" aria-label="Go to Acquire.Timeout">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L72">Timeout</a> <a class="Documentation-idLink" href="#Acquire.Timeout" title="Go to Acquire.Timeout" aria-label="Go to Acquire.Timeout">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1494,42 +1595,24 @@ never waits, whatever the timeout.
 <details tabindex="-1" id="example-Acquire.Timeout" class="Documentation-exampleDetails js-exampleContainer">
 <summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Acquire.Timeout" title="Go to Example" aria-label="Go to Example">¶</a></summary>
 <div class="Documentation-exampleDetailsBody">
-<p>A conflicting acquire with a timeout waits for the lock to free;
-the holder keeps it, so the wait ends in the server&#39;s conflict
-answer, classified with errors.Is and inspected with errors.As.
+<p>A waiting acquire that keeps losing ends in the in-use verdict.
 </p>
 
 <pre class="Documentation-exampleCode">
-client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	Address:  instanceAddr,
-	User:     userName,
-	Password: userPassword,
-}, tarantool.Opts{})
-if err != nil {
-	log.Printf(&#34;connect to the dlm instance: %v&#34;, err)
-	return
-}
-defer func() { _ = client.Close() }()
+held := mustAcquire(&#34;example-busy&#34;)
+defer mustRelease(&#34;example-busy&#34;, held)
 
 ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 defer cancel()
 
-var held dlm.AcquireResult
-if err := client.Do(dlm.NewAcquire(&#34;example-busy&#34;, 60).Context(ctx)).GetTyped(&amp;held); err != nil {
-	log.Printf(&#34;acquire the lock: %v&#34;, err)
-	return
-}
-
-busy := dlm.NewAcquire(&#34;example-busy&#34;, 60).Token(&#34;someone-else&#34;).Timeout(time.Second).Context(ctx)
-_, err = client.Do(busy).Get()
-
-var kind *dlm.Error
-fmt.Println(errors.Is(err, dlm.ErrInUse), errors.As(err, &amp;kind), kind.Type)
+_, err := conn.Do(dlm.NewAcquire(&#34;example-busy&#34;, 60).Token(&#34;someone-else&#34;).
+	Timeout(time.Second).Context(ctx)).Get()
+fmt.Println(errors.Is(err, dlm.ErrInUse))
 </pre>
 
 <pre><span class="Documentation-exampleOutputLabel">Output:</span>
 
-<span class="Documentation-exampleOutput">true true DLM_IN_USE
+<span class="Documentation-exampleOutput">true
 </span></pre>
 </div>
 </details>
@@ -1542,7 +1625,7 @@ fmt.Println(errors.Is(err, dlm.ErrInUse), errors.As(err, &amp;kind), kind.Type)
   
   
     <h4 tabindex="-1" id="Acquire.Token" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L62">Token</a> <a class="Documentation-idLink" href="#Acquire.Token" title="Go to Acquire.Token" aria-label="Go to Acquire.Token">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L62">Token</a> <a class="Documentation-idLink" href="#Acquire.Token" title="Go to Acquire.Token" aria-label="Go to Acquire.Token">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1560,42 +1643,23 @@ verbatim, byte for byte.
 <details tabindex="-1" id="example-Acquire.Token" class="Documentation-exampleDetails js-exampleContainer">
 <summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Acquire.Token" title="Go to Example" aria-label="Go to Example">¶</a></summary>
 <div class="Documentation-exampleDetailsBody">
-<p>The token that already holds the lock refreshes its lease:
-acquiring again with the held token is a refresh, not a conflict.
+<p>The token that holds the lock refreshes its lease: acquiring again
+with it is a refresh, not a conflict.
 </p>
 
 <pre class="Documentation-exampleCode">
-client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	Address:  instanceAddr,
-	User:     userName,
-	Password: userPassword,
-}, tarantool.Opts{})
-if err != nil {
-	log.Printf(&#34;connect to the dlm instance: %v&#34;, err)
-	return
-}
-defer func() { _ = client.Close() }()
+held := mustAcquire(&#34;example-refresh&#34;)
+defer mustRelease(&#34;example-refresh&#34;, held)
 
 ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 defer cancel()
 
-var held dlm.AcquireResult
-if err := client.Do(dlm.NewAcquire(&#34;example-refresh&#34;, 60).Context(ctx)).GetTyped(&amp;held); err != nil {
-	log.Printf(&#34;acquire the lock: %v&#34;, err)
-	return
-}
-
 var renewed dlm.AcquireResult
-if err := client.Do(dlm.NewAcquire(&#34;example-refresh&#34;, 60).Token(held.Token).Context(ctx)).GetTyped(&amp;renewed); err != nil {
+if err := conn.Do(dlm.NewAcquire(&#34;example-refresh&#34;, 60).Token(held).Context(ctx)).GetTyped(&amp;renewed); err != nil {
 	log.Printf(&#34;refresh the lease: %v&#34;, err)
 	return
 }
-fmt.Println(&#34;lease renewed:&#34;, renewed.Token == held.Token)
-
-if _, err := client.Do(dlm.NewRelease(&#34;example-refresh&#34;).Token(held.Token).Context(ctx)).Get(); err != nil {
-	log.Printf(&#34;release the lock: %v&#34;, err)
-	return
-}
+fmt.Println(&#34;lease renewed:&#34;, renewed.Token == held)
 </pre>
 
 <pre><span class="Documentation-exampleOutputLabel">Output:</span>
@@ -1613,7 +1677,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-refresh&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Acquire.Type" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L84">Type</a> <a class="Documentation-idLink" href="#Acquire.Type" title="Go to Acquire.Type" aria-label="Go to Acquire.Type">¶</a></span>
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L84">Type</a> <a class="Documentation-idLink" href="#Acquire.Type" title="Go to Acquire.Type" aria-label="Go to Acquire.Type">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1636,7 +1700,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-refresh&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="AcquireResult" data-kind="type" class="Documentation-typeHeader">
-      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L305">AcquireResult</a> <a class="Documentation-idLink" href="#AcquireResult" title="Go to AcquireResult" aria-label="Go to AcquireResult">¶</a></span>
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L305">AcquireResult</a> <a class="Documentation-idLink" href="#AcquireResult" title="Go to AcquireResult" aria-label="Go to AcquireResult">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1651,12 +1715,43 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-refresh&#34;).Token(held.Toke
   <p>AcquireResult is the dlm.acquire answer: the token that now holds
 the lock. Read it from a Future with GetTyped.
 </p>
+<details tabindex="-1" id="example-AcquireResult" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-AcquireResult" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>The answer decodes into an AcquireResult, and its token is what
+fences the release.
+</p>
+
+<pre class="Documentation-exampleCode">
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+var granted dlm.AcquireResult
+if err := conn.Do(dlm.NewAcquire(&#34;example-result&#34;, 60).Context(ctx)).GetTyped(&amp;granted); err != nil {
+	log.Printf(&#34;acquire the lock: %v&#34;, err)
+	return
+}
+
+if _, err := conn.Do(dlm.NewRelease(&#34;example-result&#34;).Token(granted.Token).Context(ctx)).Get(); err != nil {
+	log.Printf(&#34;release the lock: %v&#34;, err)
+	return
+}
+fmt.Println(&#34;released with the granted token&#34;)
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">released with the granted token
+</span></pre>
+</div>
+</details>
+
 <div class="Documentation-typeMethod">
     
   
   
     <h4 tabindex="-1" id="AcquireResult.DecodeMsgpack" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (*AcquireResult) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L311">DecodeMsgpack</a> <a class="Documentation-idLink" href="#AcquireResult.DecodeMsgpack" title="Go to AcquireResult.DecodeMsgpack" aria-label="Go to AcquireResult.DecodeMsgpack">¶</a></span>
+      <span>func (*AcquireResult) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L311">DecodeMsgpack</a> <a class="Documentation-idLink" href="#AcquireResult.DecodeMsgpack" title="Go to AcquireResult.DecodeMsgpack" aria-label="Go to AcquireResult.DecodeMsgpack">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1680,7 +1775,7 @@ token entry carries the holding token.
   
   
     <h4 tabindex="-1" id="Error" data-kind="type" class="Documentation-typeHeader">
-      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L28">Error</a> <a class="Documentation-idLink" href="#Error" title="Go to Error" aria-label="Go to Error">¶</a></span>
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/errors.go#L28">Error</a> <a class="Documentation-idLink" href="#Error" title="Go to Error" aria-label="Go to Error">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1720,12 +1815,42 @@ everything an *Error is, and the one finer rule the package
 defines - the whole-pair match - lives in Is for errors.Is; a hook
 would put one decision on two idioms.
 </p>
+<details tabindex="-1" id="example-Error" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Error" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>A classified answer arrives as an *Error wearing the server&#39;s pair:
+the kind&#39;s name and its code.
+</p>
+
+<pre class="Documentation-exampleCode">
+held := mustAcquire(&#34;example-kind&#34;)
+defer mustRelease(&#34;example-kind&#34;, held)
+
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+_, err := conn.Do(dlm.NewAcquire(&#34;example-kind&#34;, 60).Context(ctx)).Get()
+kind, ok := errors.AsType[*dlm.Error](err)
+if !ok {
+	log.Printf(&#34;want a *dlm.Error, got %v&#34;, err)
+	return
+}
+fmt.Println(kind.Type, kind.Code)
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">DLM_IN_USE 4475983
+</span></pre>
+</div>
+</details>
+
 <div class="Documentation-typeMethod">
     
   
   
     <h4 tabindex="-1" id="Error.Error" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L98">Error</a> <a class="Documentation-idLink" href="#Error.Error" title="Go to Error.Error" aria-label="Go to Error.Error">¶</a></span>
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/errors.go#L98">Error</a> <a class="Documentation-idLink" href="#Error.Error" title="Go to Error.Error" aria-label="Go to Error.Error">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1739,6 +1864,39 @@ would put one decision on two idioms.
 server&#39;s answer, the server&#39;s message: &#34;DLM_IN_USE: lock \&#34;x\&#34; is
 held&#34;. A kind value formats as its bare name.
 </p>
+<details tabindex="-1" id="example-Error.Error" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Error.Error" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>A kind value formats as its bare name.
+</p>
+
+<pre class="Documentation-exampleCode">
+package main
+
+import (
+	&#34;fmt&#34;
+
+	&#34;github.com/oleg-jukovec/go-dlm&#34;
+)
+
+func main() {
+	fmt.Println(dlm.ErrNotFound)
+
+}
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">DLM_NOT_FOUND
+</span></pre>
+</div>
+<div class="Documentation-exampleButtonsContainer">
+        <p class="Documentation-exampleError" role="alert" aria-atomic="true"></p>
+        <button class="Documentation-exampleShareButton" aria-label="Share Code">Share</button>
+        <button class="Documentation-exampleFormatButton" aria-label="Format Code">Format</button>
+        <button class="Documentation-exampleRunButton" aria-label="Run Code">Run</button>
+      </div></details>
+
 
   
 
@@ -1747,7 +1905,7 @@ held&#34;. A kind value formats as its bare name.
   
   
     <h4 tabindex="-1" id="Error.Is" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L116">Is</a> <a class="Documentation-idLink" href="#Error.Is" title="Go to Error.Is" aria-label="Go to Error.Is">¶</a></span>
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/errors.go#L116">Is</a> <a class="Documentation-idLink" href="#Error.Is" title="Go to Error.Is" aria-label="Go to Error.Is">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1763,6 +1921,31 @@ and errors.Is(dlm.ErrInUse, samePair) both match. The message
 never takes part, and an error wearing only one half of a pair - a
 foreign name or a foreign code - does not match.
 </p>
+<details tabindex="-1" id="example-Error.Is" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Error.Is" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>Matching an answer goes through errors.Is on the whole pair: the
+in-use answer matches its kind and not the neighbouring one.
+</p>
+
+<pre class="Documentation-exampleCode">
+held := mustAcquire(&#34;example-is&#34;)
+defer mustRelease(&#34;example-is&#34;, held)
+
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+_, err := conn.Do(dlm.NewAcquire(&#34;example-is&#34;, 60).Context(ctx)).Get()
+fmt.Println(errors.Is(err, dlm.ErrInUse), errors.Is(err, dlm.ErrStaleToken))
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">true false
+</span></pre>
+</div>
+</details>
+
 
   
 
@@ -1771,7 +1954,7 @@ foreign name or a foreign code - does not match.
   
   
     <h4 tabindex="-1" id="Error.IsRepeatable" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L129">IsRepeatable</a> <a class="Documentation-idLink" href="#Error.IsRepeatable" title="Go to Error.IsRepeatable" aria-label="Go to Error.IsRepeatable">¶</a></span>
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/errors.go#L129">IsRepeatable</a> <a class="Documentation-idLink" href="#Error.IsRepeatable" title="Go to Error.IsRepeatable" aria-label="Go to Error.IsRepeatable">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1793,43 +1976,29 @@ Reach it with errors.As.
 <details tabindex="-1" id="example-Error.IsRepeatable" class="Documentation-exampleDetails js-exampleContainer">
 <summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Error.IsRepeatable" title="Go to Example" aria-label="Go to Example">¶</a></summary>
 <div class="Documentation-exampleDetailsBody">
-<p>A conflicting acquire without a timeout answers DLM_IN_USE at
-once - a verdict, not a lost attempt. Only the transaction
-conflict is a repeatable answer: the check extracts the answer
-with errors.As and IsRepeatable tells the two apart.
+<p>An in-use verdict asks for a remedy, not for the same request
+again: only a transaction conflict is repeatable.
 </p>
 
 <pre class="Documentation-exampleCode">
-client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	Address:  instanceAddr,
-	User:     userName,
-	Password: userPassword,
-}, tarantool.Opts{})
-if err != nil {
-	log.Printf(&#34;connect to the dlm instance: %v&#34;, err)
-	return
-}
-defer func() { _ = client.Close() }()
+held := mustAcquire(&#34;example-repeatable&#34;)
+defer mustRelease(&#34;example-repeatable&#34;, held)
 
 ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 defer cancel()
 
-var held dlm.AcquireResult
-if err := client.Do(dlm.NewAcquire(&#34;example-repeatable&#34;, 60).Context(ctx)).GetTyped(&amp;held); err != nil {
-	log.Printf(&#34;acquire the lock: %v&#34;, err)
+_, err := conn.Do(dlm.NewAcquire(&#34;example-repeatable&#34;, 60).Token(&#34;someone-else&#34;).Context(ctx)).Get()
+kind, ok := errors.AsType[*dlm.Error](err)
+if !ok {
+	log.Printf(&#34;want a *dlm.Error, got %v&#34;, err)
 	return
 }
-
-_, err = client.Do(dlm.NewAcquire(&#34;example-repeatable&#34;, 60).Token(&#34;someone-else&#34;).Context(ctx)).Get()
-
-if kind, ok := errors.AsType[*dlm.Error](err); ok {
-	fmt.Println(kind.Type, kind.IsRepeatable())
-}
+fmt.Println(kind.IsRepeatable())
 </pre>
 
 <pre><span class="Documentation-exampleOutputLabel">Output:</span>
 
-<span class="Documentation-exampleOutput">DLM_IN_USE false
+<span class="Documentation-exampleOutput">false
 </span></pre>
 </div>
 </details>
@@ -1842,7 +2011,7 @@ if kind, ok := errors.AsType[*dlm.Error](err); ok {
   
   
     <h4 tabindex="-1" id="Error.Unwrap" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go#L107">Unwrap</a> <a class="Documentation-idLink" href="#Error.Unwrap" title="Go to Error.Unwrap" aria-label="Go to Error.Unwrap">¶</a></span>
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/errors.go#L107">Unwrap</a> <a class="Documentation-idLink" href="#Error.Unwrap" title="Go to Error.Unwrap" aria-label="Go to Error.Unwrap">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1855,6 +2024,31 @@ if kind, ok := errors.AsType[*dlm.Error](err); ok {
   <p>Unwrap exposes the connector&#39;s ServerError the answer arrived in.
 A kind value wraps nothing.
 </p>
+<details tabindex="-1" id="example-Error.Unwrap" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Error.Unwrap" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>The answer keeps the connector&#39;s server error in its chain.
+</p>
+
+<pre class="Documentation-exampleCode">
+held := mustAcquire(&#34;example-unwrap&#34;)
+defer mustRelease(&#34;example-unwrap&#34;, held)
+
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+_, err := conn.Do(dlm.NewAcquire(&#34;example-unwrap&#34;, 60).Context(ctx)).Get()
+_, ok := errors.AsType[tarantool.ServerError](err)
+fmt.Println(ok)
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">true
+</span></pre>
+</div>
+</details>
+
 
   
 
@@ -1866,7 +2060,7 @@ A kind value wraps nothing.
   
   
     <h4 tabindex="-1" id="Release" data-kind="type" class="Documentation-typeHeader">
-      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L214">Release</a> <a class="Documentation-idLink" href="#Release" title="Go to Release" aria-label="Go to Release">¶</a></span>
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L214">Release</a> <a class="Documentation-idLink" href="#Release" title="Go to Release" aria-label="Go to Release">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1883,12 +2077,38 @@ when Token is the one that holds it. Without a token the release
 carries the server&#39;s NULL token and can only end in the server&#39;s
 stale-token or not-found answers.
 </p>
+<details tabindex="-1" id="example-Release" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Release" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>The holder releases the lock with the token it was granted.
+</p>
+
+<pre class="Documentation-exampleCode">
+held := mustAcquire(&#34;example-release&#34;)
+
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+if _, err := conn.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held).Context(ctx)).Get(); err != nil {
+	log.Printf(&#34;release the lock: %v&#34;, err)
+	return
+}
+fmt.Println(&#34;released&#34;)
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">released
+</span></pre>
+</div>
+</details>
+
 <div class="Documentation-typeFunc">
     
   
   
     <h4 tabindex="-1" id="NewRelease" data-kind="function" class="Documentation-typeFuncHeader">
-      <span>func <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L221">NewRelease</a> <a class="Documentation-idLink" href="#NewRelease" title="Go to NewRelease" aria-label="Go to NewRelease">¶</a></span>
+      <span>func <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L221">NewRelease</a> <a class="Documentation-idLink" href="#NewRelease" title="Go to NewRelease" aria-label="Go to NewRelease">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1903,43 +2123,21 @@ stale-token or not-found answers.
 <details tabindex="-1" id="example-NewRelease" class="Documentation-exampleDetails js-exampleContainer">
 <summary class="Documentation-exampleDetailsHeader">Example <a href="#example-NewRelease" title="Go to Example" aria-label="Go to Example">¶</a></summary>
 <div class="Documentation-exampleDetailsBody">
-<p>Only the token that holds the lock can release it: a foreign
-token answers DLM_STALE_TOKEN.
+<p>A release of an absent lock answers not-found: the lock was never
+taken, or its lease already expired.
 </p>
 
 <pre class="Documentation-exampleCode">
-client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	Address:  instanceAddr,
-	User:     userName,
-	Password: userPassword,
-}, tarantool.Opts{})
-if err != nil {
-	log.Printf(&#34;connect to the dlm instance: %v&#34;, err)
-	return
-}
-defer func() { _ = client.Close() }()
-
 ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 defer cancel()
 
-var held dlm.AcquireResult
-if err := client.Do(dlm.NewAcquire(&#34;example-release&#34;, 60).Context(ctx)).GetTyped(&amp;held); err != nil {
-	log.Printf(&#34;acquire the lock: %v&#34;, err)
-	return
-}
-
-_, err = client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(&#34;someone-else&#34;).Context(ctx)).Get()
-fmt.Println(&#34;stale token:&#34;, errors.Is(err, dlm.ErrStaleToken))
-
-if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Token).Context(ctx)).Get(); err != nil {
-	log.Printf(&#34;release the lock: %v&#34;, err)
-	return
-}
+_, err := conn.Do(dlm.NewRelease(&#34;example-absent&#34;).Context(ctx)).Get()
+fmt.Println(errors.Is(err, dlm.ErrNotFound))
 </pre>
 
 <pre><span class="Documentation-exampleOutputLabel">Output:</span>
 
-<span class="Documentation-exampleOutput">stale token: true
+<span class="Documentation-exampleOutput">true
 </span></pre>
 </div>
 </details>
@@ -1952,7 +2150,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Async" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L249">Async</a> <a class="Documentation-idLink" href="#Release.Async" title="Go to Release.Async" aria-label="Go to Release.Async">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L249">Async</a> <a class="Documentation-idLink" href="#Release.Async" title="Go to Release.Async" aria-label="Go to Release.Async">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1972,7 +2170,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Body" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L263">Body</a> <a class="Documentation-idLink" href="#Release.Body" title="Go to Release.Body" aria-label="Go to Release.Body">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L263">Body</a> <a class="Documentation-idLink" href="#Release.Body" title="Go to Release.Body" aria-label="Go to Release.Body">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -1992,7 +2190,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Context" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L233">Context</a> <a class="Documentation-idLink" href="#Release.Context" title="Go to Release.Context" aria-label="Go to Release.Context">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L233">Context</a> <a class="Documentation-idLink" href="#Release.Context" title="Go to Release.Context" aria-label="Go to Release.Context">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -2012,7 +2210,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Ctx" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L244">Ctx</a> <a class="Documentation-idLink" href="#Release.Ctx" title="Go to Release.Ctx" aria-label="Go to Release.Ctx">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L244">Ctx</a> <a class="Documentation-idLink" href="#Release.Ctx" title="Go to Release.Ctx" aria-label="Go to Release.Ctx">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -2032,7 +2230,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Response" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L254">Response</a> <a class="Documentation-idLink" href="#Release.Response" title="Go to Release.Response" aria-label="Go to Release.Response">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L254">Response</a> <a class="Documentation-idLink" href="#Release.Response" title="Go to Release.Response" aria-label="Go to Release.Response">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -2052,7 +2250,7 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   
   
     <h4 tabindex="-1" id="Release.Token" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L227">Token</a> <a class="Documentation-idLink" href="#Release.Token" title="Go to Release.Token" aria-label="Go to Release.Token">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L227">Token</a> <a class="Documentation-idLink" href="#Release.Token" title="Go to Release.Token" aria-label="Go to Release.Token">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -2065,6 +2263,30 @@ if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Toke
   <p>Token sets the token to release with. Only the token that
 currently holds the lock deletes it.
 </p>
+<details tabindex="-1" id="example-Release.Token" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Release.Token" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>A foreign token cannot release the lock: it answers stale-token.
+</p>
+
+<pre class="Documentation-exampleCode">
+held := mustAcquire(&#34;example-stale&#34;)
+defer mustRelease(&#34;example-stale&#34;, held)
+
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+_, err := conn.Do(dlm.NewRelease(&#34;example-stale&#34;).Token(&#34;someone-else&#34;).Context(ctx)).Get()
+fmt.Println(errors.Is(err, dlm.ErrStaleToken))
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">true
+</span></pre>
+</div>
+</details>
+
 
   
 
@@ -2073,7 +2295,7 @@ currently holds the lock deletes it.
   
   
     <h4 tabindex="-1" id="Release.Type" data-kind="method" class="Documentation-typeMethodHeader">
-      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go#L239">Type</a> <a class="Documentation-idLink" href="#Release.Type" title="Go to Release.Type" aria-label="Go to Release.Type">¶</a></span>
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go#L239">Type</a> <a class="Documentation-idLink" href="#Release.Type" title="Go to Release.Type" aria-label="Go to Release.Type">¶</a></span>
   <span class="Documentation-sinceVersion">
     
   </span>
@@ -2113,9 +2335,9 @@ currently holds the lock deletes it.
       Source Files
       <a class="UnitFiles-idLink" href="#section-sourcefiles" title="Go to Source Files" aria-label="Go to Source Files">¶</a>
     </h2><div class="UnitFiles-titleLink">
-      <a href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/" target="_blank" rel="noopener">View all Source files</a>
+      <a href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/" target="_blank" rel="noopener">View all Source files</a>
     </div><div>
-      <ul class="UnitFiles-fileList"><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/dlm.go" target="_blank" rel="noopener" title="dlm.go">dlm.go</a></li><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/errors.go" target="_blank" rel="noopener" title="errors.go">errors.go</a></li><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/0ff454bb2d307631131e327a5f4b2a0bf61ed6d6/requests.go" target="_blank" rel="noopener" title="requests.go">requests.go</a></li></ul>
+      <ul class="UnitFiles-fileList"><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/dlm.go" target="_blank" rel="noopener" title="dlm.go">dlm.go</a></li><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/errors.go" target="_blank" rel="noopener" title="errors.go">errors.go</a></li><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/4b2a776e208d715487edc1b85dd072adbdc04a50/requests.go" target="_blank" rel="noopener" title="requests.go">requests.go</a></li></ul>
     </div>
   </div>
 
@@ -2354,8 +2576,8 @@ currently holds the lock deletes it.
     
     
   
-  <div class="js-canonicalURLPath" data-canonical-url-path="/github.com/oleg-jukovec/go-dlm@0ff454b" hidden></div>
-  <div class="js-playgroundVars" data-modulepath="github.com/oleg-jukovec/go-dlm" data-version="0ff454b" hidden></div>
+  <div class="js-canonicalURLPath" data-canonical-url-path="/github.com/oleg-jukovec/go-dlm@4b2a776" hidden></div>
+  <div class="js-playgroundVars" data-modulepath="github.com/oleg-jukovec/go-dlm" data-version="4b2a776" hidden></div>
   <script>
     loadScript('static/frontend/unit/main/main.js')
   </script>
