@@ -50,19 +50,40 @@ pull() {
   done
 }
 pull "$out/index.html"
-for f in $(find "$out/static" "$out/third_party" -name '*.css' 2>/dev/null); do
-  for a in $(grep -oE 'url\("?/static/[^")]+' "$f" | sed -E 's/^url\("?//'); do
-    mkdir -p "$out$(dirname "$a")"
-    curl -fsSL "$url$a" -o "$out$a"
-  done
+# The stylesheets' url() targets, resolved against each stylesheet:
+# the ones the local server does not answer, /images/ among them,
+# come from the real pkg.go.dev, which does.
+find "$out/static" "$out/third_party" -name '*.css' 2>/dev/null | while read -r f; do
+  css_assets() {
+    grep -oE 'url\([^)]+\)' "$f" | sed -E 's/^url\(["'\'']?//; s/["'\'']?\)$//' \
+      | grep -vE '^(data:|#|https?:|//)' | sed 's/?.*//; s/#.*//'
+  }
+  while read -r a; do
+    if [[ $a == /* ]]; then
+      target=${a#/}
+    else
+      target=$(realpath -m --relative-to="$out" "$(dirname "$f")/$a")
+    fi
+    if [[ ! -f $out/$target ]]; then
+      mkdir -p "$out$(dirname "$target")"
+      curl -fsSL "$url/$target" -o "$out/$target" 2>/dev/null ||
+        curl -fsSL "https://pkg.go.dev/$target" -o "$out/$target" 2>/dev/null || rm -f "$out/$target"
+    fi
+  done < <(css_assets)
 done
 
 # The server answers for no one: its source browsing points at the
 # GitHub tree of the built commit, its package routes and forms at
 # pkg.go.dev, and its own module links at the page itself. /static/
-# parks aside behind a placeholder while the routes move.
+# and /third_party/ park aside behind placeholders while the routes
+# move, then come back page-relative: the published site lives
+# under a subpath, where domain-absolute references fall off the
+# domain root.
 sed -i -E \
   -e 's|"/static/|"@static@/|g' \
+  -e 's|"/third_party/|"@thirdparty@/|g' \
+  -e "s|'/static/|'static/|g" \
+  -e "s|'/third_party/|'thirdparty/|g" \
   -e "s|href=\"/files$tmp/$module/([^\"]*)\"|href=\"$repo/blob/$ref/\1\"|g" \
   -e "s|href=\"/$module[^\"]*\"|href=\"index.html\"|g" \
   -e 's|href="/([a-z][a-z0-9_]*)|href="https://pkg.go.dev/\1|g' \
@@ -70,17 +91,42 @@ sed -i -E \
   -e 's|action="/|action="https://pkg.go.dev/|g' \
   -e 's|@v0\.0\.0|@'"$short"'|g' \
   -e 's|"v0\.0\.0"|"'"$short"'"|g' \
-  -e 's|@static@|/static|g' \
+  -e 's|@static@|static|g' \
+  -e 's|@thirdparty@|third_party|g' \
   "$out/index.html"
 
+# The stylesheets pull fonts and images by domain-absolute url()
+# too: the ones fetched climb out of the stylesheet's directory to
+# reach them, the ones no one serves (legacy go.dev /images/ paths,
+# dead even on pkg.go.dev itself) point at pkg.go.dev and keep the
+# fallback chains their authors wrote.
+find "$out/static" "$out/third_party" -name '*.css' 2>/dev/null | while read -r f; do
+  up=''; p=$(dirname "${f#"$out"/}")
+  while [[ $p != . ]]; do up=$up../; p=$(dirname "$p"); done
+  while read -r t; do
+    if [[ -f $out/${t#/} ]]; then
+      sed -i "s|url(/$t|url($up$t|g" "$f"
+    else
+      sed -i "s|url(/$t|url(https://pkg.go.dev/$t|g" "$f"
+    fi
+  done < <(grep -oE 'url\(/[^(*)"]+' "$f" | sed 's|url(/||' | sort -u)
+done
+
 # Nothing may keep calling the server that is already gone.
-if left=$(grep -oE '(href|src|action)="/[^"]*"' "$out/index.html" | grep -vE '"/(static|third_party)/'); then
+if left=$(grep -oE '(href|src|action)="/[^"]*"' "$out/index.html"); then
   echo 'docs-site: links without a target remain:' >&2
   echo "$left" >&2
   exit 1
 fi
-miss=$(grep -oE "['\"]/(static|third_party)/[^'\"]+" "$out/index.html" \
+miss=$(grep -oE "['\"](static|third_party)/[^'\"]+" "$out/index.html" \
   | sed "s/^['\"]//; s/\?.*//" | sort -u | while read -r a; do
-      [[ -f $out$a ]] || echo "$a"
+      [[ -f $out/$a ]] || echo "$a"
     done)
 [[ -z $miss ]] || { echo 'docs-site: assets not pulled:' >&2; echo "$miss" >&2; exit 1; }
+cssmiss=$(find "$out/static" "$out/third_party" -name '*.css' 2>/dev/null | while read -r f; do
+  grep -oE 'url\([^)]+\)' "$f" | sed -E 's/^url\(["'\'']?//; s/["'\'']?\)$//' \
+    | grep -vE '^(data:|#|https?:|//)' | sed 's/?.*//; s/#.*//' | while read -r a; do
+        [[ -f "$(dirname "$f")/$a" ]] || echo "$f: $a"
+      done
+done)
+[[ -z $cssmiss ]] || { echo 'docs-site: css assets not pulled:' >&2; echo "$cssmiss" >&2; exit 1; }
