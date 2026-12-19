@@ -23,7 +23,7 @@ release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Build and test
 
-The root `Makefile` has eight independent targets - no target chains
+The root `Makefile` has seven independent targets - no target chains
 another:
 
 | Target | Runs |
@@ -35,7 +35,6 @@ another:
 | `deps` | `go mod download`, then installs the dlm rock the integration suite runs against |
 | `test-integration` | the integration suite: `go test -tags=integration -count=1 ./...` |
 | `bench` | the benchmarks: `go test -run='^$' -bench=. -benchmem ./...` |
-| `docs` | the generated `docs/` site, the godoc-like HTML reference published to `gh-pages` by the docs CI job (`go run` of the pinned golds, no install); the module's local source links are rewritten to `github.com`, and the generated site is gitignored |
 
 Bare `make` runs the tests. There is no `go mod tidy` target on
 purpose: a dependency change belongs to the pull request that

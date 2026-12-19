@@ -34,14 +34,16 @@ jobs:
         run: go mod download
 
       # The generated site sits out of the repository: docs/ is
-      # gitignored, golds rebuilds it from the sources on every run.
-      # DOCS_REF pins the source links of the generated pages to the
-      # very commit being built.
+      # gitignored, the gate rebuilds it from the sources on every
+      # run. The script copies the sources aside, starts the
+      # toolchain's documentation server and freezes its page; the
+      # details live in the script. DOCS_REF pins the source links
+      # of the generated pages to the very commit being built.
       - name: Generate the docs site
-        run: DOCS_REF=${{ github.sha }} make docs
+        run: DOCS_REF=${{ github.sha }} ./.github/scripts/docs-site.sh
 
       # An empty .nojekyll leaves GitHub's Pages Jekyll pass off the
-      # golds output: the site is served as the generated HTML.
+      # generated site: the site is served as generated.
       - name: Freeze the site
         run: touch docs/.nojekyll
 
