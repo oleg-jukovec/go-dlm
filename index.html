@@ -1,449 +1,2368 @@
+
+
 <!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Package: github.com/oleg-jukovec/go-dlm</title>
-<link href="css/auto-v0.8.7.css" rel="stylesheet">
-<script src="jvs/golds-v0.8.7.js"></script>
-<body onload="onPageLoad()"><div>
+<html lang="en" data-layout="responsive" data-local="true">
+  <head>
+    
+    <script>
+      window.addEventListener('error', window.__err=function f(e){f.p=f.p||[];f.p.push(e)});
+    </script>
+    <script>
+      (function() {
+        const theme = document.cookie.match(/prefers-color-scheme=(light|dark|auto)/)?.[1]
+        if (theme) {
+          document.querySelector('html').setAttribute('data-theme', theme);
+        }
+      }())
+    </script>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="Description" content="Package dlm is a Go client for the dlm cluster-wide lock manager for Tarantool 3.">
+    
+    <meta class="js-gtmID" data-gtmid="">
+    <link rel="shortcut icon" href="/static/shared/icon/favicon.ico">
+    
+  
+    <meta name="robots" content="noindex">
+  
 
-<pre id="package-details"><code><span style="font-size:xx-large;">package <b>dlm</b></span>
+    <link href="/static/frontend/frontend.min.css?version=" rel="stylesheet">
+    
+    
+  <title>dlm package - github.com/oleg-jukovec/go-dlm - Go Packages</title>
 
-<span class="title">Import Path</span>
-	<a href="overview.html#pkg-github.com/oleg-jukovec/go-dlm">github.com/oleg-jukovec/go-dlm</a><i> (on <a href="https://pkg.go.dev/github.com/oleg-jukovec/go-dlm" target="_blank">go.dev</a>)</i>
+    
+  <link href="/static/frontend/unit/unit.min.css?version=" rel="stylesheet">
+  
+  <link href="/static/frontend/unit/main/main.min.css?version=" rel="stylesheet">
 
-<span class="title">Dependency Relation</span>
-	imports <a href="dep/github.com/oleg-jukovec/go-dlm.html">10 packages</a>, and imported by 0 packages
 
-<div id="files"><span class="title">Involved Source Files</span>
+  </head>
+  <body>
+    
+    <script>
+      function loadScript(src, mod = true) {
+        let s = document.createElement('script');
+        s.src = src;
+        if (mod) {
+          s.type = 'module';
+          s.async = true;
+          s.defer = true
+        }
+        document.head.appendChild(s);
+      }
+      loadScript("/third_party/dialog-polyfill/dialog-polyfill.js", false)
+      loadScript("/static/frontend/frontend.js");
+    </script>
+    
+  <header class="go-Header go-Header--full js-siteHeader">
+    <div class="go-Header-inner go-Header-inner--dark">
+      <nav class="go-Header-nav">
+        <a href="https://pkg.go.dev/" class="js-headerLogo" data-gtmc="nav link"
+            data-test-id="go-header-logo-link" role="heading" aria-level="1">
+          <img class="go-Header-logo" src="/static/shared/logo/go-white.svg" alt="Go">
+        </a>
+         <div class="skip-navigation-wrapper">
+            <a class="skip-to-content-link" aria-label="Skip to main content" href="#main-content"> Skip to Main Content </a>
+          </div>
+        <div class="go-Header-rightContent">
+          
+<div class="go-SearchForm js-searchForm">
+  <form
+    class="go-InputGroup go-ShortcutKey go-SearchForm-form"
+    action="https://pkg.go.dev/search"
+    data-shortcut="/"
+    data-shortcut-alt="search"
+    data-gtmc="search form"
+    aria-label="Search for a package"
+    role="search"
+  >
+    <input name="q" class="go-Input js-searchFocus" aria-label="Search for a package" type="search"
+        autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"
+        placeholder="Search packages"
+        value="" />
+    <input name="m" value="" hidden>
+    <button class="go-Button go-Button--inverted" aria-label="Submit search">
+      <img
+        class="go-Icon"
+        height="24"
+        width="24"
+        src="/static/shared/icon/search_gm_grey_24dp.svg"
+        alt=""
+      />
+    </button>
+  </form>
+  <button class="go-SearchForm-expandSearch js-expandSearch" data-gtmc="nav button"
+      aria-label="Open search" data-test-id="expand-search">
+    <img class="go-Icon go-Icon--inverted" height="24" width="24"
+        src="/static/shared/icon/search_gm_grey_24dp.svg" alt="">
 
-	<input type='checkbox' checked class="fold" id="file-0-fold-content"><label for="file-0-fold-content">  <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/dlm.go">d</a> <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/dlm.go">dlm.go</a></label><span id='file-0-fold-content-items' class="fold-items">
-<span class="md-text">		Package dlm is a Go client for the dlm cluster-wide lock manager
-		for Tarantool 3.</span>
-</span>
-	<span class="nodocs">    <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go">errors.go</a></span>
-	<span class="nodocs">    <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go">requests.go</a></span></div>
-<div id="examples"><span class="title">Code Examples</span>
-
-	<input type='checkbox' class="fold" id="example-0-fold-content"><label for="example-0-fold-content"></label><span id='example-0-fold-content-items' class="fold-items">
-	  {
-	  	client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	  		Address:  instanceAddr,
-	  		User:     userName,
-	  		Password: userPassword,
-	  	}, tarantool.Opts{})
-	  	if err != nil {
-	  		log.Printf("connect to the dlm instance: %v", err)
-	  		return
-	  	}
-	  	defer func() { _ = client.Close() }()
-	  
-	  	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	  	defer cancel()
-	  
-	  	var granted dlm.AcquireResult
-	  	if err := client.Do(dlm.NewAcquire("example-lock", 60).Context(ctx)).GetTyped(&amp;granted); err != nil {
-	  		log.Printf("acquire the lock: %v", err)
-	  		return
-	  	}
-	  	fmt.Println("acquired:", granted.Token != "")
-	  
-	  	if _, err := client.Do(dlm.NewRelease("example-lock").Token(granted.Token).Context(ctx)).Get(); err != nil {
-	  		log.Printf("release the lock: %v", err)
-	  		return
-	  	}
-	  	fmt.Println("released")
-	  
-	  }</span>
-	<input type='checkbox' class="fold" id="example-1-fold-content"><label for="example-1-fold-content">Acquire_Timeout</label><span id='example-1-fold-content-items' class="fold-items">
-	  {
-	  	client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	  		Address:  instanceAddr,
-	  		User:     userName,
-	  		Password: userPassword,
-	  	}, tarantool.Opts{})
-	  	if err != nil {
-	  		log.Printf("connect to the dlm instance: %v", err)
-	  		return
-	  	}
-	  	defer func() { _ = client.Close() }()
-	  
-	  	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	  	defer cancel()
-	  
-	  	var held dlm.AcquireResult
-	  	if err := client.Do(dlm.NewAcquire("example-busy", 60).Context(ctx)).GetTyped(&amp;held); err != nil {
-	  		log.Printf("acquire the lock: %v", err)
-	  		return
-	  	}
-	  
-	  	busy := dlm.NewAcquire("example-busy", 60).Token("someone-else").Timeout(time.Second).Context(ctx)
-	  	_, err = client.Do(busy).Get()
-	  
-	  	var kind *dlm.Error
-	  	fmt.Println(errors.Is(err, dlm.ErrInUse), errors.As(err, &amp;kind), kind.Type)
-	  
-	  }</span>
-	<input type='checkbox' class="fold" id="example-2-fold-content"><label for="example-2-fold-content">Acquire_Token</label><span id='example-2-fold-content-items' class="fold-items">
-	  {
-	  	client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	  		Address:  instanceAddr,
-	  		User:     userName,
-	  		Password: userPassword,
-	  	}, tarantool.Opts{})
-	  	if err != nil {
-	  		log.Printf("connect to the dlm instance: %v", err)
-	  		return
-	  	}
-	  	defer func() { _ = client.Close() }()
-	  
-	  	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	  	defer cancel()
-	  
-	  	var held dlm.AcquireResult
-	  	if err := client.Do(dlm.NewAcquire("example-refresh", 60).Context(ctx)).GetTyped(&amp;held); err != nil {
-	  		log.Printf("acquire the lock: %v", err)
-	  		return
-	  	}
-	  
-	  	var renewed dlm.AcquireResult
-	  	if err := client.Do(dlm.NewAcquire("example-refresh", 60).Token(held.Token).Context(ctx)).GetTyped(&amp;renewed); err != nil {
-	  		log.Printf("refresh the lease: %v", err)
-	  		return
-	  	}
-	  	fmt.Println("lease renewed:", renewed.Token == held.Token)
-	  
-	  	if _, err := client.Do(dlm.NewRelease("example-refresh").Token(held.Token).Context(ctx)).Get(); err != nil {
-	  		log.Printf("release the lock: %v", err)
-	  		return
-	  	}
-	  
-	  }</span>
-	<input type='checkbox' class="fold" id="example-3-fold-content"><label for="example-3-fold-content">ErrTransactionConflict</label><span id='example-3-fold-content-items' class="fold-items">
-	  {
-	  	client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	  		Address:  instanceAddr,
-	  		User:     userName,
-	  		Password: userPassword,
-	  	}, tarantool.Opts{})
-	  	if err != nil {
-	  		log.Printf("connect to the dlm instance: %v", err)
-	  		return
-	  	}
-	  	defer func() { _ = client.Close() }()
-	  
-	  	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	  	defer cancel()
-	  
-	  	var held dlm.AcquireResult
-	  	if err := client.Do(dlm.NewAcquire("example-conflict", 60).Context(ctx)).GetTyped(&amp;held); err != nil {
-	  		log.Printf("acquire the lock: %v", err)
-	  		return
-	  	}
-	  
-	  	const attempts = 3
-	  	var renewed dlm.AcquireResult
-	  	for range attempts {
-	  		err = client.Do(dlm.NewAcquire("example-conflict", 60).Token(held.Token).Context(ctx)).GetTyped(&amp;renewed)
-	  		if !errors.Is(err, dlm.ErrTransactionConflict) {
-	  			break
-	  		}
-	  	}
-	  	switch {
-	  	case err == nil:
-	  		fmt.Println("lease renewed:", renewed.Token == held.Token)
-	  	case errors.Is(err, dlm.ErrTransactionConflict):
-	  		fmt.Println("the lock decision kept losing the race")
-	  	default:
-	  		log.Printf("refresh the lease: %v", err)
-	  		return
-	  	}
-	  
-	  	if _, err := client.Do(dlm.NewRelease("example-conflict").Token(held.Token).Context(ctx)).Get(); err != nil {
-	  		log.Printf("release the lock: %v", err)
-	  		return
-	  	}
-	  
-	  }</span>
-	<input type='checkbox' class="fold" id="example-4-fold-content"><label for="example-4-fold-content">Error_IsRepeatable</label><span id='example-4-fold-content-items' class="fold-items">
-	  {
-	  	client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	  		Address:  instanceAddr,
-	  		User:     userName,
-	  		Password: userPassword,
-	  	}, tarantool.Opts{})
-	  	if err != nil {
-	  		log.Printf("connect to the dlm instance: %v", err)
-	  		return
-	  	}
-	  	defer func() { _ = client.Close() }()
-	  
-	  	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	  	defer cancel()
-	  
-	  	var held dlm.AcquireResult
-	  	if err := client.Do(dlm.NewAcquire("example-repeatable", 60).Context(ctx)).GetTyped(&amp;held); err != nil {
-	  		log.Printf("acquire the lock: %v", err)
-	  		return
-	  	}
-	  
-	  	_, err = client.Do(dlm.NewAcquire("example-repeatable", 60).Token("someone-else").Context(ctx)).Get()
-	  
-	  	if kind, ok := errors.AsType[*dlm.Error](err); ok {
-	  		fmt.Println(kind.Type, kind.IsRepeatable())
-	  	}
-	  
-	  }</span>
-	<input type='checkbox' class="fold" id="example-5-fold-content"><label for="example-5-fold-content">NewRelease</label><span id='example-5-fold-content-items' class="fold-items">
-	  {
-	  	client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
-	  		Address:  instanceAddr,
-	  		User:     userName,
-	  		Password: userPassword,
-	  	}, tarantool.Opts{})
-	  	if err != nil {
-	  		log.Printf("connect to the dlm instance: %v", err)
-	  		return
-	  	}
-	  	defer func() { _ = client.Close() }()
-	  
-	  	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	  	defer cancel()
-	  
-	  	var held dlm.AcquireResult
-	  	if err := client.Do(dlm.NewAcquire("example-release", 60).Context(ctx)).GetTyped(&amp;held); err != nil {
-	  		log.Printf("acquire the lock: %v", err)
-	  		return
-	  	}
-	  
-	  	_, err = client.Do(dlm.NewRelease("example-release").Token("someone-else").Context(ctx)).Get()
-	  	fmt.Println("stale token:", errors.Is(err, dlm.ErrStaleToken))
-	  
-	  	if _, err := client.Do(dlm.NewRelease("example-release").Token(held.Token).Context(ctx)).Get(); err != nil {
-	  		log.Printf("release the lock: %v", err)
-	  		return
-	  	}
-	  
-	  }</span>
+  </button>
 </div>
-<div id="exported-types"><span class="title">Package-Level Type Names<span class="title-stat"><i> (total 4)</i></span></span>
 
-<div id="exported-types-buttons" class="js-on">	/* sort by: <label id="sort-types-by-alphabet" class="button">alphabet</label> | <label id="sort-types-by-popularity" class="button">popularity</label> */</div><div class="anchor type-res" id="name-Acquire" data-popularity="750">	<input type='checkbox' class="fold" id="Acquire-fold-content"><label for="Acquire-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L44">Acquire</a> <i>(struct)</i></label><span id='Acquire-fold-content-docs' class="fold-docs">
-<span class="md-text">		Acquire builds a dlm.acquire CALL: take the named lock for
-		ttl seconds, refresh the lease when Token carries the token that
-		already holds the lock, wait up to Timeout (whole seconds, a
-		sub-second duration rounds up) for a conflicting holder to let go.</span>
+          <ul class="go-Header-menu">
+            <li class="go-Header-menuItem">
+              <a class="js-desktop-menu-hover" href="#" data-gtmc="nav link">
+                Why Go
+                <img class="go-Icon" height="24" width="24" src="/static/shared/icon/arrow_drop_down_gm_grey_24dp.svg" alt="submenu dropdown icon">
+              </a>
+              <ul class="go-Header-submenu go-Header-submenu--why js-desktop-submenu-hover" aria-label="submenu">
+                  <li class="go-Header-submenuItem">
+                    <div>
+                      <a href="https://go.dev/solutions#case-studies">
+                        <span>Case Studies</span>
+                      </a>
+                    </div>
+                    <p>Common problems companies solve with Go</p>
+                  </li>
+                  <li class="go-Header-submenuItem">
+                    <div>
+                      <a href="https://go.dev/solutions#use-cases">
+                        <span>Use Cases</span>
+                      </a>
+                    </div>
+                    <p>Stories about how and why companies use Go</p>
+                  </li>
+                  <li class="go-Header-submenuItem">
+                    <div>
+                      <a href="https://go.dev/security/">
+                        <span>Security</span>
+                      </a>
+                    </div>
+                    <p>How Go can help keep you secure by default</p>
+                  </li>
+              </ul>
+            </li>
+            <li class="go-Header-menuItem">
+              <a href="https://go.dev/learn/" data-gtmc="nav link">Learn</a>
+            </li>
+            <li class="go-Header-menuItem">
+              <a class="js-desktop-menu-hover" href="#" data-gtmc="nav link">
+                Docs
+                <img class="go-Icon" height="24" width="24" src="/static/shared/icon/arrow_drop_down_gm_grey_24dp.svg" alt="submenu dropdown icon">
+              </a>
+              <ul class="go-Header-submenu go-Header-submenu--docs js-desktop-submenu-hover" aria-label="submenu">
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/doc/effective_go">
+                      <span>Effective Go</span>
+                    </a>
+                  </div>
+                  <p>Tips for writing clear, performant, and idiomatic Go code</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/doc/">
+                      <span>Go User Manual</span>
+                    </a>
+                  </div>
+                  <p>A complete introduction to building software with Go</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://pkg.go.dev/std">
+                      <span>Standard library</span>
+                    </a>
+                  </div>
+                  <p>Reference documentation for Go's standard library</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/doc/devel/release">
+                      <span>Release Notes</span>
+                    </a>
+                  </div>
+                  <p>Learn what's new in each Go release</p>
+                </li>
+              </ul>
+            </li>
+            <li class="go-Header-menuItem go-Header-menuItem--active">
+              <a href="https://pkg.go.dev/" data-gtmc="nav link">Packages</a>
+            </li>
+            <li class="go-Header-menuItem">
+              <a class="js-desktop-menu-hover" href="#" data-gtmc="nav link">
+                Community
+                <img class="go-Icon" height="24" width="24" src="/static/shared/icon/arrow_drop_down_gm_grey_24dp.svg" alt="submenu dropdown icon">
+              </a>
+              <ul class="go-Header-submenu go-Header-submenu--community js-desktop-submenu-hover" aria-label="submenu">
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/talks/">
+                      <span>Recorded Talks</span>
+                    </a>
+                  </div>
+                  <p>Videos from prior events</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://www.meetup.com/pro/go">
+                      <span>Meetups</span>
+                      <i class="material-icons">
+                        <img class="go-Icon" height="24" width="24"
+                            src="/static/shared/icon/launch_gm_grey_24dp.svg" alt="">
+                      </i>
+                    </a>
+                  </div>
+                  <p>Meet other local Go developers</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://github.com/golang/go/wiki/Conferences">
+                      <span>Conferences</span>
+                      <i class="material-icons">
+                        <img class="go-Icon" height="24" width="24"
+                            src="/static/shared/icon/launch_gm_grey_24dp.svg" alt="">
+                      </i>
+                    </a>
+                  </div>
+                  <p>Learn and network with Go developers from around the world</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/blog">
+                      <span>Go blog</span>
+                    </a>
+                  </div>
+                  <p>The Go project's official blog.</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/help">
+                      <span>Go project</span>
+                    </a>
+                  </div>
+                  <p>Get help and stay informed from Go</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    Get connected
+                  </div>
+                  <p></p>
+                  <div class="go-Header-socialIcons">
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with google-groups (Opens in new window)"
+                        title="Get connected with google-groups (Opens in new window)"
+                        href="https://groups.google.com/g/golang-nuts">
+                        <img src="/static/shared/logo/social/google-groups.svg" />
+                      </a>
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with github (Opens in new window)"
+                        title="Get connected with github (Opens in new window)"
+                        href="https://github.com/golang">
+                        <img src="/static/shared/logo/social/github.svg" />
+                      </a>
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with twitter (Opens in new window)"
+                        title="Get connected with twitter (Opens in new window)"
+                        href="https://twitter.com/golang">
+                        <img src="/static/shared/logo/social/twitter.svg" />
+                      </a>
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with reddit (Opens in new window)"
+                        title="Get connected with reddit (Opens in new window)"
+                        href="https://www.reddit.com/r/golang/">
+                        <img src="/static/shared/logo/social/reddit.svg" />
+                      </a>
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with slack (Opens in new window)"
+                        title="Get connected with slack (Opens in new window)"
+                        href="https://invite.slack.golangbridge.org/">
+                        <img src="/static/shared/logo/social/slack.svg" />
+                      </a>
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with stack-overflow (Opens in new window)"
+                        title=""
+                        href="https://stackoverflow.com/collectives/go">
+                        <img src="/static/shared/logo/social/stack-overflow.svg" />
+                      </a>
+                  </div>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          <button class="go-Header-navOpen js-headerMenuButton go-Header-navOpen--white" data-gtmc="nav button" aria-label="Open navigation">
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <aside class="go-NavigationDrawer js-header">
+    <nav class="go-NavigationDrawer-nav">
+      <div class="go-NavigationDrawer-header">
+        <a href="https://go.dev/">
+          <img class="go-NavigationDrawer-logo" src="/static/shared/logo/go-blue.svg" alt="Go.">
+        </a>
+      </div>
+      <ul class="go-NavigationDrawer-list">
+          <li class="go-NavigationDrawer-listItem js-mobile-subnav-trigger go-NavigationDrawer-hasSubnav">
+            <a href="#">
+              <span>Why Go</span>
+              <i class="material-icons">
+                <img class="go-Icon" height="24" width="24"
+                  src="/static/shared/icon/navigate_next_gm_grey_24dp.svg" alt="">
+              </i>
+            </a>
 
-		<input type='checkbox' class="fold" id="Acquire-fold-methods"><label for="Acquire-fold-methods">Methods (<i>total 8</i>)</label><span id='Acquire-fold-methods-items' class="fold-items"><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Async"><label for="Acquire-fold-method-Async">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L94">Async</a>() <a href="pkg/builtin.html#name-bool">bool</a></label><span id='Acquire-fold-method-Async-docs' class="fold-docs">
-<span class="md-text">				Async reports that the request expects a response.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Body"><label for="Acquire-fold-method-Body">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L129">Body</a>(_ <a href="pkg/github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="pkg/github.com/tarantool/go-tarantool/v3.html#name-SchemaResolver">SchemaResolver</a>, enc *<a href="pkg/github.com/vmihailenco/msgpack/v5.html">msgpack</a>.<a href="pkg/github.com/vmihailenco/msgpack/v5.html#name-Encoder">Encoder</a>) <a href="pkg/builtin.html#name-error">error</a></label><span id='Acquire-fold-method-Body-docs' class="fold-docs">
-<span class="md-text">				Body fills an msgpack.Encoder with a request body.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Context"><label for="Acquire-fold-method-Context">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L78">Context</a>(ctx <a href="pkg/context.html">context</a>.<a href="pkg/context.html#name-Context">Context</a>) <b>Acquire</b></label><span id='Acquire-fold-method-Context-docs' class="fold-docs">
-<span class="md-text">				Context sets the context the request lifetime is bound to.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Ctx"><label for="Acquire-fold-method-Ctx">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L89">Ctx</a>() <a href="pkg/context.html">context</a>.<a href="pkg/context.html#name-Context">Context</a></label><span id='Acquire-fold-method-Ctx-docs' class="fold-docs">
-<span class="md-text">				Ctx returns the context the request lifetime is bound to.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Response"><label for="Acquire-fold-method-Response">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L120">Response</a>(header <a href="pkg/github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="pkg/github.com/tarantool/go-tarantool/v3.html#name-Header">Header</a>, body <a href="pkg/io.html">io</a>.<a href="pkg/io.html#name-Reader">Reader</a>) (<a href="pkg/github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="pkg/github.com/tarantool/go-tarantool/v3.html#name-Response">Response</a>, <a href="pkg/builtin.html#name-error">error</a>)</label><span id='Acquire-fold-method-Response-docs' class="fold-docs">
-<span class="md-text">				Response creates a response for the request.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Timeout"><label for="Acquire-fold-method-Timeout">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L72">Timeout</a>(timeout <a href="pkg/time.html">time</a>.<a href="pkg/time.html#name-Duration">Duration</a>) <b>Acquire</b></label><span id='Acquire-fold-method-Timeout-docs' class="fold-docs">
-<span class="md-text">				Timeout sets how long a conflicting acquire waits for the lock to
-				free, Go-style as a time.Duration. The server meters waits in
-				whole seconds, so a positive duration rounds up to the next second
-				and zero means one attempt, like no timeout at all. A refresh
-				never waits, whatever the timeout.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Token"><label for="Acquire-fold-method-Token">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L62">Token</a>(token <a href="pkg/builtin.html#name-string">string</a>) <b>Acquire</b></label><span id='Acquire-fold-method-Token-docs' class="fold-docs">
-<span class="md-text">				Token sets the token to fence with. The token that already holds
-				the lock refreshes its lease; any other token can only end in the
-				server's conflict or stale-token answers. The token is passed back
-				verbatim, byte for byte.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Acquire-fold-method-Type"><label for="Acquire-fold-method-Type">( Acquire) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L84">Type</a>() <a href="pkg/github.com/tarantool/go-iproto.html">iproto</a>.<a href="pkg/github.com/tarantool/go-iproto.html#name-Type">Type</a></label><span id='Acquire-fold-method-Type-docs' class="fold-docs">
-<span class="md-text">				Type returns the IPROTO type of the request.</span>
-</span></span></span>
-		<input type='checkbox' class="fold" id="Acquire-fold-impls"><label for="Acquire-fold-impls">Implements (<i>at least one exported</i>)</label><span id='Acquire-fold-impls-items' class="fold-items"><span>
-			 Acquire : github.com/tarantool/go-tarantool/v3.<a href="pkg/github.com/tarantool/go-tarantool/v3.html#name-Request">Request</a></span></span>
-		<input type='checkbox' class="fold" id="Acquire-fold-results"><label for="Acquire-fold-results">As Outputs Of (<i>at least 4</i>)</label><span id='Acquire-fold-results-items' class="fold-items"><span>
-			func <a href="#name-NewAcquire">NewAcquire</a>(name <a href="pkg/builtin.html#name-string">string</a>, ttl <a href="pkg/builtin.html#name-uint64">uint64</a>) <b>Acquire</b></span><span>
-			func Acquire.<a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L78">Context</a>(ctx <a href="pkg/context.html">context</a>.<a href="pkg/context.html#name-Context">Context</a>) <b>Acquire</b></span><span>
-			func Acquire.<a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L72">Timeout</a>(timeout <a href="pkg/time.html">time</a>.<a href="pkg/time.html#name-Duration">Duration</a>) <b>Acquire</b></span><span>
-			func Acquire.<a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L62">Token</a>(token <a href="pkg/builtin.html#name-string">string</a>) <b>Acquire</b></span></span>
+            <div class="go-NavigationDrawer go-NavigationDrawer-submenuItem">
+              <div class="go-NavigationDrawer-nav">
+                <div class="go-NavigationDrawer-header">
+                  <a href="#">
+                    <i class="material-icons">
+                      <img class="go-Icon" height="24" width="24"
+                        src="/static/shared/icon/navigate_before_gm_grey_24dp.svg" alt="">
+                      </i>
+                      Why Go
+                  </a>
+                </div>
+                <ul class="go-NavigationDrawer-list">
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/solutions#case-studies">
+                      Case Studies
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/solutions#use-cases">
+                      Use Cases
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/security/">
+                      Security
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </li>
+          <li class="go-NavigationDrawer-listItem">
+            <a href="https://go.dev/learn/">Learn</a>
+          </li>
+          <li class="go-NavigationDrawer-listItem js-mobile-subnav-trigger go-NavigationDrawer-hasSubnav">
+            <a href="#">
+              <span>Docs</span>
+              <i class="material-icons">
+                <img class="go-Icon" height="24" width="24"
+                  src="/static/shared/icon/navigate_next_gm_grey_24dp.svg" alt="">
+              </i>
+            </a>
 
-</span></div><div class="anchor type-res" id="name-AcquireResult" data-popularity="100">	<input type='checkbox' class="fold" id="AcquireResult-fold-content"><label for="AcquireResult-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L305">AcquireResult</a> <i>(struct)</i></label><span id='AcquireResult-fold-content-docs' class="fold-docs">
-<span class="md-text">		AcquireResult is the dlm.acquire answer: the token that now holds
-		the lock. Read it from a Future with GetTyped.</span>
+            <div class="go-NavigationDrawer go-NavigationDrawer-submenuItem">
+              <div class="go-NavigationDrawer-nav">
+                <div class="go-NavigationDrawer-header">
+                  <a href="#"><i class="material-icons">
+                    <img class="go-Icon" height="24" width="24"
+                      src="/static/shared/icon/navigate_before_gm_grey_24dp.svg" alt="">
+                    </i>
+                    Docs
+                  </a>
+                </div>
+                <ul class="go-NavigationDrawer-list">
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/doc/effective_go">
+                      Effective Go
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/doc/">
+                      Go User Manual
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://pkg.go.dev/std">
+                      Standard library
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/doc/devel/release">
+                      Release Notes
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </li>
+          <li class="go-NavigationDrawer-listItem go-NavigationDrawer-listItem--active">
+            <a href="https://pkg.go.dev/">Packages</a>
+          </li>
+          <li class="go-NavigationDrawer-listItem js-mobile-subnav-trigger go-NavigationDrawer-hasSubnav">
+            <a href="#">
+              <span>Community</span>
+              <i class="material-icons">
+                <img class="go-Icon" height="24" width="24"
+                  src="/static/shared/icon/navigate_next_gm_grey_24dp.svg" alt="">
+              </i>
+            </a>
+            <div class="go-NavigationDrawer go-NavigationDrawer-submenuItem">
+              <div class="go-NavigationDrawer-nav">
+                <div class="go-NavigationDrawer-header">
+                  <a href="#">
+                    <i class="material-icons">
+                      <img class="go-Icon" height="24" width="24"
+                        src="/static/shared/icon/navigate_before_gm_grey_24dp.svg" alt="">
+                    </i>
+                    Community
+                  </a>
+                </div>
+                <ul class="go-NavigationDrawer-list">
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/talks/">
+                      Recorded Talks
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://www.meetup.com/pro/go">
+                      Meetups
+                      <i class="material-icons">
+                      <img class="go-Icon" height="24" width="24"
+                          src="/static/shared/icon/launch_gm_grey_24dp.svg" alt="">
+                      </i>
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://github.com/golang/go/wiki/Conferences">
+                      Conferences
+                      <i class="material-icons">
+                        <img class="go-Icon" height="24" width="24" src="/static/shared/icon/launch_gm_grey_24dp.svg" alt="">
+                      </i>
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/blog">
+                      Go blog
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/help">
+                      Go project
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <div>Get connected</div>
+                    <div class="go-Header-socialIcons">
+                        <a class="go-Header-socialIcon" href="https://groups.google.com/g/golang-nuts"><img src="/static/shared/logo/social/google-groups.svg" /></a>
+                        <a class="go-Header-socialIcon" href="https://github.com/golang"><img src="/static/shared/logo/social/github.svg" /></a>
+                        <a class="go-Header-socialIcon" href="https://twitter.com/golang"><img src="/static/shared/logo/social/twitter.svg" /></a>
+                        <a class="go-Header-socialIcon" href="https://www.reddit.com/r/golang/"><img src="/static/shared/logo/social/reddit.svg" /></a>
+                        <a class="go-Header-socialIcon" href="https://invite.slack.golangbridge.org/"><img src="/static/shared/logo/social/slack.svg" /></a>
+                        <a class="go-Header-socialIcon" href="https://stackoverflow.com/collectives/go"><img src="/static/shared/logo/social/stack-overflow.svg" /></a>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </li>
+      </ul>
+    </nav>
+  </aside>
+  <div class="go-NavigationDrawer-scrim js-scrim" role="presentation"></div>
 
-		<input type='checkbox' class="fold" id="AcquireResult-fold-fields"><label for="AcquireResult-fold-fields">Fields (<i>only one</i>)</label><span id='AcquireResult-fold-fields-items' class="fold-items"><span>
-			<span class="nodocs"><a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L306">Token</a> <i><a href="pkg/builtin.html#name-string">string</a></i></span></span></span>
-		<input type='checkbox' class="fold" id="AcquireResult-fold-methods"><label for="AcquireResult-fold-methods">Methods (<i>only one</i>)</label><span id='AcquireResult-fold-methods-items' class="fold-items"><span>
-			<input type='checkbox' class="fold" id="AcquireResult-fold-method-DecodeMsgpack"><label for="AcquireResult-fold-method-DecodeMsgpack">(*AcquireResult) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L311">DecodeMsgpack</a>(dec *<a href="pkg/github.com/vmihailenco/msgpack/v5.html">msgpack</a>.<a href="pkg/github.com/vmihailenco/msgpack/v5.html#name-Decoder">Decoder</a>) <a href="pkg/builtin.html#name-error">error</a></label><span id='AcquireResult-fold-method-DecodeMsgpack-docs' class="fold-docs">
-<span class="md-text">				DecodeMsgpack decodes the CALL answer: an array of one map whose
-				token entry carries the holding token.</span>
-</span></span></span>
-		<input type='checkbox' class="fold" id="AcquireResult-fold-impls"><label for="AcquireResult-fold-impls">Implements (<i>at least one exported</i>)</label><span id='AcquireResult-fold-impls-items' class="fold-items"><span>
-			*AcquireResult : github.com/vmihailenco/msgpack/v5.<a href="pkg/github.com/vmihailenco/msgpack/v5.html#name-CustomDecoder">CustomDecoder</a></span></span>
+    
+  <main class="go-Main" id="main-content">
+    <div class="go-Main-banner" role="alert"></div>
+    <header class="go-Main-header js-mainHeader">
+  
+  
+  <nav class="go-Main-headerBreadcrumb go-Breadcrumb" aria-label="Breadcrumb" data-test-id="UnitHeader-breadcrumb">
+    <ol>
+      
+        
+          <li data-test-id="UnitHeader-breadcrumbItem">
+            <a href="https://pkg.go.dev/" data-gtmc="breadcrumb link">Discover Packages</a>
+          </li>
+        
+        <li>
+          <a href="index.html" data-gtmc="breadcrumb link" aria-current="location"
+              data-test-id="UnitHeader-breadcrumbCurrent">
+            github.com/oleg-jukovec/go-dlm
+          </a>
+          
+            <button
+              class="go-Button go-Button--inline go-Clipboard js-clipboard"
+              title="Copy path to clipboard.&#10;&#10;github.com/oleg-jukovec/go-dlm"
+              aria-label="Copy Path to Clipboard"
+              data-to-copy="github.com/oleg-jukovec/go-dlm"
+              data-gtmc="breadcrumbs button"
+            >
+              <img
+                class="go-Icon go-Icon--accented"
+                height="24"
+                width="24"
+                src="/static/shared/icon/content_copy_gm_grey_24dp.svg"
+                alt=""
+              >
+            </button>
+          
+        
+      </li>
+    </ol>
+  </nav>
 
-</span></div><div class="anchor type-res" id="name-Error" data-popularity="265">	<input type='checkbox' class="fold" id="Error-fold-content"><label for="Error-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L28">Error</a> <i>(struct)</i></label><span id='Error-fold-content-docs' class="fold-docs">
-<span class="md-text">		Error mirrors one classified answer of the dlm server: a kind of
-		the role's public API - the kind's name under the DLM_ prefix and
-		its wire code, the pair dlm/errors.lua publishes - or the one core
-		error the client classifies, the transaction conflict under the
-		core's own name and code. A server answer of a classified pair
-		surfaces from a Future as an Error carrying that pair and the
-		server's message; match answers with errors.Is against the Err*
-		values below. The pair identifies the answer; the message is for
-		humans and is never matched.
-		
-		Extract an answer with errors.As: var e *Error; errors.As(err, &amp;e)
-		matches any *Error in the wrap chain by its concrete type, whatever
-		pair it carries, and survives fmt.Errorf wraps like errors.Is
-		does; Unwrap keeps the connector's ServerError reachable the same
-		way. The type defines no As hook: assignability already matches
-		everything an *Error is, and the one finer rule the package
-		defines - the whole-pair match - lives in Is for errors.Is; a hook
-		would put one decision on two idioms.</span>
+  <div class="go-Main-headerContent">
+    
+  <div class="go-Main-headerTitle js-stickyHeader">
+    <a class="go-Main-headerLogo" href="https://pkg.go.dev/" aria-hidden="true" tabindex="-1" data-gtmc="header link" aria-label="Link to Go Homepage">
+      <img height="78" width="207" src="/static/shared/logo/go-blue.svg" alt="Go">
+    </a>
+    <h1 class="UnitHeader-titleHeading" data-test-id="UnitHeader-title">dlm</h1>
+    
+      <span class="go-Chip go-Chip--inverted">package</span>
+    
+      <span class="go-Chip go-Chip--inverted">module</span>
+    
+    
+      
+        <button
+          class="go-Button go-Button--inline go-Clipboard js-clipboard"
+          title="Copy path to clipboard.&#10;&#10;github.com/oleg-jukovec/go-dlm"
+          aria-label="Copy Path to Clipboard"
+          data-to-copy="github.com/oleg-jukovec/go-dlm"
+          data-gtmc="title button"
+          tabindex="-1"
+        >
+          <img
+            class="go-Icon go-Icon--accented"
+            height="24"
+            width="24"
+            src="/static/shared/icon/content_copy_gm_grey_24dp.svg"
+            alt=""
+          />
+        </button>
+      
+    
+  </div>
 
-		<input type='checkbox' class="fold" id="Error-fold-fields"><label for="Error-fold-fields">Fields (<i>total 3</i>)</label><span id='Error-fold-fields-items' class="fold-items"><span>
-			<input type='checkbox' class="fold" id="Error-fold-field-Code"><label for="Error-fold-field-Code"><a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L35">Code</a> <i><a href="pkg/builtin.html#name-uint64">uint64</a></i></label><span id='Error-fold-field-Code-docs' class="fold-docs">
-<span class="md-text">				Code is the wire code: 0x444C4D - 'DLM' in ASCII - plus the
-				kind's ordinal for a dlm kind, or the core's own error-code
-				number for the transaction conflict.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Error-fold-field-Msg"><label for="Error-fold-field-Msg"><a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L38">Msg</a> <i><a href="pkg/builtin.html#name-string">string</a></i></label><span id='Error-fold-field-Msg-docs' class="fold-docs">
-<span class="md-text">				Msg is the server's human-readable reason, empty on the kind
-				values themselves.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Error-fold-field-Type"><label for="Error-fold-field-Type"><a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L31">Type</a> <i><a href="pkg/builtin.html#name-string">string</a></i></label><span id='Error-fold-field-Type-docs' class="fold-docs">
-<span class="md-text">				Type is the answer's name: a dlm kind's name like "DLM_IN_USE",
-				or the core's "ClientError" on a transaction conflict.</span>
-</span></span></span>
-		<input type='checkbox' class="fold" id="Error-fold-methods"><label for="Error-fold-methods">Methods (<i>total 4</i>)</label><span id='Error-fold-methods-items' class="fold-items"><span>
-			<input type='checkbox' class="fold" id="Error-fold-method-Error"><label for="Error-fold-method-Error">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L98">Error</a>() <a href="pkg/builtin.html#name-string">string</a></label><span id='Error-fold-method-Error-docs' class="fold-docs">
-<span class="md-text">				Error formats the kind's name and, when the error carries the
-				server's answer, the server's message: "DLM_IN_USE: lock \"x\" is
-				held". A kind value formats as its bare name.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Error-fold-method-Is"><label for="Error-fold-method-Is">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L116">Is</a>(target <a href="pkg/builtin.html#name-error">error</a>) <a href="pkg/builtin.html#name-bool">bool</a></label><span id='Error-fold-method-Is-docs' class="fold-docs">
-<span class="md-text">				Is reports whether target is an Error with the same type and code
-				pair, in either direction: errors.Is(serverAnswer, dlm.ErrInUse)
-				and errors.Is(dlm.ErrInUse, samePair) both match. The message
-				never takes part, and an error wearing only one half of a pair - a
-				foreign name or a foreign code - does not match.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Error-fold-method-IsRepeatable"><label for="Error-fold-method-IsRepeatable">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L129">IsRepeatable</a>() <a href="pkg/builtin.html#name-bool">bool</a></label><span id='Error-fold-method-IsRepeatable-docs' class="fold-docs">
-<span class="md-text">				IsRepeatable reports whether re-sending the same request,
-				unchanged, can end differently - the answer is a lost attempt that
-				granted, refreshed or deleted nothing, not a verdict or a refusal.
-				Only the transaction conflict qualifies: every kind asks for a
-				remedy other than the same request again. The property rides the
-				type-and-code pair, message-blind like Is, on the Err* values and
-				on mirrored answers alike; an unclassified pair is not repeatable.
-				Reach it with errors.As.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Error-fold-method-Unwrap"><label for="Error-fold-method-Unwrap">(*Error) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L107">Unwrap</a>() <a href="pkg/builtin.html#name-error">error</a></label><span id='Error-fold-method-Unwrap-docs' class="fold-docs">
-<span class="md-text">				Unwrap exposes the connector's ServerError the answer arrived in.
-				A kind value wraps nothing.</span>
-</span></span></span>
-		<input type='checkbox' class="fold" id="Error-fold-impls"><label for="Error-fold-impls">Implements (<i>at least one exported</i>)</label><span id='Error-fold-impls-items' class="fold-items"><span>
-			*Error : <a href="pkg/builtin.html#name-error">error</a></span></span>
-		<input type='checkbox' class="fold" id="Error-fold-values"><label for="Error-fold-values">As Types Of (<i>total 7</i>)</label><span id='Error-fold-values-items' class="fold-items"><span>
-			  var <a href="#name-ErrIllegalParams">ErrIllegalParams</a> *Error</span><span>
-			  var <a href="#name-ErrInUse">ErrInUse</a> *Error</span><span>
-			  var <a href="#name-ErrNotFound">ErrNotFound</a> *Error</span><span>
-			  var <a href="#name-ErrNotInitialized">ErrNotInitialized</a> *Error</span><span>
-			  var <a href="#name-ErrReadOnly">ErrReadOnly</a> *Error</span><span>
-			  var <a href="#name-ErrStaleToken">ErrStaleToken</a> *Error</span><span>
-			  var <a href="#name-ErrTransactionConflict">ErrTransactionConflict</a> *Error</span></span>
+    
+  </div>
 
-</span></div><div class="anchor type-res" id="name-Release" data-popularity="625">	<input type='checkbox' class="fold" id="Release-fold-content"><label for="Release-fold-content"> type <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L214">Release</a> <i>(struct)</i></label><span id='Release-fold-content-docs' class="fold-docs">
-<span class="md-text">		Release builds a dlm.release CALL: delete the named lock
-		when Token is the one that holds it. Without a token the release
-		carries the server's NULL token and can only end in the server's
-		stale-token or not-found answers.</span>
+</header>
+    
+    <nav class="go-Main-nav go-Main-nav--sticky js-mainNav" aria-label="Outline">
+  <div class="go-Main-navDesktop">
+    
+  <div class="UnitOutline-jumpTo">
+    <button class="UnitOutline-jumpToInput go-ShortcutKey js-jumpToInput"
+        aria-controls="jump-to-modal"
+        aria-label="Open Jump to Identifier"
+        data-shortcut="f"
+        data-shortcut-alt="find"
+        data-test-id="jump-to-button" data-gtmc="outline button">
+      Jump to ...
+    </button>
+  </div>
+  <ul class="go-Tree js-tree" role="tree" aria-label="Outline">
+    
+      <li class="js-readmeOutline">
+        <a href="#section-readme" data-gtmc="outline link">
+          README
+        </a>
+        
+  <ul id="readme-outline">
+    
+      <li>
+        <a href="#readme-table-of-contents" data-gtmc="readme outline link">
+          Table of contents
+        </a>
+         
+      </li>
+    
+      <li>
+        <a href="#readme-requirements" data-gtmc="readme outline link">
+          Requirements
+        </a>
+         
+      </li>
+    
+      <li>
+        <a href="#readme-install" data-gtmc="readme outline link">
+          Install
+        </a>
+         
+      </li>
+    
+      <li>
+        <a href="#readme-usage" data-gtmc="readme outline link">
+          Usage
+        </a>
+         
+      </li>
+    
+      <li>
+        <a href="#readme-errors" data-gtmc="readme outline link">
+          Errors
+        </a>
+         
+      </li>
+    
+      <li>
+        <a href="#readme-api" data-gtmc="readme outline link">
+          API
+        </a>
+         
+      </li>
+    
+      <li>
+        <a href="#readme-license" data-gtmc="readme outline link">
+          License
+        </a>
+         
+      </li>
+     
+  </ul>
 
-		<input type='checkbox' class="fold" id="Release-fold-methods"><label for="Release-fold-methods">Methods (<i>total 7</i>)</label><span id='Release-fold-methods-items' class="fold-items"><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Async"><label for="Release-fold-method-Async">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L249">Async</a>() <a href="pkg/builtin.html#name-bool">bool</a></label><span id='Release-fold-method-Async-docs' class="fold-docs">
-<span class="md-text">				Async reports that the request expects a response.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Body"><label for="Release-fold-method-Body">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L263">Body</a>(_ <a href="pkg/github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="pkg/github.com/tarantool/go-tarantool/v3.html#name-SchemaResolver">SchemaResolver</a>, enc *<a href="pkg/github.com/vmihailenco/msgpack/v5.html">msgpack</a>.<a href="pkg/github.com/vmihailenco/msgpack/v5.html#name-Encoder">Encoder</a>) <a href="pkg/builtin.html#name-error">error</a></label><span id='Release-fold-method-Body-docs' class="fold-docs">
-<span class="md-text">				Body fills an msgpack.Encoder with a request body.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Context"><label for="Release-fold-method-Context">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L233">Context</a>(ctx <a href="pkg/context.html">context</a>.<a href="pkg/context.html#name-Context">Context</a>) <b>Release</b></label><span id='Release-fold-method-Context-docs' class="fold-docs">
-<span class="md-text">				Context sets the context the request lifetime is bound to.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Ctx"><label for="Release-fold-method-Ctx">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L244">Ctx</a>() <a href="pkg/context.html">context</a>.<a href="pkg/context.html#name-Context">Context</a></label><span id='Release-fold-method-Ctx-docs' class="fold-docs">
-<span class="md-text">				Ctx returns the context the request lifetime is bound to.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Response"><label for="Release-fold-method-Response">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L254">Response</a>(header <a href="pkg/github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="pkg/github.com/tarantool/go-tarantool/v3.html#name-Header">Header</a>, body <a href="pkg/io.html">io</a>.<a href="pkg/io.html#name-Reader">Reader</a>) (<a href="pkg/github.com/tarantool/go-tarantool/v3.html">tarantool</a>.<a href="pkg/github.com/tarantool/go-tarantool/v3.html#name-Response">Response</a>, <a href="pkg/builtin.html#name-error">error</a>)</label><span id='Release-fold-method-Response-docs' class="fold-docs">
-<span class="md-text">				Response creates a response for the request.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Token"><label for="Release-fold-method-Token">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L227">Token</a>(token <a href="pkg/builtin.html#name-string">string</a>) <b>Release</b></label><span id='Release-fold-method-Token-docs' class="fold-docs">
-<span class="md-text">				Token sets the token to release with. Only the token that
-				currently holds the lock deletes it.</span>
-</span></span><span>
-			<input type='checkbox' class="fold" id="Release-fold-method-Type"><label for="Release-fold-method-Type">( Release) <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L239">Type</a>() <a href="pkg/github.com/tarantool/go-iproto.html">iproto</a>.<a href="pkg/github.com/tarantool/go-iproto.html#name-Type">Type</a></label><span id='Release-fold-method-Type-docs' class="fold-docs">
-<span class="md-text">				Type returns the IPROTO type of the request.</span>
-</span></span></span>
-		<input type='checkbox' class="fold" id="Release-fold-impls"><label for="Release-fold-impls">Implements (<i>at least one exported</i>)</label><span id='Release-fold-impls-items' class="fold-items"><span>
-			 Release : github.com/tarantool/go-tarantool/v3.<a href="pkg/github.com/tarantool/go-tarantool/v3.html#name-Request">Request</a></span></span>
-		<input type='checkbox' class="fold" id="Release-fold-results"><label for="Release-fold-results">As Outputs Of (<i>at least 3</i>)</label><span id='Release-fold-results-items' class="fold-items"><span>
-			func <a href="#name-NewRelease">NewRelease</a>(name <a href="pkg/builtin.html#name-string">string</a>) <b>Release</b></span><span>
-			func Release.<a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L233">Context</a>(ctx <a href="pkg/context.html">context</a>.<a href="pkg/context.html#name-Context">Context</a>) <b>Release</b></span><span>
-			func Release.<a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L227">Token</a>(token <a href="pkg/builtin.html#name-string">string</a>) <b>Release</b></span></span>
+      </li>
+    
+    
+      <li>
+        <a href="#section-documentation" data-gtmc="outline link">
+          Documentation
+        </a>
+        
+<ul>
+  
+    <li>
+      <a href="#pkg-overview" data-gtmc="doc outline link">Overview</a>
+    </li>
+  <li class="DocNav-overview">
+      <a href="#pkg-index" data-gtmc="doc outline link">
+        Index
+      </a>
+    </li>
+      <li>
+        <a href="#pkg-examples" data-gtmc="doc outline link">
+          Examples
+        </a>
+        <ul>
+            <li>
+              <a href="#example-package" title="Package" data-gtmc="doc outline link">
+                Package
+              </a>
+            </li>
+            <li>
+              <a href="#example-Acquire.Timeout" title="Acquire.Timeout" data-gtmc="doc outline link">
+                Acquire.Timeout
+              </a>
+            </li>
+            <li>
+              <a href="#example-Acquire.Token" title="Acquire.Token" data-gtmc="doc outline link">
+                Acquire.Token
+              </a>
+            </li>
+            <li>
+              <a href="#example-Error.IsRepeatable" title="Error.IsRepeatable" data-gtmc="doc outline link">
+                Error.IsRepeatable
+              </a>
+            </li>
+            <li>
+              <a href="#example-NewRelease" title="NewRelease" data-gtmc="doc outline link">
+                NewRelease
+              </a>
+            </li>
+        </ul>
+      </li>
+    <li class="DocNav-constants">
+      <a href="#pkg-constants" data-gtmc="doc outline link">
+        Constants
+      </a>
+    </li>
+    <li class="DocNav-variables">
+      <a href="#pkg-variables" data-gtmc="doc outline link">
+        Variables
+      </a>
+    </li>
+    <li class="DocNav-functions">
+      <a href="#pkg-functions" data-gtmc="doc outline link">
+        Functions
+      </a>
+      
+    </li>
+    <li class="DocNav-types">
+      <a href="#pkg-types" data-gtmc="doc outline link">
+        Types
+      </a>
+      <ul>
+        
+          
+          <li>
+            <a href="#Acquire" title="type Acquire" data-gtmc="doc outline link">
+              type Acquire
+            </a>
+            
+              <ul>
+                
+                  <li>
+                    <a href="#NewAcquire" title="NewAcquire(name, ttl)"
+                        data-gtmc="doc outline link">
+                      NewAcquire(name, ttl)
+                    </a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="#Acquire.Async" title="(req) Async()"
+                        data-gtmc="doc outline link">
+                      (req) Async()
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Acquire.Body" title="(req) Body(_, enc)"
+                        data-gtmc="doc outline link">
+                      (req) Body(_, enc)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Acquire.Context" title="(req) Context(ctx)"
+                        data-gtmc="doc outline link">
+                      (req) Context(ctx)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Acquire.Ctx" title="(req) Ctx()"
+                        data-gtmc="doc outline link">
+                      (req) Ctx()
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Acquire.Response" title="(req) Response(header, body)"
+                        data-gtmc="doc outline link">
+                      (req) Response(header, body)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Acquire.Timeout" title="(req) Timeout(timeout)"
+                        data-gtmc="doc outline link">
+                      (req) Timeout(timeout)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Acquire.Token" title="(req) Token(token)"
+                        data-gtmc="doc outline link">
+                      (req) Token(token)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Acquire.Type" title="(req) Type()"
+                        data-gtmc="doc outline link">
+                      (req) Type()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#AcquireResult" title="type AcquireResult" data-gtmc="doc outline link">
+              type AcquireResult
+            </a>
+            
+              <ul>
+                
+                
+                  <li>
+                    <a href="#AcquireResult.DecodeMsgpack" title="(res) DecodeMsgpack(dec)"
+                        data-gtmc="doc outline link">
+                      (res) DecodeMsgpack(dec)
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#Error" title="type Error" data-gtmc="doc outline link">
+              type Error
+            </a>
+            
+              <ul>
+                
+                
+                  <li>
+                    <a href="#Error.Error" title="(e) Error()"
+                        data-gtmc="doc outline link">
+                      (e) Error()
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Error.Is" title="(e) Is(target)"
+                        data-gtmc="doc outline link">
+                      (e) Is(target)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Error.IsRepeatable" title="(e) IsRepeatable()"
+                        data-gtmc="doc outline link">
+                      (e) IsRepeatable()
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Error.Unwrap" title="(e) Unwrap()"
+                        data-gtmc="doc outline link">
+                      (e) Unwrap()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#Release" title="type Release" data-gtmc="doc outline link">
+              type Release
+            </a>
+            
+              <ul>
+                
+                  <li>
+                    <a href="#NewRelease" title="NewRelease(name)"
+                        data-gtmc="doc outline link">
+                      NewRelease(name)
+                    </a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="#Release.Async" title="(req) Async()"
+                        data-gtmc="doc outline link">
+                      (req) Async()
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Release.Body" title="(req) Body(_, enc)"
+                        data-gtmc="doc outline link">
+                      (req) Body(_, enc)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Release.Context" title="(req) Context(ctx)"
+                        data-gtmc="doc outline link">
+                      (req) Context(ctx)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Release.Ctx" title="(req) Ctx()"
+                        data-gtmc="doc outline link">
+                      (req) Ctx()
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Release.Response" title="(req) Response(header, body)"
+                        data-gtmc="doc outline link">
+                      (req) Response(header, body)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Release.Token" title="(req) Token(token)"
+                        data-gtmc="doc outline link">
+                      (req) Token(token)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Release.Type" title="(req) Type()"
+                        data-gtmc="doc outline link">
+                      (req) Type()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+         
+      </ul>
+    </li>
+  
+  
+</ul>
 
-</span></div></div>
-<div id="exported-functions"><span class="title">Package-Level Functions<span class="title-stat"><i> (total 2)</i></span></span>
+      </li>
+    
+    
+      <li>
+        <a href="#section-sourcefiles" data-gtmc="outline link">
+          Source Files
+        </a>
+      </li>
+    
+    
+  </ul>
 
-<div class="anchor value-res" id="name-NewAcquire">	<input type='checkbox' class="fold" id="NewAcquire-fold-content"><label for="NewAcquire-fold-content"> func <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L54">NewAcquire</a>(name <a href="pkg/builtin.html#name-string">string</a>, ttl <a href="pkg/builtin.html#name-uint64">uint64</a>) <a href="#name-Acquire">Acquire</a></label><span id='NewAcquire-fold-content-docs' class="fold-docs">
-<span class="md-text">		NewAcquire returns a new Acquire for the lock name
-		and the lease ttl in seconds.</span>
+  </div>
+  <div class="go-Main-navMobile js-mainNavMobile">
+    <label class="go-Label">
+      <select class="go-Select">
+        
+          <option selected disabled>README</option>
+        
+      </select>
+    </label>
+  </div>
+</nav>
+    <article class="go-Main-article js-mainContent">
+  <div class="UnitDetails" data-test-id="UnitDetails" style="display: block;">
+    <div class="UnitDetails-content js-unitDetailsContent" data-test-id="UnitDetails-content">
+      
+        
+  <div class="UnitReadme UnitReadme--expanded js-readme">
+    <h2 class="UnitReadme-title" id="section-readme">
+      <img class="go-Icon" height="24" width="24" src="/static/shared/icon/chrome_reader_mode_gm_grey_24dp.svg" alt="">
+      README
+      <a class="UnitReadme-idLink" href="#section-readme" title="Go to Readme" aria-label="Go to Readme">¶</a>
+    </h2>
+    
+      <div class="UnitReadme-content" data-test-id="Unit-readmeContent">
+        <div class="Overview-readmeContent js-readmeContent"><h3 class="h1" id="readme-go-dlm">go-dlm</h3>
+<p><a href="https://oleg-jukovec.github.io/go-dlm/" rel="nofollow"><img src="https://pkg.go.dev/badge/github.com/oleg-jukovec/go-dlm.svg" alt="Go Reference"/></a>
+<a href="https://oleg-jukovec.github.io/go-dlm/" rel="nofollow"><img src="https://github.com/oleg-jukovec/go-dlm/actions/workflows/docs.yml/badge.svg" alt="docs"/></a>
+<img src="https://raw.githubusercontent.com/oleg-jukovec/go-dlm/badge/coverage.svg" alt="coverage"/>
+<a href="https://github.com/oleg-jukovec/go-dlm/actions/workflows/unit.yml" rel="nofollow"><img src="https://github.com/oleg-jukovec/go-dlm/actions/workflows/unit.yml/badge.svg" alt="unit"/></a>
+<a href="https://github.com/oleg-jukovec/go-dlm/actions/workflows/integration.yml" rel="nofollow"><img src="https://github.com/oleg-jukovec/go-dlm/actions/workflows/integration.yml/badge.svg" alt="integration"/></a>
+<a href="https://github.com/oleg-jukovec/go-dlm/actions/workflows/race.yml" rel="nofollow"><img src="https://github.com/oleg-jukovec/go-dlm/actions/workflows/race.yml/badge.svg" alt="race"/></a>
+<a href="https://github.com/oleg-jukovec/go-dlm/actions/workflows/lint.yml" rel="nofollow"><img src="https://github.com/oleg-jukovec/go-dlm/actions/workflows/lint.yml/badge.svg" alt="lint"/></a></p>
+<p>A Go client for <a href="https://github.com/oleg-jukovec/dlm" rel="nofollow">dlm</a> - the
+cluster-wide exclusive lock manager for Tarantool 3. The client
+acquires a named lock that is exclusive across the whole cluster,
+holds it for a lease, refreshes the lease with the granted token
+and releases it. The module provides the role&#39;s <code>acquire</code> and
+<code>release</code> calls as go-tarantool v3 request values and mirrors the
+role&#39;s error kinds as Go errors.</p>
+<h4 class="h2" id="readme-table-of-contents">Table of contents</h4>
+<ul>
+<li><a href="#readme-requirements" rel="nofollow">Requirements</a></li>
+<li><a href="#readme-install" rel="nofollow">Install</a></li>
+<li><a href="#readme-usage" rel="nofollow">Usage</a></li>
+<li><a href="#readme-errors" rel="nofollow">Errors</a></li>
+<li><a href="#readme-api" rel="nofollow">API</a></li>
+<li><a href="#readme-license" rel="nofollow">License</a></li>
+</ul>
+<h4 class="h2" id="readme-requirements">Requirements</h4>
+<ul>
+<li>Go 1.26 or newer.</li>
+<li>A Tarantool 3.3.1+ instance running the dlm role. The transport
+is <a href="https://github.com/tarantool/go-tarantool" rel="nofollow">go-tarantool v3</a>,
+a direct dependency of the module.</li>
+</ul>
+<h4 class="h2" id="readme-install">Install</h4>
+<pre><code>go get github.com/oleg-jukovec/go-dlm
+</code></pre>
+<h4 class="h2" id="readme-usage">Usage</h4>
+<pre><code>package main
 
-</span></div><div class="anchor value-res" id="name-NewRelease">	<input type='checkbox' class="fold" id="NewRelease-fold-content"><label for="NewRelease-fold-content"> func <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/requests.go#L221">NewRelease</a>(name <a href="pkg/builtin.html#name-string">string</a>) <a href="#name-Release">Release</a></label><span id='NewRelease-fold-content-docs' class="fold-docs">
-<span class="md-text">		NewRelease returns a new Release for the lock name.</span>
+import (
+	&#34;context&#34;
+	&#34;log&#34;
 
-</span></div></div>
-<div id="exported-variables"><span class="title">Package-Level Variables<span class="title-stat"><i> (total 7)</i></span></span>
+	&#34;github.com/oleg-jukovec/go-dlm&#34;
+	&#34;github.com/tarantool/go-tarantool/v3&#34;
+)
 
-<div class="anchor value-res" id="name-ErrIllegalParams">	<input type='checkbox' class="fold" id="ErrIllegalParams-fold-content"><label for="ErrIllegalParams-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L54">ErrIllegalParams</a> *<a href="#name-Error">Error</a></label><span id='ErrIllegalParams-fold-content-docs' class="fold-docs">
-<span class="md-text">		ErrIllegalParams mirrors DLM_ILLEGAL_PARAMS: an argument breaks
-		the server's parameter constraints.</span>
+func main() {
+	ctx := context.Background()
+	conn, err := tarantool.Connect(ctx,
+		tarantool.NetDialer{Address: &#34;127.0.0.1:3301&#34;}, tarantool.Opts{})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer conn.Close()
+	var res dlm.AcquireResult
+	err = conn.Do(dlm.NewAcquire(&#34;report-builder&#34;, 60).Context(ctx)).GetTyped(&amp;res)
+	if err != nil {
+		log.Fatal(err)
+	}
+	release := dlm.NewRelease(&#34;report-builder&#34;).Token(res.Token)
+	if _, err := conn.Do(release).Get(); err != nil {
+		log.Fatal(err)
+	}
+}
+</code></pre>
+<ul>
+<li><code>Acquire</code> and <code>Release</code> are <code>tarantool.Request</code> values:
+connection-agnostic, safe to share and resend, sent with
+<code>Connection.Do</code>. Setters return modified copies.</li>
+<li>Token fencing: a tokenless acquire makes the server mint a token,
+returned as <code>AcquireResult.Token</code>; re-acquiring with the held
+token refreshes the lease; only the holding token releases the lock.</li>
+<li><code>Timeout</code> makes a conflicting acquire wait for the lock to free
+instead of answering at once; a refresh never waits, whatever the
+timeout. Waits meter in whole seconds: a sub-second duration
+rounds up, zero means one attempt.</li>
+<li>The client validates against the server&#39;s constraints (name and
+token 1..255 bytes, ttl at least 1) and fails the <code>Future</code> before
+anything is sent.</li>
+</ul>
+<h4 class="h2" id="readme-errors">Errors</h4>
+<p>Match a server answer with <code>errors.Is</code> against the <code>Err*</code> values -
+never by the message text:</p>
+<pre><code>switch {
+case errors.Is(err, dlm.ErrInUse):
+	log.Print(&#34;the lock is held by someone else&#34;)
+case errors.Is(err, dlm.ErrStaleToken):
+	log.Print(&#34;the lease died, the token no longer holds the lock&#34;)
+}
+</code></pre>
+<p><code>errors.As</code> with a <code>*dlm.Error</code> extracts the classified answer;
+the connector&#39;s <code>ServerError</code> behind it carries the extended info.
+Everything else - transport failures, context deadlines,
+unclassified core errors, the client&#39;s validation failures - is
+not a <code>*dlm.Error</code>.</p>
+<p>The table names every classified answer - the <code>Err*</code> value, the
+server&#39;s answer its <code>Error()</code> prints, what it means and what to do
+about it:</p>
+<table>
+<thead>
+<tr>
+<th>Error value</th>
+<th>Server answer</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ErrIllegalParams</code></td>
+<td><code>DLM_ILLEGAL_PARAMS</code></td>
+<td>an argument breaks the server&#39;s parameter constraints</td>
+<td>fix the argument</td>
+</tr>
+<tr>
+<td><code>ErrInUse</code></td>
+<td><code>DLM_IN_USE</code></td>
+<td>the lock is held by another token, at once or after a wait</td>
+<td>pass <code>Timeout</code> and let the server wait, or back off and retry later</td>
+</tr>
+<tr>
+<td><code>ErrNotFound</code></td>
+<td><code>DLM_NOT_FOUND</code></td>
+<td>release of an absent or already expired lock</td>
+<td>nothing to release; treat the lock as gone</td>
+</tr>
+<tr>
+<td><code>ErrStaleToken</code></td>
+<td><code>DLM_STALE_TOKEN</code></td>
+<td>the token is not the one that holds the lock</td>
+<td>re-acquire the lock</td>
+</tr>
+<tr>
+<td><code>ErrNotInitialized</code></td>
+<td><code>DLM_NOT_INITIALIZED</code></td>
+<td>the lock space is missing</td>
+<td>check the dlm deployment</td>
+</tr>
+<tr>
+<td><code>ErrReadOnly</code></td>
+<td><code>DLM_READ_ONLY</code></td>
+<td>a write on a follower</td>
+<td>send lock calls to the read-write master</td>
+</tr>
+<tr>
+<td><code>ErrTransactionConflict</code></td>
+<td><code>ClientError</code></td>
+<td>the lock decision lost a race to a concurrent write and granted, refreshed or deleted nothing</td>
+<td>re-send the same request unchanged, a bounded number of times</td>
+</tr>
+</tbody>
+</table>
+<p>Every kind is a verdict or a refusal: the same request answers it
+the same way until something changes - the lock frees, the argument
+is fixed, the call lands on the master. <code>ErrTransactionConflict</code> is
+the one exception - a lost attempt that granted, refreshed or
+deleted nothing, safe to re-send the same request a bounded number
+of times, carrying the token you hold. <code>IsRepeatable</code> asks an
+extracted answer whether it is that exception:</p>
+<pre><code>var kind *dlm.Error
+if errors.As(err, &amp;kind) &amp;&amp; kind.IsRepeatable() {
+	// The attempt granted, refreshed or deleted nothing;
+	// re-send the same request unchanged.
+}
+</code></pre>
+<p>The client never retries on its own.</p>
+<h4 class="h2" id="readme-api">API</h4>
+<p>The full reference lives on the
+<a href="https://oleg-jukovec.github.io/go-dlm/" rel="nofollow">documentation site</a>.
+The package also carries runnable godoc examples covering complete
+rounds: acquiring and releasing a lock, refreshing the lease with
+the held token, waiting on a busy lock, hitting a stale token,
+retrying a transaction conflict and checking <code>IsRepeatable</code>.</p>
+<h4 class="h2" id="readme-license">License</h4>
+<p><a href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/LICENSE" rel="nofollow">Beerware</a>.</p>
+</div>
+      </div>
+      <button class="UnitReadme-expandLink js-readmeExpand"
+          data-test-id="readme-expand" data-gtmc="readme button"
+          aria-label="Expand Readme">Expand ▾</button>
+      <button class="UnitReadme-collapseLink js-readmeCollapse"
+          data-test-id="readme-collapse" data-gtmc="readme button"
+          aria-label="Expand Readme">Collapse ▴</button>
+    
+  </div>
 
-</span></div><div class="anchor value-res" id="name-ErrInUse">	<input type='checkbox' class="fold" id="ErrInUse-fold-content"><label for="ErrInUse-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L57">ErrInUse</a> *<a href="#name-Error">Error</a></label><span id='ErrInUse-fold-content-docs' class="fold-docs">
-<span class="md-text">		ErrInUse mirrors DLM_IN_USE: the lock is held by another token,
-		at once or after a wait.</span>
+      
+      
+        
+          
+  <div class="UnitDoc">
+    <h2 class="UnitDoc-title" id="section-documentation">
+      <img class="go-Icon" height="24" width="24" src="/static/shared/icon/code_gm_grey_24dp.svg" alt="">
+      Documentation
+      <a class="UnitDoc-idLink" href="#section-documentation" title="Go to Documentation" aria-label="Go to Documentation">¶</a>
+    </h2>
+    
+  
+    
+  
 
-</span></div><div class="anchor value-res" id="name-ErrNotFound">	<input type='checkbox' class="fold" id="ErrNotFound-fold-content"><label for="ErrNotFound-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L60">ErrNotFound</a> *<a href="#name-Error">Error</a></label><span id='ErrNotFound-fold-content-docs' class="fold-docs">
-<span class="md-text">		ErrNotFound mirrors DLM_NOT_FOUND: release of an absent or
-		already expired lock.</span>
+    <div class="Documentation js-documentation">
+      
+        
 
-</span></div><div class="anchor value-res" id="name-ErrNotInitialized">	<input type='checkbox' class="fold" id="ErrNotInitialized-fold-content"><label for="ErrNotInitialized-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L66">ErrNotInitialized</a> *<a href="#name-Error">Error</a></label><span id='ErrNotInitialized-fold-content-docs' class="fold-docs">
-<span class="md-text">		ErrNotInitialized mirrors DLM_NOT_INITIALIZED: the lock space is
-		missing.</span>
+<div class="Documentation-content js-docContent"> <section class="Documentation-overview">
+    <h3 tabindex="-1" id="pkg-overview" class="Documentation-overviewHeader">Overview <a href="#pkg-overview" title="Go to Overview" aria-label="Go to Overview">¶</a></h3>
 
-</span></div><div class="anchor value-res" id="name-ErrReadOnly">	<input type='checkbox' class="fold" id="ErrReadOnly-fold-content"><label for="ErrReadOnly-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L68">ErrReadOnly</a> *<a href="#name-Error">Error</a></label><span id='ErrReadOnly-fold-content-docs' class="fold-docs">
-<span class="md-text">		ErrReadOnly mirrors DLM_READ_ONLY: a write on a follower.</span>
+<p>Package dlm is a Go client for the dlm cluster-wide lock manager
+for Tarantool 3.
+</p>
+<details tabindex="-1" id="example-package" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-package" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>A complete round trip: connect to the dlm instance the test
+harness started, take a lock for a minute, release it with the
+granted token. The harness provides the address, user and
+password; a real deployment substitutes its own.
+</p>
 
-</span></div><div class="anchor value-res" id="name-ErrStaleToken">	<input type='checkbox' class="fold" id="ErrStaleToken-fold-content"><label for="ErrStaleToken-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L63">ErrStaleToken</a> *<a href="#name-Error">Error</a></label><span id='ErrStaleToken-fold-content-docs' class="fold-docs">
-<span class="md-text">		ErrStaleToken mirrors DLM_STALE_TOKEN: the token is not the one
-		that holds the lock.</span>
+<pre class="Documentation-exampleCode">
+client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
+	Address:  instanceAddr,
+	User:     userName,
+	Password: userPassword,
+}, tarantool.Opts{})
+if err != nil {
+	log.Printf(&#34;connect to the dlm instance: %v&#34;, err)
+	return
+}
+defer func() { _ = client.Close() }()
 
-</span></div><div class="anchor value-res" id="name-ErrTransactionConflict">	<input type='checkbox' class="fold" id="ErrTransactionConflict-fold-content"><label for="ErrTransactionConflict-fold-content">  var <a href="https://github.com/oleg-jukovec/go-dlm/blob/2f0e6855a78e683ca012025030ab7937e34cdb4a/errors.go#L79">ErrTransactionConflict</a> *<a href="#name-Error">Error</a></label><span id='ErrTransactionConflict-fold-content-docs' class="fold-docs">
-<span class="md-text">		ErrTransactionConflict mirrors the Tarantool core error a dlm
-		transaction can answer by design: the MVCC engine aborts a lock
-		decision that raced a concurrent write to the same row, and the
-		server re-raises the abort when the attempt and its one internal
-		re-run both lose. The pair is the core's own - type
-		"ClientError", code 97, ER_TRANSACTION_CONFLICT - not a dlm
-		kind. Match answers with errors.Is and re-send the request
-		yourself: the client never retries on its own, and a re-send is
-		safe, an aborted transaction having granted or deleted nothing.</span>
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
 
-</span></div></div></code></pre><pre id="footer">
-The pages are generated with <a href="https://go101.org/apps-and-libs/golds.html"><b>Golds</b></a> <i>v0.8.7</i>. (GOOS=linux GOARCH=amd64)</pre>
+var granted dlm.AcquireResult
+if err := client.Do(dlm.NewAcquire(&#34;example-lock&#34;, 60).Context(ctx)).GetTyped(&amp;granted); err != nil {
+	log.Printf(&#34;acquire the lock: %v&#34;, err)
+	return
+}
+fmt.Println(&#34;acquired:&#34;, granted.Token != &#34;&#34;)
+
+if _, err := client.Do(dlm.NewRelease(&#34;example-lock&#34;).Token(granted.Token).Context(ctx)).Get(); err != nil {
+	log.Printf(&#34;release the lock: %v&#34;, err)
+	return
+}
+fmt.Println(&#34;released&#34;)
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">acquired: true
+released
+</span></pre>
+</div>
+</details>
+
+</section><section class="Documentation-index">
+    <h3 id="pkg-index" class="Documentation-indexHeader">Index <a href="#pkg-index" title="Go to Index" aria-label="Go to Index">¶</a></h3>
+
+<ul class="Documentation-indexList">
+<li class="Documentation-indexVariables"><a href="#pkg-variables">Variables</a></li>
+<li class="Documentation-indexType">
+          <a href="#Acquire">type Acquire</a></li>
+<li><ul class="Documentation-indexTypeFunctions">
+<li>
+            <a href="#NewAcquire">func NewAcquire(name string, ttl uint64) Acquire</a></li>
+</ul></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#Acquire.Async">func (req Acquire) Async() bool</a></li>
+<li>
+            <a href="#Acquire.Body">func (req Acquire) Body(_ tarantool.SchemaResolver, enc *msgpack.Encoder) error</a></li>
+<li>
+            <a href="#Acquire.Context">func (req Acquire) Context(ctx context.Context) Acquire</a></li>
+<li>
+            <a href="#Acquire.Ctx">func (req Acquire) Ctx() context.Context</a></li>
+<li>
+            <a href="#Acquire.Response">func (req Acquire) Response(header tarantool.Header, body io.Reader) (tarantool.Response, error)</a></li>
+<li>
+            <a href="#Acquire.Timeout">func (req Acquire) Timeout(timeout time.Duration) Acquire</a></li>
+<li>
+            <a href="#Acquire.Token">func (req Acquire) Token(token string) Acquire</a></li>
+<li>
+            <a href="#Acquire.Type">func (req Acquire) Type() iproto.Type</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#AcquireResult">type AcquireResult</a></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#AcquireResult.DecodeMsgpack">func (res *AcquireResult) DecodeMsgpack(dec *msgpack.Decoder) error</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#Error">type Error</a></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#Error.Error">func (e *Error) Error() string</a></li>
+<li>
+            <a href="#Error.Is">func (e *Error) Is(target error) bool</a></li>
+<li>
+            <a href="#Error.IsRepeatable">func (e *Error) IsRepeatable() bool</a></li>
+<li>
+            <a href="#Error.Unwrap">func (e *Error) Unwrap() error</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#Release">type Release</a></li>
+<li><ul class="Documentation-indexTypeFunctions">
+<li>
+            <a href="#NewRelease">func NewRelease(name string) Release</a></li>
+</ul></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#Release.Async">func (req Release) Async() bool</a></li>
+<li>
+            <a href="#Release.Body">func (req Release) Body(_ tarantool.SchemaResolver, enc *msgpack.Encoder) error</a></li>
+<li>
+            <a href="#Release.Context">func (req Release) Context(ctx context.Context) Release</a></li>
+<li>
+            <a href="#Release.Ctx">func (req Release) Ctx() context.Context</a></li>
+<li>
+            <a href="#Release.Response">func (req Release) Response(header tarantool.Header, body io.Reader) (tarantool.Response, error)</a></li>
+<li>
+            <a href="#Release.Token">func (req Release) Token(token string) Release</a></li>
+<li>
+            <a href="#Release.Type">func (req Release) Type() iproto.Type</a></li>
+</ul></li>
+</ul>
+</section><section class="Documentation-examples">
+    <h3 tabindex="-1" id="pkg-examples" class="Documentation-examplesHeader">Examples <a class="Documentation-idLink" href="#pkg-examples" title="Go to Examples" aria-label="Go to Examples">¶</a></h3>
+<ul class="Documentation-examplesList">
+<li><a href="#example-package" class="js-exampleHref">Package</a></li>
+<li><a href="#example-Acquire.Timeout" class="js-exampleHref">Acquire.Timeout</a></li>
+<li><a href="#example-Acquire.Token" class="js-exampleHref">Acquire.Token</a></li>
+<li><a href="#example-Error.IsRepeatable" class="js-exampleHref">Error.IsRepeatable</a></li>
+<li><a href="#example-NewRelease" class="js-exampleHref">NewRelease</a></li>
+</ul>
+</section><h3 tabindex="-1" id="pkg-constants" class="Documentation-constantsHeader">Constants <a href="#pkg-constants" title="Go to Constants" aria-label="Go to Constants">¶</a></h3>
+
+  <section class="Documentation-constants"><p class="Documentation-empty">This section is empty.</p></section>
+
+  <h3 tabindex="-1" id="pkg-variables" class="Documentation-variablesHeader">Variables <a href="#pkg-variables" title="Go to Variables" aria-label="Go to Variables">¶</a></h3>
+
+  <section class="Documentation-variables">
+    <div class="Documentation-declaration">
+      <span class="Documentation-declarationLink"><a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/errors.go#L51">View Source</a></span>
+      <pre>var (
+<span id="ErrIllegalParams" data-kind="variable">	<span class="comment">// ErrIllegalParams mirrors DLM_ILLEGAL_PARAMS: an argument breaks</span>
+</span>	<span class="comment">// the server&#39;s parameter constraints.</span>
+	ErrIllegalParams = &amp;<a href="#Error">Error</a>{Type: &#34;DLM_ILLEGAL_PARAMS&#34;, Code: 4475982}
+<span id="ErrInUse" data-kind="variable">	<span class="comment">// ErrInUse mirrors DLM_IN_USE: the lock is held by another token,</span>
+</span>	<span class="comment">// at once or after a wait.</span>
+	ErrInUse = &amp;<a href="#Error">Error</a>{Type: &#34;DLM_IN_USE&#34;, Code: 4475983}
+<span id="ErrNotFound" data-kind="variable">	<span class="comment">// ErrNotFound mirrors DLM_NOT_FOUND: release of an absent or</span>
+</span>	<span class="comment">// already expired lock.</span>
+	ErrNotFound = &amp;<a href="#Error">Error</a>{Type: &#34;DLM_NOT_FOUND&#34;, Code: 4475984}
+<span id="ErrStaleToken" data-kind="variable">	<span class="comment">// ErrStaleToken mirrors DLM_STALE_TOKEN: the token is not the one</span>
+</span>	<span class="comment">// that holds the lock.</span>
+	ErrStaleToken = &amp;<a href="#Error">Error</a>{Type: &#34;DLM_STALE_TOKEN&#34;, Code: 4475985}
+<span id="ErrNotInitialized" data-kind="variable">	<span class="comment">// ErrNotInitialized mirrors DLM_NOT_INITIALIZED: the lock space is</span>
+</span>	<span class="comment">// missing.</span>
+	ErrNotInitialized = &amp;<a href="#Error">Error</a>{Type: &#34;DLM_NOT_INITIALIZED&#34;, Code: 4475986}
+<span id="ErrReadOnly" data-kind="variable">	<span class="comment">// ErrReadOnly mirrors DLM_READ_ONLY: a write on a follower.</span>
+</span>	ErrReadOnly = &amp;<a href="#Error">Error</a>{Type: &#34;DLM_READ_ONLY&#34;, Code: 4475987}
+
+<span id="ErrTransactionConflict" data-kind="variable">	<span class="comment">// ErrTransactionConflict mirrors the Tarantool core error a dlm</span>
+</span>	<span class="comment">// transaction can answer by design: the MVCC engine aborts a lock</span>
+	<span class="comment">// decision that raced a concurrent write to the same row, and the</span>
+	<span class="comment">// server re-raises the abort when the attempt and its one internal</span>
+	<span class="comment">// re-run both lose. The pair is the core&#39;s own - type</span>
+	<span class="comment">// &#34;ClientError&#34;, code 97, ER_TRANSACTION_CONFLICT - not a dlm</span>
+	<span class="comment">// kind. Match answers with errors.Is and re-send the request</span>
+	<span class="comment">// yourself: the client never retries on its own, and a re-send is</span>
+	<span class="comment">// safe, an aborted transaction having granted or deleted nothing.</span>
+	ErrTransactionConflict = &amp;<a href="#Error">Error</a>{Type: &#34;ClientError&#34;, Code: 97}
+)</pre>
+    </div>
+  <p>The classified pairs: the six kinds the dlm server raises, one to
+one with dlm/errors.lua, plus the transaction conflict the core
+raises by design. Both halves stay put - the name and the code the
+sender published, never renumbered. A kind added on the server
+joins this list before the client classifies it; until then its
+answers pass through as the connector&#39;s own error, as does every
+core error outside the conflict pair.
+</p>
+</section>
+
+  <h3 tabindex="-1" id="pkg-functions" class="Documentation-functionsHeader">Functions <a href="#pkg-functions" title="Go to Functions" aria-label="Go to Functions">¶</a></h3>
+
+  <section class="Documentation-functions"><p class="Documentation-empty">This section is empty.</p></section>
+
+  <h3 tabindex="-1" id="pkg-types" class="Documentation-typesHeader">Types <a href="#pkg-types" title="Go to Types" aria-label="Go to Types">¶</a></h3>
+
+  <section class="Documentation-types"><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="Acquire" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L44">Acquire</a> <a class="Documentation-idLink" href="#Acquire" title="Go to Acquire" aria-label="Go to Acquire">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type Acquire struct {
+	<span class="comment">// contains filtered or unexported fields</span>
+}</pre>
+    </div>
+  <p>Acquire builds a dlm.acquire CALL: take the named lock for
+ttl seconds, refresh the lease when Token carries the token that
+already holds the lock, wait up to Timeout (whole seconds, a
+sub-second duration rounds up) for a conflicting holder to let go.
+</p>
+<div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewAcquire" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L54">NewAcquire</a> <a class="Documentation-idLink" href="#NewAcquire" title="Go to NewAcquire" aria-label="Go to NewAcquire">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewAcquire(name <a href="https://pkg.go.dev/builtin#string">string</a>, ttl <a href="https://pkg.go.dev/builtin#uint64">uint64</a>) <a href="#Acquire">Acquire</a></pre>
+    </div>
+  <p>NewAcquire returns a new Acquire for the lock name
+and the lease ttl in seconds.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Acquire.Async" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L94">Async</a> <a class="Documentation-idLink" href="#Acquire.Async" title="Go to Acquire.Async" aria-label="Go to Acquire.Async">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Acquire">Acquire</a>) Async() <a href="https://pkg.go.dev/builtin#bool">bool</a></pre>
+    </div>
+  <p>Async reports that the request expects a response.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Acquire.Body" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L129">Body</a> <a class="Documentation-idLink" href="#Acquire.Body" title="Go to Acquire.Body" aria-label="Go to Acquire.Body">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Acquire">Acquire</a>) Body(_ <a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3">tarantool</a>.<a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3#SchemaResolver">SchemaResolver</a>, enc *<a href="https://pkg.go.dev/github.com/vmihailenco/msgpack/v5">msgpack</a>.<a href="https://pkg.go.dev/github.com/vmihailenco/msgpack/v5#Encoder">Encoder</a>) <a href="https://pkg.go.dev/builtin#error">error</a></pre>
+    </div>
+  <p>Body fills an msgpack.Encoder with a request body.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Acquire.Context" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L78">Context</a> <a class="Documentation-idLink" href="#Acquire.Context" title="Go to Acquire.Context" aria-label="Go to Acquire.Context">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Acquire">Acquire</a>) Context(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) <a href="#Acquire">Acquire</a></pre>
+    </div>
+  <p>Context sets the context the request lifetime is bound to.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Acquire.Ctx" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L89">Ctx</a> <a class="Documentation-idLink" href="#Acquire.Ctx" title="Go to Acquire.Ctx" aria-label="Go to Acquire.Ctx">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Acquire">Acquire</a>) Ctx() <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a></pre>
+    </div>
+  <p>Ctx returns the context the request lifetime is bound to.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Acquire.Response" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L120">Response</a> <a class="Documentation-idLink" href="#Acquire.Response" title="Go to Acquire.Response" aria-label="Go to Acquire.Response">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Acquire">Acquire</a>) Response(header <a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3">tarantool</a>.<a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3#Header">Header</a>, body <a href="https://pkg.go.dev/io">io</a>.<a href="https://pkg.go.dev/io#Reader">Reader</a>) (<a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3">tarantool</a>.<a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3#Response">Response</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</pre>
+    </div>
+  <p>Response creates a response for the request.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Acquire.Timeout" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L72">Timeout</a> <a class="Documentation-idLink" href="#Acquire.Timeout" title="Go to Acquire.Timeout" aria-label="Go to Acquire.Timeout">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Acquire">Acquire</a>) Timeout(timeout <a href="https://pkg.go.dev/time">time</a>.<a href="https://pkg.go.dev/time#Duration">Duration</a>) <a href="#Acquire">Acquire</a></pre>
+    </div>
+  <p>Timeout sets how long a conflicting acquire waits for the lock to
+free, Go-style as a time.Duration. The server meters waits in
+whole seconds, so a positive duration rounds up to the next second
+and zero means one attempt, like no timeout at all. A refresh
+never waits, whatever the timeout.
+</p>
+<details tabindex="-1" id="example-Acquire.Timeout" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Acquire.Timeout" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>A conflicting acquire with a timeout waits for the lock to free;
+the holder keeps it, so the wait ends in the server&#39;s conflict
+answer, classified with errors.Is and inspected with errors.As.
+</p>
+
+<pre class="Documentation-exampleCode">
+client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
+	Address:  instanceAddr,
+	User:     userName,
+	Password: userPassword,
+}, tarantool.Opts{})
+if err != nil {
+	log.Printf(&#34;connect to the dlm instance: %v&#34;, err)
+	return
+}
+defer func() { _ = client.Close() }()
+
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+var held dlm.AcquireResult
+if err := client.Do(dlm.NewAcquire(&#34;example-busy&#34;, 60).Context(ctx)).GetTyped(&amp;held); err != nil {
+	log.Printf(&#34;acquire the lock: %v&#34;, err)
+	return
+}
+
+busy := dlm.NewAcquire(&#34;example-busy&#34;, 60).Token(&#34;someone-else&#34;).Timeout(time.Second).Context(ctx)
+_, err = client.Do(busy).Get()
+
+var kind *dlm.Error
+fmt.Println(errors.Is(err, dlm.ErrInUse), errors.As(err, &amp;kind), kind.Type)
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">true true DLM_IN_USE
+</span></pre>
+</div>
+</details>
+
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Acquire.Token" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L62">Token</a> <a class="Documentation-idLink" href="#Acquire.Token" title="Go to Acquire.Token" aria-label="Go to Acquire.Token">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Acquire">Acquire</a>) Token(token <a href="https://pkg.go.dev/builtin#string">string</a>) <a href="#Acquire">Acquire</a></pre>
+    </div>
+  <p>Token sets the token to fence with. The token that already holds
+the lock refreshes its lease; any other token can only end in the
+server&#39;s conflict or stale-token answers. The token is passed back
+verbatim, byte for byte.
+</p>
+<details tabindex="-1" id="example-Acquire.Token" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Acquire.Token" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>The token that already holds the lock refreshes its lease:
+acquiring again with the held token is a refresh, not a conflict.
+</p>
+
+<pre class="Documentation-exampleCode">
+client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
+	Address:  instanceAddr,
+	User:     userName,
+	Password: userPassword,
+}, tarantool.Opts{})
+if err != nil {
+	log.Printf(&#34;connect to the dlm instance: %v&#34;, err)
+	return
+}
+defer func() { _ = client.Close() }()
+
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+var held dlm.AcquireResult
+if err := client.Do(dlm.NewAcquire(&#34;example-refresh&#34;, 60).Context(ctx)).GetTyped(&amp;held); err != nil {
+	log.Printf(&#34;acquire the lock: %v&#34;, err)
+	return
+}
+
+var renewed dlm.AcquireResult
+if err := client.Do(dlm.NewAcquire(&#34;example-refresh&#34;, 60).Token(held.Token).Context(ctx)).GetTyped(&amp;renewed); err != nil {
+	log.Printf(&#34;refresh the lease: %v&#34;, err)
+	return
+}
+fmt.Println(&#34;lease renewed:&#34;, renewed.Token == held.Token)
+
+if _, err := client.Do(dlm.NewRelease(&#34;example-refresh&#34;).Token(held.Token).Context(ctx)).Get(); err != nil {
+	log.Printf(&#34;release the lock: %v&#34;, err)
+	return
+}
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">lease renewed: true
+</span></pre>
+</div>
+</details>
+
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Acquire.Type" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Acquire) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L84">Type</a> <a class="Documentation-idLink" href="#Acquire.Type" title="Go to Acquire.Type" aria-label="Go to Acquire.Type">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Acquire">Acquire</a>) Type() <a href="https://pkg.go.dev/github.com/tarantool/go-iproto">iproto</a>.<a href="https://pkg.go.dev/github.com/tarantool/go-iproto#Type">Type</a></pre>
+    </div>
+  <p>Type returns the IPROTO type of the request.
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="AcquireResult" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L305">AcquireResult</a> <a class="Documentation-idLink" href="#AcquireResult" title="Go to AcquireResult" aria-label="Go to AcquireResult">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type AcquireResult struct {
+<span id="AcquireResult.Token" data-kind="field">	Token <a href="https://pkg.go.dev/builtin#string">string</a>
+</span>}</pre>
+    </div>
+  <p>AcquireResult is the dlm.acquire answer: the token that now holds
+the lock. Read it from a Future with GetTyped.
+</p>
+<div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="AcquireResult.DecodeMsgpack" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*AcquireResult) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L311">DecodeMsgpack</a> <a class="Documentation-idLink" href="#AcquireResult.DecodeMsgpack" title="Go to AcquireResult.DecodeMsgpack" aria-label="Go to AcquireResult.DecodeMsgpack">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (res *<a href="#AcquireResult">AcquireResult</a>) DecodeMsgpack(dec *<a href="https://pkg.go.dev/github.com/vmihailenco/msgpack/v5">msgpack</a>.<a href="https://pkg.go.dev/github.com/vmihailenco/msgpack/v5#Decoder">Decoder</a>) <a href="https://pkg.go.dev/builtin#error">error</a></pre>
+    </div>
+  <p>DecodeMsgpack decodes the CALL answer: an array of one map whose
+token entry carries the holding token.
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="Error" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/errors.go#L28">Error</a> <a class="Documentation-idLink" href="#Error" title="Go to Error" aria-label="Go to Error">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type Error struct {
+<span id="Error.Type" data-kind="field">	<span class="comment">// Type is the answer&#39;s name: a dlm kind&#39;s name like &#34;DLM_IN_USE&#34;,</span>
+</span>	<span class="comment">// or the core&#39;s &#34;ClientError&#34; on a transaction conflict.</span>
+	Type <a href="https://pkg.go.dev/builtin#string">string</a>
+<span id="Error.Code" data-kind="field">	<span class="comment">// Code is the wire code: 0x444C4D - &#39;DLM&#39; in ASCII - plus the</span>
+</span>	<span class="comment">// kind&#39;s ordinal for a dlm kind, or the core&#39;s own error-code</span>
+	<span class="comment">// number for the transaction conflict.</span>
+	Code <a href="https://pkg.go.dev/builtin#uint64">uint64</a>
+<span id="Error.Msg" data-kind="field">	<span class="comment">// Msg is the server&#39;s human-readable reason, empty on the kind</span>
+</span>	<span class="comment">// values themselves.</span>
+	Msg <a href="https://pkg.go.dev/builtin#string">string</a>
+	<span class="comment">// contains filtered or unexported fields</span>
+}</pre>
+    </div>
+  <p>Error mirrors one classified answer of the dlm server: a kind of
+the role&#39;s public API - the kind&#39;s name under the DLM_ prefix and
+its wire code, the pair dlm/errors.lua publishes - or the one core
+error the client classifies, the transaction conflict under the
+core&#39;s own name and code. A server answer of a classified pair
+surfaces from a Future as an Error carrying that pair and the
+server&#39;s message; match answers with errors.Is against the Err*
+values below. The pair identifies the answer; the message is for
+humans and is never matched.
+</p><p>Extract an answer with errors.As: var e *Error; errors.As(err, &amp;e)
+matches any *Error in the wrap chain by its concrete type, whatever
+pair it carries, and survives fmt.Errorf wraps like errors.Is
+does; Unwrap keeps the connector&#39;s ServerError reachable the same
+way. The type defines no As hook: assignability already matches
+everything an *Error is, and the one finer rule the package
+defines - the whole-pair match - lives in Is for errors.Is; a hook
+would put one decision on two idioms.
+</p>
+<div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Error.Error" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/errors.go#L98">Error</a> <a class="Documentation-idLink" href="#Error.Error" title="Go to Error.Error" aria-label="Go to Error.Error">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (e *<a href="#Error">Error</a>) Error() <a href="https://pkg.go.dev/builtin#string">string</a></pre>
+    </div>
+  <p>Error formats the kind&#39;s name and, when the error carries the
+server&#39;s answer, the server&#39;s message: &#34;DLM_IN_USE: lock \&#34;x\&#34; is
+held&#34;. A kind value formats as its bare name.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Error.Is" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/errors.go#L116">Is</a> <a class="Documentation-idLink" href="#Error.Is" title="Go to Error.Is" aria-label="Go to Error.Is">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (e *<a href="#Error">Error</a>) Is(target <a href="https://pkg.go.dev/builtin#error">error</a>) <a href="https://pkg.go.dev/builtin#bool">bool</a></pre>
+    </div>
+  <p>Is reports whether target is an Error with the same type and code
+pair, in either direction: errors.Is(serverAnswer, dlm.ErrInUse)
+and errors.Is(dlm.ErrInUse, samePair) both match. The message
+never takes part, and an error wearing only one half of a pair - a
+foreign name or a foreign code - does not match.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Error.IsRepeatable" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/errors.go#L129">IsRepeatable</a> <a class="Documentation-idLink" href="#Error.IsRepeatable" title="Go to Error.IsRepeatable" aria-label="Go to Error.IsRepeatable">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (e *<a href="#Error">Error</a>) IsRepeatable() <a href="https://pkg.go.dev/builtin#bool">bool</a></pre>
+    </div>
+  <p>IsRepeatable reports whether re-sending the same request,
+unchanged, can end differently - the answer is a lost attempt that
+granted, refreshed or deleted nothing, not a verdict or a refusal.
+Only the transaction conflict qualifies: every kind asks for a
+remedy other than the same request again. The property rides the
+type-and-code pair, message-blind like Is, on the Err* values and
+on mirrored answers alike; an unclassified pair is not repeatable.
+Reach it with errors.As.
+</p>
+<details tabindex="-1" id="example-Error.IsRepeatable" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-Error.IsRepeatable" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>A conflicting acquire without a timeout answers DLM_IN_USE at
+once - a verdict, not a lost attempt. Only the transaction
+conflict is a repeatable answer: the check extracts the answer
+with errors.As and IsRepeatable tells the two apart.
+</p>
+
+<pre class="Documentation-exampleCode">
+client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
+	Address:  instanceAddr,
+	User:     userName,
+	Password: userPassword,
+}, tarantool.Opts{})
+if err != nil {
+	log.Printf(&#34;connect to the dlm instance: %v&#34;, err)
+	return
+}
+defer func() { _ = client.Close() }()
+
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+var held dlm.AcquireResult
+if err := client.Do(dlm.NewAcquire(&#34;example-repeatable&#34;, 60).Context(ctx)).GetTyped(&amp;held); err != nil {
+	log.Printf(&#34;acquire the lock: %v&#34;, err)
+	return
+}
+
+_, err = client.Do(dlm.NewAcquire(&#34;example-repeatable&#34;, 60).Token(&#34;someone-else&#34;).Context(ctx)).Get()
+
+if kind, ok := errors.AsType[*dlm.Error](err); ok {
+	fmt.Println(kind.Type, kind.IsRepeatable())
+}
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">DLM_IN_USE false
+</span></pre>
+</div>
+</details>
+
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Error.Unwrap" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*Error) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/errors.go#L107">Unwrap</a> <a class="Documentation-idLink" href="#Error.Unwrap" title="Go to Error.Unwrap" aria-label="Go to Error.Unwrap">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (e *<a href="#Error">Error</a>) Unwrap() <a href="https://pkg.go.dev/builtin#error">error</a></pre>
+    </div>
+  <p>Unwrap exposes the connector&#39;s ServerError the answer arrived in.
+A kind value wraps nothing.
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="Release" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L214">Release</a> <a class="Documentation-idLink" href="#Release" title="Go to Release" aria-label="Go to Release">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type Release struct {
+	<span class="comment">// contains filtered or unexported fields</span>
+}</pre>
+    </div>
+  <p>Release builds a dlm.release CALL: delete the named lock
+when Token is the one that holds it. Without a token the release
+carries the server&#39;s NULL token and can only end in the server&#39;s
+stale-token or not-found answers.
+</p>
+<div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewRelease" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L221">NewRelease</a> <a class="Documentation-idLink" href="#NewRelease" title="Go to NewRelease" aria-label="Go to NewRelease">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewRelease(name <a href="https://pkg.go.dev/builtin#string">string</a>) <a href="#Release">Release</a></pre>
+    </div>
+  <p>NewRelease returns a new Release for the lock name.
+</p>
+<details tabindex="-1" id="example-NewRelease" class="Documentation-exampleDetails js-exampleContainer">
+<summary class="Documentation-exampleDetailsHeader">Example <a href="#example-NewRelease" title="Go to Example" aria-label="Go to Example">¶</a></summary>
+<div class="Documentation-exampleDetailsBody">
+<p>Only the token that holds the lock can release it: a foreign
+token answers DLM_STALE_TOKEN.
+</p>
+
+<pre class="Documentation-exampleCode">
+client, err := tarantool.Connect(context.Background(), tarantool.NetDialer{
+	Address:  instanceAddr,
+	User:     userName,
+	Password: userPassword,
+}, tarantool.Opts{})
+if err != nil {
+	log.Printf(&#34;connect to the dlm instance: %v&#34;, err)
+	return
+}
+defer func() { _ = client.Close() }()
+
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+var held dlm.AcquireResult
+if err := client.Do(dlm.NewAcquire(&#34;example-release&#34;, 60).Context(ctx)).GetTyped(&amp;held); err != nil {
+	log.Printf(&#34;acquire the lock: %v&#34;, err)
+	return
+}
+
+_, err = client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(&#34;someone-else&#34;).Context(ctx)).Get()
+fmt.Println(&#34;stale token:&#34;, errors.Is(err, dlm.ErrStaleToken))
+
+if _, err := client.Do(dlm.NewRelease(&#34;example-release&#34;).Token(held.Token).Context(ctx)).Get(); err != nil {
+	log.Printf(&#34;release the lock: %v&#34;, err)
+	return
+}
+</pre>
+
+<pre><span class="Documentation-exampleOutputLabel">Output:</span>
+
+<span class="Documentation-exampleOutput">stale token: true
+</span></pre>
+</div>
+</details>
+
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Release.Async" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L249">Async</a> <a class="Documentation-idLink" href="#Release.Async" title="Go to Release.Async" aria-label="Go to Release.Async">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Release">Release</a>) Async() <a href="https://pkg.go.dev/builtin#bool">bool</a></pre>
+    </div>
+  <p>Async reports that the request expects a response.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Release.Body" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L263">Body</a> <a class="Documentation-idLink" href="#Release.Body" title="Go to Release.Body" aria-label="Go to Release.Body">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Release">Release</a>) Body(_ <a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3">tarantool</a>.<a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3#SchemaResolver">SchemaResolver</a>, enc *<a href="https://pkg.go.dev/github.com/vmihailenco/msgpack/v5">msgpack</a>.<a href="https://pkg.go.dev/github.com/vmihailenco/msgpack/v5#Encoder">Encoder</a>) <a href="https://pkg.go.dev/builtin#error">error</a></pre>
+    </div>
+  <p>Body fills an msgpack.Encoder with a request body.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Release.Context" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L233">Context</a> <a class="Documentation-idLink" href="#Release.Context" title="Go to Release.Context" aria-label="Go to Release.Context">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Release">Release</a>) Context(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) <a href="#Release">Release</a></pre>
+    </div>
+  <p>Context sets the context the request lifetime is bound to.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Release.Ctx" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L244">Ctx</a> <a class="Documentation-idLink" href="#Release.Ctx" title="Go to Release.Ctx" aria-label="Go to Release.Ctx">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Release">Release</a>) Ctx() <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a></pre>
+    </div>
+  <p>Ctx returns the context the request lifetime is bound to.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Release.Response" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L254">Response</a> <a class="Documentation-idLink" href="#Release.Response" title="Go to Release.Response" aria-label="Go to Release.Response">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Release">Release</a>) Response(header <a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3">tarantool</a>.<a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3#Header">Header</a>, body <a href="https://pkg.go.dev/io">io</a>.<a href="https://pkg.go.dev/io#Reader">Reader</a>) (<a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3">tarantool</a>.<a href="https://pkg.go.dev/github.com/tarantool/go-tarantool/v3#Response">Response</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</pre>
+    </div>
+  <p>Response creates a response for the request.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Release.Token" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L227">Token</a> <a class="Documentation-idLink" href="#Release.Token" title="Go to Release.Token" aria-label="Go to Release.Token">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Release">Release</a>) Token(token <a href="https://pkg.go.dev/builtin#string">string</a>) <a href="#Release">Release</a></pre>
+    </div>
+  <p>Token sets the token to release with. Only the token that
+currently holds the lock deletes it.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Release.Type" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Release) <a class="Documentation-source" href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go#L239">Type</a> <a class="Documentation-idLink" href="#Release.Type" title="Go to Release.Type" aria-label="Go to Release.Type">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (req <a href="#Release">Release</a>) Type() <a href="https://pkg.go.dev/github.com/tarantool/go-iproto">iproto</a>.<a href="https://pkg.go.dev/github.com/tarantool/go-iproto#Type">Type</a></pre>
+    </div>
+  <p>Type returns the IPROTO type of the request.
+</p>
+
+  
+
+  </div>
+  
+
+    </div></section></div> 
+
+
+
+
+
+
+
+      
+    </div>
+  </div>
+
+        
+      
+      
+        
+  <div class="UnitFiles js-unitFiles">
+    <h2 class="UnitFiles-title" id="section-sourcefiles">
+      <img class="go-Icon" height="24" width="24" src="/static/shared/icon/insert_drive_file_gm_grey_24dp.svg" alt="">
+      Source Files
+      <a class="UnitFiles-idLink" href="#section-sourcefiles" title="Go to Source Files" aria-label="Go to Source Files">¶</a>
+    </h2><div class="UnitFiles-titleLink">
+      <a href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/" target="_blank" rel="noopener">View all Source files</a>
+    </div><div>
+      <ul class="UnitFiles-fileList"><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/dlm.go" target="_blank" rel="noopener" title="dlm.go">dlm.go</a></li><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/errors.go" target="_blank" rel="noopener" title="errors.go">errors.go</a></li><li><a href="https://github.com/oleg-jukovec/go-dlm/blob/ad61cbe60debdf104d5bc44e8bd7d31860e381de/requests.go" target="_blank" rel="noopener" title="requests.go">requests.go</a></li></ul>
+    </div>
+  </div>
+
+      
+      
+    </div>
+  </div>
+  <div id="showInternal-description" hidden> Click to show internal directories. </div>
+  <div id="hideInternal-description" hidden> Click to hide internal directories. </div>
+</article>
+    <footer class="go-Main-footer"></footer>
+  </main>
+
+    
+  <footer class="go-Footer">
+    
+    <div class="go-Footer-links">
+      <div class="go-Footer-linkColumn">
+        <a href="https://go.dev/solutions" class="go-Footer-link go-Footer-link--primary"
+            data-gtmc="footer link">
+          Why Go
+        </a>
+        <a href="https://go.dev/solutions#use-cases" class="go-Footer-link"
+            data-gtmc="footer link">
+          Use Cases
+        </a>
+        <a href="https://go.dev/solutions#case-studies" class="go-Footer-link"
+            data-gtmc="footer link">
+          Case Studies
+        </a>
+      </div>
+      <div class="go-Footer-linkColumn">
+        <a href="https://learn.go.dev/" class="go-Footer-link go-Footer-link--primary"
+            data-gtmc="footer link">
+          Get Started
+        </a>
+        <a href="https://play.golang.org" class="go-Footer-link" data-gtmc="footer link">
+          Playground
+        </a>
+        <a href="https://tour.golang.org" class="go-Footer-link" data-gtmc="footer link">
+          Tour
+        </a>
+        <a href="https://stackoverflow.com/questions/tagged/go?tab=Newest" class="go-Footer-link"
+            data-gtmc="footer link">
+          Stack Overflow
+        </a>
+        <a href="https://go.dev/help" class="go-Footer-link"
+            data-gtmc="footer link">
+          Help
+        </a>
+      </div>
+      <div class="go-Footer-linkColumn">
+        <a href="https://pkg.go.dev" class="go-Footer-link go-Footer-link--primary"
+            data-gtmc="footer link">
+          Packages
+        </a>
+        <a href="https://pkg.go.dev/std" class="go-Footer-link" data-gtmc="footer link">
+          Standard Library
+        </a>
+        <a href="https://pkg.go.dev/golang.org/x" class="go-Footer-link" data-gtmc="footer link">
+          Sub-repositories
+        </a>
+        <a href="https://pkg.go.dev/about" class="go-Footer-link" data-gtmc="footer link">
+          About Go Packages
+        </a>
+      </div>
+      <div class="go-Footer-linkColumn">
+        <a href="https://go.dev/project" class="go-Footer-link go-Footer-link--primary"
+            data-gtmc="footer link">
+          About
+        </a>
+        <a href="https://go.dev/dl/" class="go-Footer-link" data-gtmc="footer link">Download</a>
+        <a href="https://go.dev/blog" class="go-Footer-link" data-gtmc="footer link">Blog</a>
+        <a href="https://github.com/golang/go/issues" class="go-Footer-link" data-gtmc="footer link">
+          Issue Tracker
+        </a>
+        <a href="https://go.dev/doc/devel/release.html" class="go-Footer-link"
+            data-gtmc="footer link">
+          Release Notes
+        </a>
+        <a href="https://go.dev/brand" class="go-Footer-link" data-gtmc="footer link">
+          Brand Guidelines
+        </a>
+        <a href="https://go.dev/conduct" class="go-Footer-link" data-gtmc="footer link">
+          Code of Conduct
+        </a>
+      </div>
+      <div class="go-Footer-linkColumn">
+        <a href="https://www.twitter.com/golang" class="go-Footer-link go-Footer-link--primary"
+            data-gtmc="footer link">
+          Connect
+        </a>
+        <a href="https://www.twitter.com/golang" class="go-Footer-link" data-gtmc="footer link">
+          Twitter
+        </a>
+        <a href="https://github.com/golang" class="go-Footer-link" data-gtmc="footer link">GitHub</a>
+        <a href="https://invite.slack.golangbridge.org/" class="go-Footer-link"
+            data-gtmc="footer link">
+          Slack
+        </a>
+        <a href="https://reddit.com/r/golang" class="go-Footer-link" data-gtmc="footer link">
+          r/golang
+        </a>
+        <a href="https://www.meetup.com/pro/go" class="go-Footer-link" data-gtmc="footer link">
+          Meetup
+        </a>
+        <a href="https://golangweekly.com/" class="go-Footer-link" data-gtmc="footer link">
+          Golang Weekly
+        </a>
+      </div>
+    </div>
+    <div class="go-Footer-bottom">
+      <img class="go-Footer-gopher"  width="1431" height="901"
+          src="/static/shared/gopher/pilot-bust-1431x901.svg" alt="Gopher in flight goggles">
+      <ul class="go-Footer-listRow">
+        <li class="go-Footer-listItem">
+          <a href="https://go.dev/copyright" data-gtmc="footer link">Copyright</a>
+        </li>
+        <li class="go-Footer-listItem">
+          <a href="https://go.dev/tos" data-gtmc="footer link">Terms of Service</a>
+        </li>
+        <li class="go-Footer-listItem">
+          <a href="http://www.google.com/intl/en/policies/privacy/" data-gtmc="footer link"
+              target="_blank" rel="noopener">
+            Privacy Policy
+          </a>
+        </li>
+        <li class="go-Footer-listItem">
+          <a href="https://go.dev/s/pkgsite-feedback" target="_blank" rel="noopener"
+              data-gtmc="footer link">
+            Report an Issue
+          </a>
+        </li>
+        <li class="go-Footer-listItem">
+          <button class="go-Button go-Button--text go-Footer-toggleTheme js-toggleTheme" aria-label="Theme Toggle">
+            <img data-value="auto" class="go-Icon go-Icon--inverted" height="24" width="24" src="/static/shared/icon/brightness_6_gm_grey_24dp.svg" alt="System theme">
+            <img data-value="dark" class="go-Icon go-Icon--inverted" height="24" width="24" src="/static/shared/icon/brightness_2_gm_grey_24dp.svg" alt="Dark theme">
+            <img data-value="light" class="go-Icon go-Icon--inverted" height="24" width="24" src="/static/shared/icon/light_mode_gm_grey_24dp.svg" alt="Light theme">
+            <p> Theme Toggle </p>
+          </button>
+        </li>
+        <li class="go-Footer-listItem">
+          <button class="go-Button go-Button--text go-Footer-keyboard js-openShortcuts" aria-label="Shorcuts Modal">
+            <img class="go-Icon go-Icon--inverted" height="24" width="24" src="/static/shared/icon/keyboard_grey_24dp.svg" alt="">
+            <p> Shortcuts Modal </p>
+          </button>
+        </li>
+      </ul>
+      <a class="go-Footer-googleLogo" href="https://google.com" target="_blank"rel="noopener"
+          data-gtmc="footer link">
+        <img class="go-Footer-googleLogoImg" height="24" width="72"
+            src="/static/shared/logo/google-white.svg" alt="Google logo">
+      </a>
+    </div>
+  </footer>
+
+    
+  <dialog id="jump-to-modal" class="JumpDialog go-Modal go-Modal--md js-modal">
+    <form method="dialog" data-gmtc="jump to form" aria-label="Jump to Identifier">
+      <div class="Dialog-title go-Modal-header">
+        <h2>Jump to</h2>
+        <button
+          class="go-Button go-Button--inline"
+          type="button"
+          data-modal-close
+          data-gtmc="modal button"
+          aria-label="Close"
+        >
+          <img
+            class="go-Icon"
+            height="24"
+            width="24"
+            src="/static/shared/icon/close_gm_grey_24dp.svg"
+            alt=""
+          />
+        </button>
+      </div>
+      <div class="JumpDialog-filter">
+        <input class="JumpDialog-input go-Input" autocomplete="off" type="text">
+      </div>
+      <div class="JumpDialog-body go-Modal-body">
+        <div class="JumpDialog-list"></div>
+      </div>
+      <div class="go-Modal-actions">
+        <button class="go-Button" data-test-id="close-dialog">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="ShortcutsDialog go-Modal go-Modal--sm js-modal">
+    <form method="dialog">
+      <div class="go-Modal-header">
+        <h2>Keyboard shortcuts</h2>
+        <button
+          class="go-Button go-Button--inline"
+          type="button"
+          data-modal-close
+          data-gtmc="modal button"
+          aria-label="Close"
+        >
+          <img
+            class="go-Icon"
+            height="24"
+            width="24"
+            src="/static/shared/icon/close_gm_grey_24dp.svg"
+            alt=""
+          />
+        </button>
+      </div>
+      <div class="go-Modal-body">
+        <table>
+          <tbody>
+            <tr><td class="ShortcutsDialog-key">
+              <strong>?</strong></td><td> : This menu</td>
+            </tr>
+            <tr><td class="ShortcutsDialog-key">
+              <strong>/</strong></td><td> : Search site</td>
+            </tr>
+            <tr><td class="ShortcutsDialog-key">
+              <strong>f</strong> or <strong>F</strong></td><td> : Jump to</td>
+            </tr>
+            <tr>
+              <td class="ShortcutsDialog-key"><strong>y</strong> or <strong>Y</strong></td>
+              <td> : Canonical URL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="go-Modal-actions">
+        <button class="go-Button" data-test-id="close-dialog">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+    
+    
+    
+  
+  <div class="js-canonicalURLPath" data-canonical-url-path="/github.com/oleg-jukovec/go-dlm@ad61cbe" hidden></div>
+  <div class="js-playgroundVars" data-modulepath="github.com/oleg-jukovec/go-dlm" data-version="ad61cbe" hidden></div>
+  <script>
+    loadScript('/static/frontend/unit/main/main.js')
+  </script>
+
+  <script>
+    loadScript('/static/frontend/unit/unit.js')
+  </script>
+
+  </body>
+</html>
